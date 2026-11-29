@@ -495,3 +495,58 @@ test.describe.skip('User-defined reusable TabList/Tab/TabPanel components', () =
     await expect(d.getTabList()).toBeVisible();
   });
 });
+
+test.describe('Automatic behavior', () => {
+  test('the pointer passing over a tab doesn\'t select it: hovering "Carl" leaves "Maria" selected', async ({
+    page,
+  }) => {
+    await setup(page, 'automatic');
+    await page.getByRole('tab', { name: 'Maria' }).click();
+    await expect(page.getByRole('tab', { name: 'Maria' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await page.mouse.move(0, 0);
+
+    await page.getByRole('tab', { name: 'Carl' }).hover();
+    await page.waitForTimeout(2000);
+
+    await expect(page.getByRole('tab', { name: 'Carl' })).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
+    await expect(page.getByRole('tab', { name: 'Maria' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  test('a tab that gets focus from the keyboard is selected: ArrowRight from "Maria" selects "Carl"', async ({
+    page,
+  }) => {
+    await setup(page, 'automatic');
+
+    await expect(async () => {
+      await page.getByRole('tab', { name: 'Maria' }).focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(page.getByRole('tab', { name: 'Carl' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+        {
+          timeout: 1000,
+        },
+      );
+    }).toPass();
+  });
+
+  test('a click on a tab selects it: clicking "Ida" selects "Ida"', async ({ page }) => {
+    await setup(page, 'automatic');
+
+    await page.getByRole('tab', { name: 'Ida' }).click();
+
+    await expect(page.getByRole('tab', { name: 'Ida' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+});

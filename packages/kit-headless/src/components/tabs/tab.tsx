@@ -57,7 +57,6 @@ export const HTab = component$<TabProps>(({ selectedClassName, tabId, ...props }
       aria-disabled={props.disabled}
       data-state={isSelectedSig.value ? 'selected' : 'unselected'}
       onFocus$={[selectIfAutomatic$, props.onFocus$]}
-      onMouseEnter$={[selectIfAutomatic$, props.onMouseEnter$]}
       aria-selected={isSelectedSig.value}
       tabIndex={isSelectedSig.value ? 0 : -1}
       class={[props.class, classNamesSig.value]}

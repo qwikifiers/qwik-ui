@@ -9,7 +9,7 @@ export default component$(() => {
     <>
       <div class="tabs-example mr-auto">
         <h3>Danish Composers</h3>
-        <h4>(Hover over the tabs)</h4>
+        <h4>(Move between the tabs with the arrow keys)</h4>
         <Tabs.Root behavior="automatic">
           <Tabs.List>
             <Tabs.Tab>Maria</Tabs.Tab>
