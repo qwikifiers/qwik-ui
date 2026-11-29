@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.10.0
+
+### Minor Changes
+
+- 🐞🩹 Collapsible roots and Accordion items are no longer live regions, so screen readers stop announcing every change inside them. Pass `aria-live` to keep the old behavior. (by [@maiieul](https://github.com/maiieul) in [#1264](https://github.com/qwikifiers/qwik-ui/pull/1264))
+
+- 🐞🩹 automatic Tabs no longer select the tab under the pointer; a tab is selected when it gets focus, from a click or the arrow keys. (by [@maiieul](https://github.com/maiieul) in [#1263](https://github.com/qwikifiers/qwik-ui/pull/1263))
+
+- ✨ Select and Combobox lists are now at least as wide as their trigger, and every floating panel gets its anchor's width as `--qwikui-popover-anchor-width`. To keep a narrower list, set your own `min-width`. (by [@maiieul](https://github.com/maiieul) in [#1262](https://github.com/qwikifiers/qwik-ui/pull/1262))
+
+### Patch Changes
+
+- 🐞🩹 Escape in an open Popover, Combobox, Dropdown or Tooltip inside a Modal now closes only that part, and leaves the Modal open. (by [@maiieul](https://github.com/maiieul) in [#1258](https://github.com/qwikifiers/qwik-ui/pull/1258))
+
+- 🐞🩹 a Modal closed by the browser (the back gesture, Escape with focus outside it, or `dialog.close()`) now updates `bind:show`, runs `onClose$` and lets the page scroll again. (by [@maiieul](https://github.com/maiieul) in [#1266](https://github.com/qwikifiers/qwik-ui/pull/1266))
+
+- 🐞🩹 `Popover.Close` puts focus back on the trigger in Safari too, instead of leaving it on the page. (by [@maiieul](https://github.com/maiieul) in [#1261](https://github.com/qwikifiers/qwik-ui/pull/1261))
+
+- 🐞🩹 picking a Select option with the mouse puts focus back on the trigger, instead of leaving it on the page. (by [@maiieul](https://github.com/maiieul) in [#1260](https://github.com/qwikifiers/qwik-ui/pull/1260))
+
+- 🐞🩹 `Select.Trigger` is no longer a submit button, so Enter in a form's text field submits the form instead of opening the Select. (by [@maiieul](https://github.com/maiieul) in [#1259](https://github.com/qwikifiers/qwik-ui/pull/1259))
+
+- 🐞🩹 a Popover trigger no longer keeps a timer running after its first click in browsers that support popovers. (by [@maiieul](https://github.com/maiieul) in [#1257](https://github.com/qwikifiers/qwik-ui/pull/1257))
+
 ## 0.9.0
 
 ### Minor Changes
