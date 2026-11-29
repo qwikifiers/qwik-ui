@@ -779,6 +779,37 @@ test.describe('Modal', () => {
 });
 
 test.describe('Styles', () => {
+  test("a floating panel gets its anchor's width as --qwikui-popover-anchor-width: a 240px trigger gives 240px", async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-anchor-width');
+
+    await d.getTrigger().click();
+
+    await expect
+      .poll(() =>
+        d
+          .getPopover()
+          .evaluate((panel) =>
+            getComputedStyle(panel).getPropertyValue('--qwikui-popover-anchor-width'),
+          ),
+      )
+      .toBe('240px');
+  });
+
+  test('a Popover panel keeps its own width: a narrow panel under a wide trigger stays narrow', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-anchor-width');
+
+    await d.getTrigger().click();
+    await expect(d.getPopover()).toBeVisible();
+
+    expect(
+      await d.getPopover().evaluate((panel) => panel.getBoundingClientRect().width),
+    ).toBeLessThan(240);
+  });
+
   test('a closed panel laid out with flex stays hidden', async ({ page }) => {
     const { driver: d } = await setup(page, 'test-flex-panel');
 

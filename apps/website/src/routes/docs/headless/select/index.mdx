@@ -314,6 +314,10 @@ To customize the scroll behavior, add the `scrollOptions` prop to the `<Select.R
 
 > Qwik UI does not provide virtual scrolling. However, we have found a [Qwik community member's package](https://github.com/literalpie/qwik-virtual-scroll) that has an implementation of virtual scrolling for Qwik based on [Tanstack Virtual](https://github.com/TanStack/virtual).
 
+### List width
+
+The list is at least as wide as its trigger: the `qwik-ui` layer gives `Select.Popover` a `min-width: var(--qwikui-popover-anchor-width)`. Set a `min-width` of your own to size it differently.
+
 ## Placeholder
 
 We can provide a custom placeholder to the `<Select.DisplayValue />` component by adding the `placeholder` prop.

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { createTestDriver } from './select.driver';
 import { centerOf, recordFormEvents, recordPressEvents } from '../../utils/test-utils';
 
@@ -1457,6 +1457,66 @@ test.describe('Modal', () => {
 });
 
 test.describe('Styles', () => {
+  const widthOf = (locator: Locator) =>
+    locator.evaluate((element) => Math.round(element.getBoundingClientRect().width));
+
+  test('a list with short options is as wide as its trigger: "Tim" under a 300px trigger gives a 300px list', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-list-width');
+
+    await d.openListbox('click');
+
+    await expect.poll(() => widthOf(d.getListbox())).toBe(300);
+  });
+
+  test('a list with long options keeps its own width: options wider than the trigger are not cut', async ({
+    page,
+  }) => {
+    await page.goto('/headless/select/test-list-width?options=long');
+    const d = createTestDriver(page.locator('[data-qui-select-root]'));
+
+    await d.openListbox('click');
+
+    await expect.poll(() => widthOf(d.getListbox())).toBeGreaterThan(300);
+  });
+
+  test("an app's own min-width wins over the default: min-width: 0 in the app's CSS keeps the list narrow", async ({
+    page,
+  }) => {
+    await page.goto('/headless/select/test-list-width?min-width=0');
+    const d = createTestDriver(page.locator('[data-qui-select-root]'));
+
+    await d.openListbox('click');
+    await expect(d.getListbox()).toBeVisible();
+
+    expect(await widthOf(d.getListbox())).toBeLessThan(300);
+  });
+
+  test('the open list follows its trigger: widening the trigger to 400px widens the list', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-list-width');
+    await d.openListbox('click');
+    await expect.poll(() => widthOf(d.getListbox())).toBe(300);
+
+    await d.getTrigger().evaluate((trigger) => (trigger.style.width = '400px'));
+
+    await expect.poll(() => widthOf(d.getListbox())).toBe(400);
+  });
+
+  test("a list that doesn't float keeps its own width: floating={false} leaves the list narrow", async ({
+    page,
+  }) => {
+    await page.goto('/headless/select/test-list-width?floating=false');
+    const d = createTestDriver(page.locator('[data-qui-select-root]'));
+
+    await d.openListbox('click');
+    await expect(d.getListbox()).toBeVisible();
+
+    expect(await widthOf(d.getListbox())).toBeLessThan(300);
+  });
+
   test('a closed listbox laid out with flex stays hidden', async ({ page }) => {
     const { driver: d } = await setup(page, 'test-flex-panel');
 

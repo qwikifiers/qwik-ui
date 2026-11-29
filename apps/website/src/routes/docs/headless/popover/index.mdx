@@ -252,6 +252,16 @@ Instead, the popover will be fixed position, and you can use CSS to position it.
 
 > When all browsers support the CSS anchor API, you can get floating behavior in pure CSS! Shaving off some size.
 
+### Anchor width
+
+A floating panel gets the width of the element it floats from as `--qwikui-popover-anchor-width`, for example to make it at least as wide as its trigger:
+
+```css
+.popover-panel {
+  min-width: var(--qwikui-popover-anchor-width);
+}
+```
+
 ## Configuration
 
 The `Popover.Root` component is designed for positioning elements that float and facilitating interactions with them.
