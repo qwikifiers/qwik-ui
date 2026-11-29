@@ -239,6 +239,14 @@ test.describe('Aria', () => {
 
     await expect(d.getContentAt(0)).toHaveAttribute('role', 'region');
   });
+
+  test("an item isn't a live region: an Accordion item has no aria-live", async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'hero');
+
+    await expect(d.getItemAt(0)).not.toHaveAttribute('aria-live');
+  });
 });
 
 test.describe('Multiple Accordion', () => {

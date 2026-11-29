@@ -97,6 +97,22 @@ test.describe('Aria', () => {
 
     await expect(d.getTrigger()).toHaveAttribute('aria-controls', `${contentId}`);
   });
+
+  test("the root isn't a live region: a Collapsible has no aria-live", async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'hero');
+
+    await expect(d.getRoot()).not.toHaveAttribute('aria-live');
+  });
+
+  test('an aria-live given to the root is kept: aria-live="polite" passed by the app stays', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-live');
+
+    await expect(d.getRoot()).toHaveAttribute('aria-live', 'polite');
+  });
 });
 
 test.describe('Reactive values', () => {
