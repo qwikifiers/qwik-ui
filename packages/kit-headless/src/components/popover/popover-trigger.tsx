@@ -32,6 +32,8 @@ export const HPopoverTrigger = component$<PopoverTriggerProps>(
 
       await initPopover$();
 
+      if (isSupportedSig.value) return;
+
       while (!hasPolyfillLoadedSig.value) {
         await new Promise((resolve) => setTimeout(resolve, 10)); // Poll every 10ms
       }

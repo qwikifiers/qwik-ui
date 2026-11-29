@@ -45,6 +45,34 @@ test.describe('Mouse Behavior', () => {
     await expect(d.getPopover()).toBeVisible();
   });
 
+  test('a click on the trigger leaves no timer running: one second after the panel opens, no 10 ms timer is still being set', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const pageWindow = window as Window & { tenMsTimers?: number };
+      const setTimeoutOfPage = window.setTimeout;
+      pageWindow.tenMsTimers = 0;
+      window.setTimeout = ((
+        handler: TimerHandler,
+        delay?: number,
+        ...args: unknown[]
+      ) => {
+        if (delay === 10) pageWindow.tenMsTimers = (pageWindow.tenMsTimers ?? 0) + 1;
+        return setTimeoutOfPage(handler, delay, ...args);
+      }) as typeof window.setTimeout;
+    });
+    const countTenMsTimers = () =>
+      page.evaluate(() => (window as Window & { tenMsTimers?: number }).tenMsTimers);
+    const { driver: d } = await setup(page, 'basic');
+
+    await d.getTrigger().click();
+    await expect(d.getPopover()).toBeVisible();
+    const timersOnceOpen = await countTenMsTimers();
+    await page.waitForTimeout(1000);
+
+    expect(await countTenMsTimers()).toBe(timersOnceOpen);
+  });
+
   test(`GIVEN an open popover
         WHEN clicking elsewhere on the page
         THEN the popover should close`, async ({ page }) => {
