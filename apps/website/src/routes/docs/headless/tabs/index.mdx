@@ -43,13 +43,13 @@ You can disable a tab by setting the `disabled` prop to true.
 
 ### Automatic
 
-The default behavior of the tabs is manual, which means that the tabs will automatically switch to the next tab when the user hovers over the tab. You can change this behavior by setting the `behavior` prop to `automatic`.
+With `behavior="automatic"`, a tab is selected as soon as it gets focus: when the user clicks it, or moves to it with the arrow keys.
 
 <ShowcaseAutomatic />
 
 ### Manual
 
-You can set the behavior to manual, which means that the tabs will not automatically switch to the next tab when the user presses the right arrow key, and to the previous tab when the user presses the left arrow key.
+The default behavior is manual: the arrow keys move focus between the tabs, and Enter or Space selects the focused one.
 
 <ShowcaseManual />
 
