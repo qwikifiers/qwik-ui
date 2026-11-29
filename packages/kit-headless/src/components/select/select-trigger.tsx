@@ -136,6 +136,7 @@ export const HSelectTrigger = component$<SelectTriggerProps>((props) => {
   return (
     <button
       {...props}
+      type={props.type ?? 'button'}
       id={triggerId}
       ref={triggerRef}
       onClick$={[handleClickSync$, handleClick$, props.onClick$]}
