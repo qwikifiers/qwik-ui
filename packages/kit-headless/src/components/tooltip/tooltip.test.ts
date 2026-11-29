@@ -71,6 +71,51 @@ test.describe('Keyboard Behavior', () => {
     await d.getTrigger().press('Escape');
     await expect(d.getTooltip()).not.toBeVisible();
   });
+
+  test('Escape on the trigger of a tooltip inside a modal closes only the tooltip: the modal stays open', async ({
+    page,
+  }) => {
+    await page.goto('/headless/tooltip/test-in-modal');
+    await page.getByRole('button', { name: 'Open modal' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('button', { name: 'Tooltip trigger' }).focus();
+    await expect(page.getByText('Tooltip content')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByText('Tooltip content')).toBeHidden();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
+  test('Escape while a hovered tooltip shows inside a modal closes only the tooltip: the modal stays open', async ({
+    page,
+  }) => {
+    await page.goto('/headless/tooltip/test-in-modal');
+    await page.getByRole('button', { name: 'Open modal' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('button', { name: 'Other button' }).focus();
+    await page.getByRole('button', { name: 'Tooltip trigger' }).hover();
+    await expect(page.getByText('Tooltip content')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByText('Tooltip content')).toBeHidden();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
+  test('a second Escape closes the modal around the tooltip', async ({ page }) => {
+    await page.goto('/headless/tooltip/test-in-modal');
+    await page.getByRole('button', { name: 'Open modal' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('button', { name: 'Tooltip trigger' }).focus();
+    await expect(page.getByText('Tooltip content')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByText('Tooltip content')).toBeHidden();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('dialog')).toBeHidden();
+  });
 });
 
 test.describe('Placement and Positioning', () => {
