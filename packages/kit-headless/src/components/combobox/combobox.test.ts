@@ -160,6 +160,35 @@ test.describe('Keyboard Behavior', () => {
       await expect(d.getListbox()).toBeHidden();
       await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
     });
+
+    test('Escape in a combobox inside a modal closes only the listbox: the modal stays open', async ({
+      page,
+    }) => {
+      await page.goto('/headless/combobox/test-in-modal');
+      await page.getByRole('button', { name: 'Open modal' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      const d = createTestDriver(page.getByRole('dialog'));
+      await d.openListbox('ArrowDown');
+
+      await page.keyboard.press('Escape');
+
+      await expect(d.getListbox()).toBeHidden();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
+
+    test('a second Escape closes the modal around the combobox', async ({ page }) => {
+      await page.goto('/headless/combobox/test-in-modal');
+      await page.getByRole('button', { name: 'Open modal' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      const d = createTestDriver(page.getByRole('dialog'));
+      await d.openListbox('ArrowDown');
+      await page.keyboard.press('Escape');
+      await expect(d.getListbox()).toBeHidden();
+
+      await page.keyboard.press('Escape');
+
+      await expect(page.getByRole('dialog')).toBeHidden();
+    });
   });
 
   test.describe('data-highlighted navigation', () => {

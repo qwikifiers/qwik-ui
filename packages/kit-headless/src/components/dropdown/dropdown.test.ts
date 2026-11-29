@@ -176,6 +176,52 @@ test.describe('Keyboard Behavior', () => {
       await expect(d.getPopover()).toBeHidden();
       await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
     });
+
+    test('Escape on an item of a dropdown inside a modal closes only the menu: the modal stays open', async ({
+      page,
+    }) => {
+      await page.goto('/headless/dropdown/test-in-modal');
+      await page.getByRole('button', { name: 'Open modal' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      const d = createTestDriver(page.getByRole('dialog'));
+      await d.openDropdown('Enter');
+      await expect(d.getHighlightedItem()).toBeFocused();
+
+      await page.keyboard.press('Escape');
+
+      await expect(d.getPopover()).toBeHidden();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
+
+    test('Escape on the trigger of an open dropdown inside a modal closes only the menu', async ({
+      page,
+    }) => {
+      await page.goto('/headless/dropdown/test-in-modal');
+      await page.getByRole('button', { name: 'Open modal' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      const d = createTestDriver(page.getByRole('dialog'));
+      await d.openDropdown('click');
+      await d.getTrigger().focus();
+
+      await page.keyboard.press('Escape');
+
+      await expect(d.getPopover()).toBeHidden();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
+
+    test('a second Escape closes the modal around the dropdown', async ({ page }) => {
+      await page.goto('/headless/dropdown/test-in-modal');
+      await page.getByRole('button', { name: 'Open modal' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      const d = createTestDriver(page.getByRole('dialog'));
+      await d.openDropdown('Enter');
+      await page.keyboard.press('Escape');
+      await expect(d.getPopover()).toBeHidden();
+
+      await page.keyboard.press('Escape');
+
+      await expect(page.getByRole('dialog')).toBeHidden();
+    });
   });
 
   test.describe('data-highlighted navigation', () => {

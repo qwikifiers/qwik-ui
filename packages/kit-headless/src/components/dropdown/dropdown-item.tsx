@@ -38,6 +38,11 @@ export const HDropdownItem = component$((props: DropdownItemProps) => {
     if (keys.includes(e.key)) {
       e.preventDefault();
     }
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+    }
   });
 
   return (

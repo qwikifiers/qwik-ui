@@ -52,10 +52,15 @@ export const HComboboxInput = component$(
       return `${context.localId}-${highlightedIndex}`;
     });
 
-    const handleKeyDownSync$ = sync$((e: KeyboardEvent) => {
+    const handleKeyDownSync$ = sync$((e: KeyboardEvent, input: HTMLInputElement) => {
       const keys = ['ArrowUp', 'ArrowDown', 'Home', 'End', 'PageDown', 'PageUp', 'Enter'];
       if (keys.includes(e.key)) {
         e.preventDefault();
+      }
+
+      if (e.key === 'Escape' && input.getAttribute('aria-expanded') === 'true') {
+        e.preventDefault();
+        e.stopPropagation();
       }
     });
 

@@ -7,10 +7,8 @@ import {
   PropsOf,
   useSignal,
   Signal,
-  useTask$,
 } from '@builder.io/qwik';
 import { TooltipContextId, TriggerDataState } from './tooltip-context';
-import { isServer } from '@builder.io/qwik/build';
 import { usePopover } from '../popover/use-popover';
 
 /**
@@ -68,25 +66,11 @@ export const HTooltipTrigger = component$((props: PropsOf<'button'>) => {
     }
   });
 
-  useTask$(({ track, cleanup }) => {
-    track(() => context.state.value);
-
-    if (isServer) return;
-
-    if (context.state.value === 'open') {
-      document.addEventListener('keydown', handleKeyDown$);
-
-      cleanup(() => {
-        document.removeEventListener('keydown', handleKeyDown$);
-      });
-    } else if (context.state.value === 'closed') {
-      document.removeEventListener('keydown', handleKeyDown$);
+  const stopEscapeWhileOpen$ = sync$((e: KeyboardEvent, trigger: HTMLButtonElement) => {
+    if (e.key === 'Escape' && trigger.getAttribute('data-state') === 'open') {
+      e.preventDefault();
+      e.stopPropagation();
     }
-
-    // Cleanup function to ensure the event listener is removed
-    cleanup(() => {
-      document.removeEventListener('keydown', handleKeyDown$);
-    });
   });
 
   return (
@@ -96,7 +80,7 @@ export const HTooltipTrigger = component$((props: PropsOf<'button'>) => {
       onMouseLeave$={setTooltipClosed$}
       onFocus$={setTooltipOpen$}
       onBlur$={setTooltipClosed$}
-      onKeyDown$={handleKeyDown$}
+      document:onKeyDown$={[stopEscapeWhileOpen$, handleKeyDown$]}
       aria-describedby={context.localId}
       data-state={context.state.value}
       {...props}

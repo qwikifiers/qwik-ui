@@ -22,7 +22,7 @@ export const HDropdownTrigger = component$<DropdownTriggerProps>((props) => {
     context.isOpenSig.value = !context.isOpenSig.value;
   });
 
-  const handleKeyDownSync$ = sync$((e: KeyboardEvent) => {
+  const handleKeyDownSync$ = sync$((e: KeyboardEvent, trigger: HTMLButtonElement) => {
     const keys = [
       'ArrowUp',
       'ArrowDown',
@@ -37,6 +37,11 @@ export const HDropdownTrigger = component$<DropdownTriggerProps>((props) => {
     ];
     if (keys.includes(e.key)) {
       e.preventDefault();
+    }
+
+    if (e.key === 'Escape' && trigger.hasAttribute('data-open')) {
+      e.preventDefault();
+      e.stopPropagation();
     }
   });
 
