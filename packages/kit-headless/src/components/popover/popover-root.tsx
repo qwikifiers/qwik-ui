@@ -3,6 +3,7 @@ import {
   Signal,
   Slot,
   component$,
+  sync$,
   useContextProvider,
   useId,
   useSignal,
@@ -138,6 +139,12 @@ export const HPopoverRoot = component$((props: PopoverProps) => {
     });
   });
 
+  const stopEscapeWhileOpen$ = sync$((e: KeyboardEvent, root: HTMLDivElement) => {
+    if (e.key === 'Escape' && root.querySelector('[popover="auto"][data-open]')) {
+      e.stopPropagation();
+    }
+  });
+
   return (
     <div
       ref={rootRef}
@@ -145,6 +152,7 @@ export const HPopoverRoot = component$((props: PopoverProps) => {
       data-modal-scope={props.modal && !props.manual ? 'auto' : undefined}
       {...outsidePressHandlers(modal && !manual)}
       {...rest}
+      onKeyDown$={[stopEscapeWhileOpen$, props.onKeyDown$]}
     >
       <Slot />
     </div>
