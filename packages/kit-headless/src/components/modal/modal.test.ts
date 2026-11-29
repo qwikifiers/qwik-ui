@@ -499,6 +499,110 @@ test.describe('Closing', () => {
 
     await expect(d.getModal()).toBeHidden();
   });
+
+  test.describe('a close the browser makes', () => {
+    const blurFocus = (page: Page) =>
+      page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+
+    test('dialog.close() from code closes the modal: bind:show turns false and onClose$ runs once', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-native-close');
+      await d.openModal();
+
+      await d.getModal().evaluate((dialog: HTMLDialogElement) => dialog.close());
+
+      await expect(page.getByTestId('is-open')).toHaveText('bind:show: false');
+      await expect(page.getByTestId('close-count')).toHaveText('onClose count: 1');
+    });
+
+    test('Escape with focus outside the dialog closes the modal: bind:show turns false and onClose$ runs once', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-native-close');
+      await d.openModal();
+      await blurFocus(page);
+
+      await page.keyboard.press('Escape');
+
+      await expect(d.getModal()).toBeHidden();
+      await expect(page.getByTestId('is-open')).toHaveText('bind:show: false');
+      await expect(page.getByTestId('close-count')).toHaveText('onClose count: 1');
+    });
+
+    test('Escape with focus outside the dialog still plays the exit animation: the dialog stays open with data-closing until the animation ends', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-native-close');
+      await d.openModal();
+      await d.getModal().evaluate((dialog: HTMLDialogElement) => {
+        new MutationObserver(() => {
+          if (dialog.open && dialog.hasAttribute('data-closing')) {
+            dialog.dataset.closingWhileOpen = '';
+          }
+        }).observe(dialog, { attributes: true, attributeFilter: ['data-closing'] });
+      });
+      await blurFocus(page);
+
+      await page.keyboard.press('Escape');
+
+      await expect(d.getModal()).toBeHidden();
+      await expect(page.locator('dialog')).toHaveAttribute('data-closing-while-open', '');
+    });
+
+    test('the page scrolls again once the browser has closed the modal: dialog.close() brings body overflow back to visible', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-native-close');
+      await d.openModal();
+      await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+
+      await d.getModal().evaluate((dialog: HTMLDialogElement) => dialog.close());
+
+      await expect(page.locator('body')).toHaveCSS('overflow', 'visible');
+    });
+
+    test('one click on the trigger opens the modal again after the browser closed it: the onShow$ count goes from 1 to 2', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-native-close');
+      await d.openModal();
+      await expect(page.getByTestId('show-count')).toHaveText('onShow count: 1');
+      await d.getModal().evaluate((dialog: HTMLDialogElement) => dialog.close());
+      await expect(page.getByTestId('is-open')).toHaveText('bind:show: false');
+
+      await d.getTrigger().click();
+
+      await expect(d.getModal()).toBeVisible();
+      await expect(page.getByTestId('show-count')).toHaveText('onShow count: 2');
+    });
+
+    test('a close the modal starts runs onClose$ once: the Close button gives an onClose$ count of 1', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-native-close');
+      await d.openModal();
+
+      await page.getByRole('button', { name: 'Close' }).click();
+      await expect(d.getModal()).toBeHidden();
+      await page.waitForTimeout(500);
+
+      await expect(page.getByTestId('close-count')).toHaveText('onClose count: 1');
+    });
+
+    test('an onClose$ given to Modal.Panel still runs: dialog.close() counts one close event on the panel', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-native-close');
+      await d.openModal();
+
+      await d.getModal().evaluate((dialog: HTMLDialogElement) => dialog.close());
+
+      await expect(page.getByTestId('panel-close-events')).toHaveText(
+        'panel close events: 1',
+      );
+    });
+  });
 });
 
 test.describe('Styles', () => {

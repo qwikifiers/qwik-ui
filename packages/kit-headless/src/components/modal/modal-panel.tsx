@@ -88,6 +88,20 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
     }
   });
 
+  const preventCancelSync$ = sync$((e: Event) => {
+    e.preventDefault();
+  });
+
+  const closeOnCancel$ = $((e: Event) => {
+    if (e.defaultPrevented) context.showSig.value = false;
+  });
+
+  const followNativeClose$ = $(async () => {
+    if (!context.showSig.value) return;
+    context.showSig.value = false;
+    await context.onClose$?.();
+  });
+
   const openOnPageLoad$ = $(() => {
     isPageLoadedSig.value = true;
   });
@@ -125,6 +139,8 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
       role={context.alert === true ? 'alertdialog' : 'dialog'}
       ref={panelRef}
       onKeyDown$={[handleKeyDownSync$, handleKeyDown$, props.onKeyDown$]}
+      onCancel$={[preventCancelSync$, closeOnCancel$, props.onCancel$]}
+      onClose$={[followNativeClose$, props.onClose$]}
       document:onQInit$={context.showSig.value ? openOnPageLoad$ : undefined}
       onMouseDown$={async (e) => {
         e.stopPropagation();
