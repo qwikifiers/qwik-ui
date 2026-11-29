@@ -1485,6 +1485,25 @@ test.describe('Styles', () => {
 });
 
 test.describe('Forms', () => {
+  test('Enter in a text field submits the form instead of opening the select: Enter in "Name" submits and the list stays closed', async ({
+    page,
+  }) => {
+    await page.goto('/headless/select/test-form-enter');
+
+    await page.getByRole('textbox', { name: 'Name' }).press('Enter');
+
+    await expect(page.getByTestId('submits')).toHaveText('submits: 1');
+    await expect(page.getByRole('listbox')).toBeHidden();
+  });
+
+  test('a type given to the trigger is kept: type="submit" renders a submit button', async ({
+    page,
+  }) => {
+    await page.goto('/headless/select/test-form-enter?trigger-type=submit');
+
+    await expect(page.getByRole('combobox')).toHaveAttribute('type', 'submit');
+  });
+
   test('a Modular Forms form that requires a pick accepts the last option picked after another one', async ({
     page,
   }) => {
