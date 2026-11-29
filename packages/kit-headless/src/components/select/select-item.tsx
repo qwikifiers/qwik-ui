@@ -61,7 +61,7 @@ export const HSelectItem = component$<SelectItemProps>((props) => {
     if (disabled) return;
 
     if (context.highlightedIndexSig.value === _index) {
-      if (!isServer) {
+      if (!isServer && context.isListboxOpenSig.value) {
         itemRef.value?.focus({ preventScroll: true });
       }
       return true;
@@ -149,6 +149,7 @@ export const HSelectItem = component$<SelectItemProps>((props) => {
     } else {
       await selectionManager$(localIndexSig.value, 'add');
       context.isListboxOpenSig.value = false;
+      context.triggerRef.value?.focus();
     }
   });
 

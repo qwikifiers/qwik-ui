@@ -14,6 +14,29 @@ async function setup(page: Page, exampleName: string) {
 }
 
 test.describe('Mouse Behavior', () => {
+  test('picking an option with the mouse gives focus back to the trigger: clicking "Ryan" leaves focus on the trigger', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'hero');
+    await d.openListbox('click');
+
+    await page.getByRole('option', { name: 'Ryan' }).click();
+
+    await expect(d.getListbox()).toBeHidden();
+    await expect(d.getTrigger()).toBeFocused();
+  });
+
+  test('an onChange$ that moves focus keeps it there: picking "Ryan" leaves focus on the next field', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-focus-after-pick');
+    await d.openListbox('click');
+
+    await page.getByRole('option', { name: 'Ryan' }).click();
+
+    await expect(page.getByRole('textbox', { name: 'Next field' })).toBeFocused();
+  });
+
   test(`GIVEN a hero select
         WHEN clicking on the trigger
         THEN open up the listbox AND aria-expanded should be true`, async ({ page }) => {
