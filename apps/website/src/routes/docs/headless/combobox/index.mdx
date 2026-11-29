@@ -328,6 +328,10 @@ The native `scrollIntoView` method scrolls items into view when highlighted. To 
 
 > Qwik UI does not provide virtual scrolling. However, a [Qwik community package](https://github.com/literalpie/qwik-virtual-scroll) implements virtual scrolling based on [Tanstack Virtual](https://github.com/TanStack/virtual).
 
+### List width
+
+The list is at least as wide as the control around the input and trigger: the `qwik-ui` layer gives `Combobox.Popover` a `min-width: var(--qwikui-popover-anchor-width)`. Set a `min-width` of your own to size it differently.
+
 When a value is not selected, the placeholder is displayed.
 
 ## Advanced

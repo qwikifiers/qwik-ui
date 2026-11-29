@@ -1273,3 +1273,19 @@ test.describe('Forms', () => {
     await expect(page.getByTestId('submitted')).toHaveText('["Jim"]');
   });
 });
+
+test.describe('Styles', () => {
+  test('a list with short options is as wide as its control: "Apple" under a 300px control gives a 300px list', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-list-width');
+
+    await d.openListbox('ArrowDown');
+
+    await expect
+      .poll(() =>
+        d.getListbox().evaluate((list) => Math.round(list.getBoundingClientRect().width)),
+      )
+      .toBe(300);
+  });
+});

@@ -56,6 +56,11 @@ export const FloatingPopover = component$((props: PropsOf<'div'>) => {
         popover.hidden = false;
       }
 
+      popover.style.setProperty(
+        '--qwikui-popover-anchor-width',
+        `${anchor.getBoundingClientRect().width}px`,
+      );
+
       await computePosition(anchor as ReferenceElement, popover, {
         placement: placement as Placement,
         middleware,

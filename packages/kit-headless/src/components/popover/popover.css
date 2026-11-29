@@ -27,6 +27,10 @@
   [data-floating='fixed'] {
     position: fixed;
   }
+
+  [data-qui-popover-panel][role='listbox'] {
+    min-width: var(--qwikui-popover-anchor-width);
+  }
 }
 
 /** override the polyfill's layer, which gets dynamically imported later on. */
