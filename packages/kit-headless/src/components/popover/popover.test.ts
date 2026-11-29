@@ -846,4 +846,36 @@ test.describe('Close', () => {
 
     await expect(d.getPopover()).toBeHidden();
   });
+
+  test('Popover.Close gives focus back to the trigger when the click didn\'t focus it, as in Safari: a click from code on "Close" focuses "Open popover"', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-close');
+    await page.getByRole('button', { name: 'Open popover' }).click();
+    await expect(d.getPopover()).toBeVisible();
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+
+    await page
+      .getByRole('button', { name: 'Close' })
+      .evaluate((button: HTMLButtonElement) => button.click());
+
+    await expect(d.getPopover()).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Open popover' })).toBeFocused();
+  });
+
+  test('an onClick$ on Popover.Close that moves focus keeps it there: focusing "Name" from onClick$ leaves focus on "Name"', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-close-focus');
+    await page.getByRole('button', { name: 'Open popover' }).click();
+    await expect(d.getPopover()).toBeVisible();
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+
+    await page
+      .getByRole('button', { name: 'Close' })
+      .evaluate((button: HTMLButtonElement) => button.click());
+
+    await expect(d.getPopover()).toBeHidden();
+    await expect(page.getByRole('textbox', { name: 'Name' })).toBeFocused();
+  });
 });
