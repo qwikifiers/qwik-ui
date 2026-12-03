@@ -120,3 +120,37 @@ test.describe('A11y', () => {
     await expect(d.getRoot()).toHaveAttribute('aria-valuetext', '30%');
   });
 });
+
+test.describe('Markup', () => {
+  test('the bar shows no tooltip: Progress.Indicator has no title', async ({ page }) => {
+    const { driver: d } = await setup(page, 'hero');
+
+    await expect(d.getProgressIndicator()).not.toHaveAttribute('title');
+  });
+
+  test('the root has no name of its own: Progress.Root has no aria-label unless one is passed', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'hero');
+
+    await expect(d.getRoot()).not.toHaveAttribute('aria-label');
+  });
+
+  test('an aria-label given to the root is kept: aria-label="Upload" stays', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-markup');
+
+    await expect(d.getRoot()).toHaveAttribute('aria-label', 'Upload');
+  });
+
+  test('the root doesn\'t get value, max or min attributes: value={30} leaves no value="30" on the div', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-markup');
+
+    await expect(d.getRoot()).not.toHaveAttribute('value');
+    await expect(d.getRoot()).not.toHaveAttribute('max');
+    await expect(d.getRoot()).not.toHaveAttribute('min');
+  });
+});

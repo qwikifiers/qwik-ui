@@ -7,7 +7,7 @@ export function createTestDriver<T extends DriverLocator>(rootLocator: T) {
   };
 
   const getProgressIndicator = () => {
-    return getRoot().getByTitle('progress_indicator');
+    return getRoot().locator(':scope > div');
   };
 
   const getProgressState = () => {

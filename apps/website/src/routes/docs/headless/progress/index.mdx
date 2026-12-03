@@ -100,6 +100,16 @@ Similar to other Qwik UI headless components, the Progress Bar automatically ren
 
 The example above shows the progress bar being rendered on the client when the `isRendered` signal is set to `true`.
 
+## Naming the progress bar
+
+Give each progress bar a name that says what is progressing: an `aria-label`, or an `aria-labelledby` that points to a visible label.
+
+```tsx
+<Progress.Root value={30} aria-label="Upload">
+  <Progress.Indicator />
+</Progress.Root>
+```
+
 ## Building blocks
 
 <CodeSnippetBuildingBlocks />

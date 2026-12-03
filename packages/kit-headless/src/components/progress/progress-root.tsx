@@ -27,7 +27,14 @@ type ProgressProps = {
 
 export type ProgressState = 'indeterminate' | 'complete' | 'loading';
 export const ProgressRoot = component$<ProgressProps & PropsOf<'div'>>((props) => {
-  const { 'bind:value': givenValueSig, ...rest } = props;
+  const {
+    'bind:value': givenValueSig,
+    value: _value,
+    min: _min,
+    max: _max,
+    getValueLabel: _getValueLabel,
+    ...rest
+  } = props;
 
   /** Default max value for progress bar **/
   const defaultMax = 100;
@@ -97,7 +104,6 @@ export const ProgressRoot = component$<ProgressProps & PropsOf<'div'>>((props) =
   return (
     <div
       role="progressbar"
-      aria-label="progress"
       aria-valuemax={maxSig.value}
       aria-valuemin={minSig.value}
       aria-valuenow={valueSig.value ?? undefined}
