@@ -32,10 +32,7 @@ export const HHiddenNativeSelect = component$(
     const formValuesKeySig = useSignal<string>();
 
     useTask$(function syncNativeSelect({ track }) {
-      const selectedIndexes = track(() => context.selectedIndexSetSig.value);
-      const selectedValues = [...selectedIndexes].map(
-        (index) => context.itemsMapSig.value.get(index)?.value,
-      );
+      const selectedValues = track(() => context.selectedValuesSig.value);
       const valuesKey = JSON.stringify([...selectedValues].sort());
       if (valuesKey === formValuesKeySig.value) return;
       formValuesKeySig.value = valuesKey;
@@ -80,12 +77,11 @@ export const HHiddenNativeSelect = component$(
               {...rest}
             >
               <option />
-              {Array.from(context.itemsMapSig.value.entries()).map(([index, item]) => (
+              {Array.from(context.itemsMapSig.value.values()).map((item) => (
                 <HiddenSelectOption
                   key={item.value}
                   value={item.value}
                   displayValue={item.displayValue}
-                  index={index}
                 />
               ))}
             </select>

@@ -1734,3 +1734,190 @@ test.describe('Forms', () => {
     await expect(page.getByTestId('submitted')).toHaveText('["Jim"]');
   });
 });
+
+test.describe('Options that change', () => {
+  test('reversing the options keeps the selected option marked: Cherry stays selected and Apple, now third, is not', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-changing-options');
+
+    await page.getByRole('button', { name: 'Reverse' }).click();
+
+    await expect(d.getItemAt(0)).toHaveText('Cherry');
+    await expect(d.getItemAt(0)).toHaveAttribute('aria-selected', 'true');
+    await expect(d.getItemAt(2)).toHaveText('Apple');
+    await expect(d.getItemAt(2)).toHaveAttribute('aria-selected', 'false');
+  });
+
+  test('a click after the options are reversed picks the clicked option: clicking Apple shows Apple and sets bind:value to "apple"', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-changing-options');
+    await page.getByRole('button', { name: 'Reverse' }).click();
+    await expect(d.getItemAt(0)).toHaveText('Cherry');
+
+    await d.openListbox('click');
+    await d.getRoot().getByRole('option', { name: 'Apple' }).click();
+
+    await expect(d.getTrigger()).toHaveText('Apple');
+    await expect(page.getByTestId('value')).toHaveText('bind:value: "apple"');
+  });
+
+  test('ArrowRight on the closed trigger steps from the selected option: after the options are reversed, it picks Banana', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-changing-options');
+    await page.getByRole('button', { name: 'Reverse' }).click();
+    await expect(d.getItemAt(0)).toHaveText('Cherry');
+
+    await d.getTrigger().focus();
+    await d.getTrigger().press('ArrowRight');
+
+    await expect(d.getTrigger()).toHaveText('Banana');
+    await expect(page.getByTestId('value')).toHaveText('bind:value: "banana"');
+  });
+
+  test('opening the list after the options are reversed starts on the selected option: Enter focuses Cherry, then ArrowDown and Enter pick Banana', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-changing-options');
+    await page.getByRole('button', { name: 'Reverse' }).press('Enter');
+    await expect(d.getItemAt(0)).toHaveText('Cherry');
+
+    await d.openListbox('Enter');
+    await expect(d.getRoot().getByRole('option', { name: 'Cherry' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(d.getRoot().getByRole('option', { name: 'Banana' })).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await expect(d.getTrigger()).toHaveText('Banana');
+  });
+
+  test('typeahead matches the current options: after Peach is added, typing "p" on the closed trigger picks Peach', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-changing-options');
+    await page.getByRole('button', { name: 'Add Peach' }).click();
+    await expect(d.getItemAt(3)).toHaveText('Peach');
+
+    await d.getTrigger().focus();
+    await d.getTrigger().press('p');
+
+    await expect(d.getTrigger()).toHaveText('Peach');
+  });
+
+  test('a renamed option shows its new label: after the labels turn uppercase, the trigger shows CHERRY', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-changing-options');
+
+    await page.getByRole('button', { name: 'Uppercase' }).click();
+
+    await expect(d.getItemAt(0)).toHaveText('APPLE');
+    await expect(d.getTrigger()).toHaveText('CHERRY');
+  });
+
+  test('a value whose option leaves the list shows the placeholder and stays bound: after Cherry is removed, the trigger shows "Choose" and bind:value stays "cherry"', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-changing-options');
+
+    await page.getByRole('button', { name: 'Remove Cherry' }).click();
+
+    await expect(d.getItems()).toHaveCount(2);
+    await expect(d.getTrigger()).toHaveText('Choose');
+    await expect(page.getByTestId('value')).toHaveText('bind:value: "cherry"');
+  });
+
+  test('a value whose option comes back is selected again: after Cherry is removed, then the options are reversed, Cherry is shown and selected', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-changing-options');
+    await page.getByRole('button', { name: 'Remove Cherry' }).click();
+    await expect(d.getItems()).toHaveCount(2);
+
+    await page.getByRole('button', { name: 'Reverse' }).click();
+
+    await expect(d.getItemAt(0)).toHaveText('Cherry');
+    await expect(d.getTrigger()).toHaveText('Cherry');
+    await expect(d.getItemAt(0)).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('changing the options is not a pick: reversing, removing Cherry and uppercasing run no onChange$', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-changing-options');
+
+    await page.getByRole('button', { name: 'Reverse' }).click();
+    await expect(d.getItemAt(0)).toHaveText('Cherry');
+    await page.getByRole('button', { name: 'Remove Cherry' }).click();
+    await expect(d.getItems()).toHaveCount(2);
+    await page.getByRole('button', { name: 'Uppercase' }).click();
+    await expect(d.getTrigger()).toHaveText('CHERRY');
+
+    await expect(page.getByTestId('changes')).toHaveText('onChange$: []');
+    await expect(page.getByTestId('value')).toHaveText('bind:value: "cherry"');
+  });
+
+  test.describe('in a form', () => {
+    test('the form sends an option added later: after Peach is added, picking Peach submits "peach"', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-changing-options');
+      await page.getByRole('button', { name: 'Add Peach' }).click();
+      await expect(d.getItems()).toHaveCount(4);
+
+      await d.openListbox('click');
+      await d.getRoot().getByRole('option', { name: 'Peach' }).click();
+      await expect(d.getTrigger()).toHaveText('Peach');
+      await page.getByRole('button', { name: 'Submit' }).click();
+
+      await expect(page.getByTestId('submitted')).toHaveText('["peach"]');
+    });
+
+    test('the form sends an empty value while the selected option is gone: after Cherry is removed, submitting sends ""', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-changing-options');
+      await page.getByRole('button', { name: 'Remove Cherry' }).click();
+      await expect(d.getTrigger()).toHaveText('Choose');
+
+      await page.getByRole('button', { name: 'Submit' }).click();
+
+      await expect(page.getByTestId('submitted')).toHaveText('[""]');
+    });
+  });
+
+  test.describe('multiple', () => {
+    test('reversing the options keeps every picked option selected: with Banana and Cherry picked, both stay selected', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-changing-options?multiple');
+
+      await page.getByRole('button', { name: 'Reverse' }).click();
+
+      await expect(d.getItemAt(0)).toHaveText('Cherry');
+      await expect(d.getItemAt(0)).toHaveAttribute('aria-selected', 'true');
+      await expect(d.getItemAt(1)).toHaveAttribute('aria-selected', 'true');
+      await expect(d.getItemAt(2)).toHaveAttribute('aria-selected', 'false');
+      await expect(page.getByTestId('value')).toHaveText(
+        'bind:value: ["banana","cherry"]',
+      );
+    });
+
+    test('a pick keeps the values whose options are gone: with Banana and Cherry picked, after Cherry is removed, picking Apple sets bind:value to ["banana","cherry","apple"]', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-changing-options?multiple');
+      await page.getByRole('button', { name: 'Remove Cherry' }).click();
+      await expect(d.getItems()).toHaveCount(2);
+
+      await d.openListbox('click');
+      await d.getRoot().getByRole('option', { name: 'Apple' }).click();
+
+      await expect(page.getByTestId('value')).toHaveText(
+        'bind:value: ["banana","cherry","apple"]',
+      );
+    });
+  });
+});
