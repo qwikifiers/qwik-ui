@@ -13,7 +13,8 @@
     "**/*.spec.jsx",
     "**/*.spec.tsx",
     "**/*.spec.ts",
-    "**/*.driver.ts"
+    "**/*.driver.ts",
+    "type-tests/**"
   ],
   "include": [
     "**/*.js",

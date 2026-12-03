@@ -32,11 +32,19 @@ type TMultiValue =
 
 type TStringOrArray =
   | {
-      multiple?: true;
+      multiple: true;
+      /**
+       * QRL handler that runs when a select value changes.
+       * @param value The new value as a string.
+       */
       onChange$?: QRL<(value: string[]) => void>;
     }
   | {
       multiple?: false;
+      /**
+       * QRL handler that runs when a select value changes.
+       * @param value The new value as a string.
+       */
       onChange$?: QRL<(value: string) => void>;
     };
 
@@ -56,11 +64,6 @@ export type HComboboxRootImplProps<M extends boolean = boolean> = Omit<
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   'bind:displayValue'?: Signal<TMultiple<M>>;
 
-  /**
-   * QRL handler that runs when a select value changes.
-   * @param value The new value as a string.
-   */
-  onChange$?: QRL<(value: TMultiple<M>) => void>;
   /**
    * QRL handler that runs when the listbox opens or closes.
    * @param open The new state of the listbox.
@@ -302,7 +305,9 @@ export const HComboboxRootImpl = component$<
     track(() => selectedValuesSig.value);
 
     if (!initialLoadSig.value && selectedValuesSig.value.length > 0) {
-      await onChange$?.(selectedValuesSig.value);
+      await (onChange$ as QRL<(value: string | string[]) => void> | undefined)?.(
+        selectedValuesSig.value,
+      );
     }
 
     const selectedValues = Array.isArray(selectedValuesSig.value)

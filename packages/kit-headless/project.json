@@ -25,6 +25,12 @@
         "lintFilePatterns": ["packages/kit-headless/**/*.{ts,tsx,js,jsx}"]
       }
     },
+    "type-test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p packages/kit-headless/type-tests/tsconfig.json"
+      }
+    },
     "e2e": {
       "executor": "@nx/playwright:playwright",
       "outputs": ["{workspaceRoot}/dist/.playwright/packages/kit-headless"],

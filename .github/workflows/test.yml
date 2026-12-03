@@ -33,6 +33,20 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           chromatic_token: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
 
+  headless-type-tests:
+    runs-on: ubuntu-24.04
+    name: Headless type tests
+
+    steps:
+      - uses: actions/checkout@v5
+      - name: Setup
+        uses: ./.github/actions/setup
+        with:
+          node_version: 22
+
+      - name: Check the headless types
+        run: pnpm exec nx type-test headless
+
   headless-browser-tests:
     runs-on: ubuntu-24.04
     name: Headless browser tests
