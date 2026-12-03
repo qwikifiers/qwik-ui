@@ -1,7 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { createTestDriver } from './select.driver';
-import { centerOf, recordFormEvents, recordPressEvents } from '../../utils/test-utils';
+import {
+  centerOf,
+  recordFormEvents,
+  recordPressEvents,
+  recordTimers,
+} from '../../utils/test-utils';
 
 async function setup(page: Page, exampleName: string) {
   await page.goto(`/headless/select/${exampleName}`);
@@ -263,6 +268,22 @@ test.describe('Keyboard Behavior', () => {
       await page.keyboard.press('Escape');
 
       await expect(page.getByRole('dialog')).toBeHidden();
+    });
+
+    test('a key on the closed trigger leaves no timer running: one second after Shift, no 5 ms timer is still being set', async ({
+      page,
+    }) => {
+      const countTimers = await recordTimers(page, 5);
+      const { driver: d } = await setup(page, 'hero');
+      await d.getTrigger().focus();
+
+      await page.keyboard.press('Shift');
+      await page.waitForTimeout(500);
+      const timersAfterTheKey = await countTimers();
+      await page.waitForTimeout(1000);
+
+      expect(await countTimers()).toBe(timersAfterTheKey);
+      await expect(d.getListbox()).toBeHidden();
     });
   });
 
