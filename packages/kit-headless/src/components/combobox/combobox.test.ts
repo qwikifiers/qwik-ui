@@ -762,6 +762,36 @@ test.describe('Props', () => {
 
 /** TODO: add docs telling people how to add an aria-label to the root component. (accessible name) */
 test.describe('A11y', () => {
+  test('invalid on the root makes the combobox invalid: the root, control and input get data-invalid', async ({
+    page,
+  }) => {
+    await page.goto('/headless/combobox/test-invalid');
+    const root = page.locator('[data-combobox-root]', {
+      hasText: 'Invalid from the start',
+    });
+
+    await expect(root).toHaveAttribute('data-invalid', '');
+    await expect(root.locator('[data-combobox-control]')).toHaveAttribute(
+      'data-invalid',
+      '',
+    );
+    await expect(root.getByRole('combobox')).toHaveAttribute('data-invalid', '');
+  });
+
+  test('invalid set on the root after the page loads makes the combobox invalid: "Mark invalid" sets data-invalid on the input', async ({
+    page,
+  }) => {
+    await page.goto('/headless/combobox/test-invalid');
+    const input = page
+      .locator('[data-combobox-root]', { hasText: 'Invalid later' })
+      .getByRole('combobox');
+    await expect(input).not.toHaveAttribute('data-invalid');
+
+    await page.getByRole('button', { name: 'Mark invalid' }).click();
+
+    await expect(input).toHaveAttribute('data-invalid', '');
+  });
+
   test('Axe Validation Test', async ({ page }) => {
     const { driver: d } = await setup(page, 'hero');
 

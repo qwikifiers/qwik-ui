@@ -142,7 +142,7 @@ export const HSelectRoot: Component<SelectProps & InlineCompProps> = (
       {...rest}
       _valuePropIndex={valuePropIndex}
       _itemsMap={itemsMap}
-      invalid={isInvalid}
+      invalid={props.invalid || isInvalid}
     >
       {props.children}
     </HSelectImpl>
