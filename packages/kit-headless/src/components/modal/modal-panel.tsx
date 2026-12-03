@@ -27,6 +27,8 @@ export type ModalProps = Omit<PropsOf<'dialog'>, 'open'> & {
   alert?: boolean;
 };
 
+type InnerLayerEvent = Event & { isForInnerLayer?: boolean };
+
 export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
   useStyles$(styles);
   const {
@@ -114,12 +116,16 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
     }
 
     if (e.key === 'Escape') {
-      e.preventDefault();
+      if (e.cancelBubble) {
+        (e as InnerLayerEvent).isForInnerLayer = true;
+      } else {
+        e.preventDefault();
+      }
     }
   });
 
-  const handleKeyDown$ = $((e: KeyboardEvent) => {
-    if (e.key === 'Escape') {
+  const handleKeyDown$ = $((e: KeyboardEvent & InnerLayerEvent) => {
+    if (e.key === 'Escape' && !e.isForInnerLayer) {
       context.showSig.value = false;
       e.stopPropagation();
     }

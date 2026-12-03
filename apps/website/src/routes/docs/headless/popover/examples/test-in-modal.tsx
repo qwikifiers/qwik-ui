@@ -9,6 +9,7 @@ export default component$(() => {
       <Modal.Trigger>Open modal</Modal.Trigger>
       <Modal.Panel>
         <Modal.Title>Popovers in a modal</Modal.Title>
+        <input aria-label="Name" />
         <Popover.Root>
           <Popover.Trigger>Open popover</Popover.Trigger>
           <Popover.Panel>

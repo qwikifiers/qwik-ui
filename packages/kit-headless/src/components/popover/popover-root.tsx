@@ -139,10 +139,20 @@ export const HPopoverRoot = component$((props: PopoverProps) => {
     });
   });
 
-  const stopEscapeWhileOpen$ = sync$((e: KeyboardEvent, root: HTMLDivElement) => {
-    if (e.key === 'Escape' && root.querySelector('[popover="auto"][data-open]')) {
-      e.stopPropagation();
+  const closeOnEscape$ = sync$((e: KeyboardEvent, root: HTMLDivElement) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    const panel = root.ownerDocument.getElementById(root.id.replace(/-root$/, '-panel'));
+    if (!panel || panel.getAttribute('popover') !== 'auto') return;
+    let isOnTop: boolean;
+    try {
+      isOnTop = panel.matches(':popover-open') && !panel.querySelector(':popover-open');
+    } catch {
+      isOnTop = panel.hasAttribute('data-open') && !panel.querySelector('[data-open]');
     }
+    if (!isOnTop) return;
+    e.preventDefault();
+    e.stopPropagation();
+    panel.hidePopover();
   });
 
   return (
@@ -152,7 +162,7 @@ export const HPopoverRoot = component$((props: PopoverProps) => {
       data-modal-scope={props.modal && !props.manual ? 'auto' : undefined}
       {...outsidePressHandlers(modal && !manual)}
       {...rest}
-      onKeyDown$={[stopEscapeWhileOpen$, props.onKeyDown$]}
+      document:onKeyDown$={[closeOnEscape$, props['document:onKeyDown$']]}
     >
       <Slot />
     </div>

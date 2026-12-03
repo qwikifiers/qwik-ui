@@ -427,6 +427,82 @@ test.describe('Keyboard Behavior', () => {
     await expect(page.getByRole('dialog')).toBeHidden();
   });
 
+  test('Escape with focus elsewhere in the modal closes only the popover: Shift+Tab from the trigger to "Name", then Escape, leaves the modal open', async ({
+    page,
+  }) => {
+    await page.goto('/headless/popover/test-in-modal');
+    await page.getByRole('button', { name: 'Open modal' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    const trigger = page.getByRole('button', { name: 'Open popover', exact: true });
+    await trigger.click();
+    const panel = page.locator('[popover]', { hasText: 'Inside popover' });
+    await expect(panel).toBeVisible();
+    await trigger.focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('textbox', { name: 'Name' })).toBeFocused();
+
+    await page.keyboard.press('Escape');
+
+    await expect(panel).toBeHidden();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
+  test("an Escape sent right after the popover opens doesn't reach the modal: the modal stays open before the panel gets data-open", async ({
+    page,
+  }) => {
+    await page.goto('/headless/popover/test-in-modal');
+    await page.getByRole('button', { name: 'Open modal' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+
+    await page
+      .getByRole('button', { name: 'Open popover', exact: true })
+      .evaluate((trigger: HTMLButtonElement) => {
+        trigger.click();
+        trigger.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        );
+      });
+    await page.waitForTimeout(500);
+
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
+  test('Escape on the modal itself closes only the popover: an Escape sent to the dialog, where Safari can leave focus, leaves the modal open', async ({
+    page,
+  }) => {
+    await page.goto('/headless/popover/test-in-modal');
+    await page.getByRole('button', { name: 'Open modal' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('button', { name: 'Open popover', exact: true }).click();
+    await expect(page.locator('[popover]', { hasText: 'Inside popover' })).toBeVisible();
+
+    await page
+      .getByRole('dialog')
+      .evaluate((dialog) =>
+        dialog.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        ),
+      );
+    await page.waitForTimeout(500);
+
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
+  test("Escape with an open popover and focus outside any modal still closes only the popover: a page-level Escape listener on the trigger's parent doesn't run", async ({
+    page,
+  }) => {
+    await page.goto('/headless/popover/test-escape-outside-modal');
+    await page.getByRole('button', { name: 'Open popover' }).click();
+    await expect(page.getByText('Popover content')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Name' }).focus();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByText('Popover content')).toBeHidden();
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId('escapes')).toHaveText('escapes: 0');
+  });
+
   for (const key of ['Enter', 'Space'] as PopoverOpenKeys[]) {
     test(`GIVEN a closed popover
           WHEN focusing on the button and pressing the '${key}' key
