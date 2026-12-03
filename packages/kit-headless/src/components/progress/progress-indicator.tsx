@@ -18,7 +18,6 @@ export const ProgressIndicator = component$<ProgressIndicatorElement>((props) =>
   return (
     <div
       style={{ transform: translateXSig.value }}
-      title="progress_indicator"
       {...context.dataAttributesSig.value}
       {...indicatorProps}
     />
