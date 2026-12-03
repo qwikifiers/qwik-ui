@@ -10,6 +10,6 @@ export const AnInlineOnChangeOnAMultipleSelectGetsAStringArray = component$(() =
 ));
 
 export const ASingleSelectOnChangeRejectsAStringArrayHandler = component$(() => (
-  // @ts-expect-error
+  // @ts-expect-error a single select's onChange$ gets a string
   <Select.Root onChange$={(value: string[]) => value.join()}></Select.Root>
 ));
