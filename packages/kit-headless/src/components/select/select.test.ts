@@ -1218,6 +1218,44 @@ test.describe('A11y', () => {
     await expect(page.getByRole('combobox')).not.toHaveAttribute('aria-invalid', 'true');
   });
 
+  test('invalid on the root makes the select invalid: the trigger gets data-invalid and aria-invalid="true"', async ({
+    page,
+  }) => {
+    await page.goto('/headless/select/test-invalid');
+    const trigger = page
+      .locator('[data-qui-select-root]', { hasText: 'Invalid from the start' })
+      .getByRole('combobox');
+
+    await expect(trigger).toHaveAttribute('data-invalid', '');
+    await expect(trigger).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('invalid set on the root after the page loads makes the select invalid: "Mark invalid" sets aria-invalid on the trigger', async ({
+    page,
+  }) => {
+    await page.goto('/headless/select/test-invalid');
+    const trigger = page
+      .locator('[data-qui-select-root]', { hasText: 'Invalid later' })
+      .getByRole('combobox');
+    await expect(trigger).not.toHaveAttribute('aria-invalid', 'true');
+
+    await page.getByRole('button', { name: 'Mark invalid' }).click();
+
+    await expect(trigger).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('an aria-invalid given to the trigger is kept: aria-invalid="true" stays on a select with no error message', async ({
+    page,
+  }) => {
+    await page.goto('/headless/select/test-invalid');
+
+    await expect(
+      page
+        .locator('[data-qui-select-root]', { hasText: 'Trigger marked invalid' })
+        .getByRole('combobox'),
+    ).toHaveAttribute('aria-invalid', 'true');
+  });
+
   test(`GIVEN a select with a group
         WHEN the user adds a new group
         THEN the group should have an aria-labelledby attribute

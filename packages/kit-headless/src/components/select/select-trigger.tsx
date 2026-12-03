@@ -153,7 +153,7 @@ export const HSelectTrigger = component$<SelectTriggerProps>((props) => {
       ${errorMessageId}`}
       role="combobox"
       aria-required={context.required ? 'true' : undefined}
-      aria-invalid={context.isInvalidSig?.value ? 'true' : undefined}
+      aria-invalid={context.isInvalidSig?.value ? 'true' : props['aria-invalid']}
       aria-expanded={context.isListboxOpenSig.value ? true : false}
       aria-haspopup="listbox"
       aria-controls={panelId}

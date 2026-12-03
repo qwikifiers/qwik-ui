@@ -195,7 +195,9 @@ export const HComboboxRootImpl = component$<
   };
   const inputValueSig = useSignal<string>(inputRef.value?.value ?? '');
   const isDisabledSig = useComputed$(() => props.disabled ?? false);
-  const isInvalidSig = useComputed$(() => props.hasErrorComp ?? false);
+  const isInvalidSig = useComputed$(
+    () => !!props.invalid || (props.hasErrorComp ?? false),
+  );
   const isKeyboardFocusSig = useSignal(false);
 
   // check any initial disabled items before the computed read below
