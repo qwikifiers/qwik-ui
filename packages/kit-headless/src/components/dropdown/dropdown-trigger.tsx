@@ -70,7 +70,10 @@ export const HDropdownTrigger = component$<DropdownTriggerProps>((props) => {
     }
 
     // Wait for the popover code to be executed
-    while (context.highlightedItemRef.value !== document.activeElement) {
+    while (
+      context.isOpenSig.value &&
+      context.highlightedItemRef.value !== document.activeElement
+    ) {
       await new Promise((resolve) => setTimeout(resolve, 5));
       context.highlightedItemRef.value?.focus();
     }
