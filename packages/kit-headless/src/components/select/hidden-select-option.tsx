@@ -4,17 +4,16 @@ import SelectContextId from './select-context';
 type HiddenSelectOptionProps = {
   value: string;
   displayValue: string;
-  index: number;
 } & PropsOf<'option'>;
 
 export const HiddenSelectOption = component$(
-  ({ value, displayValue, index, ...rest }: HiddenSelectOptionProps) => {
+  ({ value, displayValue, ...rest }: HiddenSelectOptionProps) => {
     const context = useContext(SelectContextId);
 
     return (
       <option
         value={value}
-        selected={context.selectedIndexSetSig.value.has(index)}
+        selected={context.selectedValuesSig.value.includes(value)}
         {...rest}
       >
         {displayValue}

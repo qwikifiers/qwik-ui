@@ -8,10 +8,8 @@ import {
   useTask$,
   type QRL,
   useId,
-  useComputed$,
 } from '@builder.io/qwik';
 import SelectContextId, { type SelectContext } from './select-context';
-import { useSelect } from './use-select';
 import { useCombinedRef } from '../../hooks/combined-refs';
 import { outsidePressHandlers } from '../popover/modal-outside-press';
 import { useModalPageScrollLock } from '../../utils/page-scroll';
@@ -157,15 +155,29 @@ export const HSelectImpl = component$<SelectProps<boolean> & InternalSelectProps
     const localId = useId();
 
     // source of truth
-    const itemsMapSig = useComputed$(() => {
-      return _itemsMap;
-    });
+    // Workaround: Qwik v1 drops other components' useComputed$ subscriptions on resume.
+    const itemsMapSig = useSignal(_itemsMap);
 
-    const selectedIndexSetSig = useSignal<Set<number>>(
-      new Set([givenValuePropIndex ?? []].flat()),
+    const selectedValuesSig = useSignal<string[]>(
+      [_itemsMap.get(givenValuePropIndex ?? -1)?.value ?? []].flat(),
     );
 
     const highlightedIndexSig = useSignal<number | null>(givenValuePropIndex ?? null);
+
+    useTask$(function followOptions({ track }) {
+      const items = track(() => props._itemsMap);
+      const isSameList =
+        JSON.stringify([...items]) === JSON.stringify([...itemsMapSig.value]);
+      if (isSameList) return;
+
+      const highlightedValue = itemsMapSig.value.get(
+        highlightedIndexSig.value ?? -1,
+      )?.value;
+      // Workaround: sets itemsMapSig by hand instead of a useComputed$.
+      itemsMapSig.value = items;
+      highlightedIndexSig.value =
+        [...items].find(([, item]) => item.value === highlightedValue)?.[0] ?? null;
+    });
 
     const isListboxOpenSig = useSignal<boolean>(false);
     const scrollOptions = givenScrollOptions ?? {
@@ -206,7 +218,7 @@ export const HSelectImpl = component$<SelectProps<boolean> & InternalSelectProps
       highlightedItemRef,
       localId,
       highlightedIndexSig,
-      selectedIndexSetSig,
+      selectedValuesSig,
       isKeyboardFocusSig,
       isMouseOverPopupSig,
       isListboxOpenSig,
@@ -224,31 +236,21 @@ export const HSelectImpl = component$<SelectProps<boolean> & InternalSelectProps
     useModalPageScrollLock(isListboxOpenSig, props, popoverRef);
     useModalAriaHideOutside(isListboxOpenSig, props, rootRef);
 
-    const { selectionManager$ } = useSelect();
-
-    useTask$(async function reactiveUserValue({ track }) {
+    useTask$(function reactiveUserValue({ track }) {
       const bindValueSig = props['bind:value'];
       if (!bindValueSig) return;
       track(() => bindValueSig.value);
 
-      const boundValues = [bindValueSig.value].flat();
-      const items = [...itemsMapSig.value.values()];
-      knownValuesKeySig.value = toValuesKey(
-        items
-          .filter((item) => boundValues.includes(item.value))
-          .map((item) => item.value),
-      );
+      const boundValues = [bindValueSig.value]
+        .flat()
+        .filter((value) => typeof value === 'string');
+      knownValuesKeySig.value = toValuesKey(boundValues);
+      selectedValuesSig.value = boundValues;
 
       for (const [index, item] of itemsMapSig.value) {
-        if (boundValues.includes(item.value)) {
-          await selectionManager$(index, 'add');
-
-          if (initialLoadSig.value) {
-            // for both SSR and CSR, we need to set the initial index
-            context.highlightedIndexSig.value = index;
-          }
-        } else {
-          await selectionManager$(index, 'remove');
+        if (initialLoadSig.value && boundValues.includes(item.value)) {
+          // for both SSR and CSR, we need to set the initial index
+          context.highlightedIndexSig.value = index;
         }
       }
     });
@@ -272,16 +274,14 @@ export const HSelectImpl = component$<SelectProps<boolean> & InternalSelectProps
     useTask$(async function updateConsumerProps({ track }) {
       const bindValueSig = props['bind:value'];
       const bindDisplayTextSig = props['bind:displayValue'];
-      track(() => selectedIndexSetSig.value);
-
-      const values = [];
+      const values = [...track(() => selectedValuesSig.value)];
+      const items = [...track(() => itemsMapSig.value).values()];
       const displayValues = [];
 
-      for (const index of context.selectedIndexSetSig.value) {
-        const item = context.itemsMapSig.value.get(index);
+      for (const value of values) {
+        const item = items.find((option) => option.value === value);
 
         if (item) {
-          values.push(item.value);
           displayValues.push(item.displayValue);
         }
       }
@@ -313,7 +313,7 @@ export const HSelectImpl = component$<SelectProps<boolean> & InternalSelectProps
           : context.currDisplayValueSig.value[0];
       }
 
-      if (isPick && onChange$ && selectedIndexSetSig.value.size > 0) {
+      if (isPick && onChange$ && values.length > 0) {
         (onChange$ as QRL<(value: string | string[]) => void>)(
           context.multiple ? values : values[0],
         );

@@ -8,45 +8,31 @@ import SelectContextId from './select-context';
 export function useSelect() {
   const context = useContext(SelectContextId);
 
-  const selectionManager$ = $(
-    async (index: number | null, action: 'add' | 'toggle' | 'remove') => {
-      if (index === null) return;
+  const selectionManager$ = $(async (index: number | null, action: 'add' | 'toggle') => {
+    if (index === null) return;
+    const value = context.itemsMapSig.value.get(index)?.value;
+    if (value === undefined) return;
 
-      if (action === 'add') {
-        if (context.multiple) {
-          context.selectedIndexSetSig.value = new Set([
-            ...context.selectedIndexSetSig.value,
-            index,
-          ]);
-        } else {
-          context.selectedIndexSetSig.value = new Set([index]);
-        }
+    if (action === 'add') {
+      if (context.multiple) {
+        context.selectedValuesSig.value = [
+          ...new Set([...context.selectedValuesSig.value, value]),
+        ];
+      } else {
+        context.selectedValuesSig.value = [value];
       }
+    }
 
-      if (action === 'toggle') {
-        if (context.selectedIndexSetSig.value.has(index)) {
-          context.selectedIndexSetSig.value = new Set(
-            [...context.selectedIndexSetSig.value].filter(
-              (selectedIndex) => selectedIndex !== index,
-            ),
-          );
-        } else {
-          context.selectedIndexSetSig.value = new Set([
-            ...context.selectedIndexSetSig.value,
-            index,
-          ]);
-        }
-      }
-
-      if (action === 'remove') {
-        context.selectedIndexSetSig.value = new Set(
-          [...context.selectedIndexSetSig.value].filter(
-            (selectedIndex) => selectedIndex !== index,
-          ),
+    if (action === 'toggle') {
+      if (context.selectedValuesSig.value.includes(value)) {
+        context.selectedValuesSig.value = context.selectedValuesSig.value.filter(
+          (selectedValue) => selectedValue !== value,
         );
+      } else {
+        context.selectedValuesSig.value = [...context.selectedValuesSig.value, value];
       }
-    },
-  );
+    }
+  });
 
   const getNextEnabledItemIndex$ = $((index: number) => {
     let offset = 1;

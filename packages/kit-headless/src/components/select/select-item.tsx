@@ -36,7 +36,6 @@ export const HSelectItem = component$<SelectItemProps>((props) => {
   const { _index, disabled, ...rest } = props;
   const context = useContext(SelectContextId);
   const itemRef = useCombinedRef(props.ref);
-  const localIndexSig = useSignal<number | null>(null);
   const itemId = `${context.localId}-${_index}`;
   const typeaheadFnSig = useSignal<QRL<(key: string) => Promise<void>>>();
   const debounceTimeoutSig = useSignal<NodeJS.Timeout>();
@@ -53,8 +52,10 @@ export const HSelectItem = component$<SelectItemProps>((props) => {
   );
 
   const isSelectedSig = useComputed$(() => {
-    const index = _index ?? null;
-    return !disabled && context.selectedIndexSetSig.value.has(index!);
+    const value = context.itemsMapSig.value.get(_index ?? -1)?.value;
+    return (
+      !disabled && value !== undefined && context.selectedValuesSig.value.includes(value)
+    );
   });
 
   const isHighlightedSig = useComputed$(() => {
@@ -73,8 +74,6 @@ export const HSelectItem = component$<SelectItemProps>((props) => {
   useTask$(async function getIndexTask() {
     if (_index === undefined)
       throw Error('Qwik UI: Select component item cannot find its proper index.');
-
-    localIndexSig.value = _index;
   });
 
   const checkVisibility$ = $(async (entries: IntersectionObserverEntry[]) => {
@@ -101,7 +100,7 @@ export const HSelectItem = component$<SelectItemProps>((props) => {
     track(() => context.highlightedIndexSig.value);
 
     // update the context with the highlighted item ref
-    if (localIndexSig.value === context.highlightedIndexSig.value) {
+    if (_index === context.highlightedIndexSig.value) {
       context.highlightedItemRef = itemRef;
     }
 
@@ -139,15 +138,15 @@ export const HSelectItem = component$<SelectItemProps>((props) => {
   });
 
   const handleClick$ = $(async () => {
-    if (disabled || localIndexSig.value === null) return;
+    if (disabled || _index === undefined) return;
 
     if (context.multiple) {
-      await selectionManager$(localIndexSig.value, 'toggle');
+      await selectionManager$(_index, 'toggle');
 
       // keep focus so that when pressing escape, the listbox closes even when clicking.
       context.triggerRef.value?.focus();
     } else {
-      await selectionManager$(localIndexSig.value, 'add');
+      await selectionManager$(_index, 'add');
       context.isListboxOpenSig.value = false;
       context.triggerRef.value?.focus();
     }
@@ -156,8 +155,8 @@ export const HSelectItem = component$<SelectItemProps>((props) => {
   const handlePointerOver$ = $(() => {
     if (disabled) return;
 
-    if (localIndexSig.value !== null) {
-      context.highlightedIndexSig.value = localIndexSig.value;
+    if (_index !== undefined) {
+      context.highlightedIndexSig.value = _index;
     }
   });
 

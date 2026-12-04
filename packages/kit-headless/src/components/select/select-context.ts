@@ -18,7 +18,7 @@ export type SelectContext = {
 
   // core state
   itemsMapSig: Readonly<Signal<TItemsMap>>;
-  selectedIndexSetSig: Signal<Set<number>>;
+  selectedValuesSig: Signal<string[]>;
   highlightedIndexSig: Signal<number | null>;
   currDisplayValueSig: Signal<string | string[] | undefined>;
   isKeyboardFocusSig: Signal<boolean>;

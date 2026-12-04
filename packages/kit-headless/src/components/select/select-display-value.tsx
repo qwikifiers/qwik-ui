@@ -26,7 +26,7 @@ export const HSelectDisplayValue = component$((props: SelectValueProps) => {
       return <Slot />;
     }
 
-    if (context.selectedIndexSetSig.value.size === 0) {
+    if (context.selectedValuesSig.value.length === 0) {
       return placeholder;
     } else {
       return context.multiple
