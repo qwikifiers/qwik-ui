@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.11.0
+
+### Minor Changes
+
+- 🐞🩹 Progress no longer shows a "progress_indicator" tooltip or names every bar "progress". Name each bar with `aria-label` or `aria-labelledby`. (by [@maiieul](https://github.com/maiieul) in [#1277](https://github.com/qwikifiers/qwik-ui/pull/1277))
+
+### Patch Changes
+
+- 🐞🩹 `invalid` on `Select.Root` and `Combobox.Root` now marks them invalid, and an `aria-invalid` given to `Select.Trigger` is kept. (by [@maiieul](https://github.com/maiieul) in [#1274](https://github.com/qwikifiers/qwik-ui/pull/1274))
+
+- 🐞🩹 Escape closes an open Popover first wherever focus is, also inside a Modal; the next Escape closes the Modal. (by [@maiieul](https://github.com/maiieul) in [#1276](https://github.com/qwikifiers/qwik-ui/pull/1276))
+
+- 🐞🩹 after its options change, a Select keeps its value, marks and shows the option that holds it, and its hidden select holds the current options. (by [@maiieul](https://github.com/maiieul) in [#1279](https://github.com/qwikifiers/qwik-ui/pull/1279))
+
+- 🐞🩹 a key pressed on a closed Select or Dropdown trigger no longer leaves a timer running. (by [@maiieul](https://github.com/maiieul) in [#1273](https://github.com/qwikifiers/qwik-ui/pull/1273))
+
+- 🐞🩹 an inline `onChange$` on `Select.Root` or `Combobox.Root` now gets its parameter type: a string, or a string array with `multiple`. (by [@maiieul](https://github.com/maiieul) in [#1275](https://github.com/qwikifiers/qwik-ui/pull/1275))
+
 ## 0.10.0
 
 ### Minor Changes
