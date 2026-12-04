@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.1
+
+### Patch Changes
+
+- 🐞🩹 with a manual Popover open inside a Popover, Escape closes that Popover instead of the Modal around them. (by [@maiieul](https://github.com/maiieul) in [#1281](https://github.com/qwikifiers/qwik-ui/pull/1281))
+
 ## 0.11.0
 
 ### Minor Changes
