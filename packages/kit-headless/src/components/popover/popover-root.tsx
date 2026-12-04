@@ -143,11 +143,17 @@ export const HPopoverRoot = component$((props: PopoverProps) => {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     const panel = root.ownerDocument.getElementById(root.id.replace(/-root$/, '-panel'));
     if (!panel || panel.getAttribute('popover') !== 'auto') return;
+    const closesOnEscape =
+      ':is([popover="auto"], [role="listbox"], [role="menu"], [role="tooltip"])';
     let isOnTop: boolean;
     try {
-      isOnTop = panel.matches(':popover-open') && !panel.querySelector(':popover-open');
+      isOnTop =
+        panel.matches(':popover-open') &&
+        !panel.querySelector(`${closesOnEscape}:popover-open`);
     } catch {
-      isOnTop = panel.hasAttribute('data-open') && !panel.querySelector('[data-open]');
+      isOnTop =
+        panel.hasAttribute('data-open') &&
+        !panel.querySelector(`${closesOnEscape}[data-open]`);
     }
     if (!isOnTop) return;
     e.preventDefault();

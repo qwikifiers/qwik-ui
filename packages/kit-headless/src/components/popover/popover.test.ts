@@ -488,6 +488,78 @@ test.describe('Keyboard Behavior', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 
+  test('Escape with a manual popover open inside a popover in a modal closes the outer popover: the modal stays open, and a second Escape closes it', async ({
+    page,
+  }) => {
+    await page.goto('/headless/popover/test-nested-in-modal');
+    await page.getByRole('button', { name: 'Open modal' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('button', { name: 'Open popover', exact: true }).click();
+    const manualTrigger = page.getByRole('button', { name: 'Open manual popover' });
+    await manualTrigger.click();
+    await expect(page.getByText('Inside manual popover')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(manualTrigger).toBeHidden();
+    await expect(page.getByRole('dialog')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('dialog')).toBeHidden();
+  });
+
+  test('Escape with a Select list open inside a popover in a modal closes only the list: the popover and the modal stay open', async ({
+    page,
+  }) => {
+    await page.goto('/headless/popover/test-nested-in-modal');
+    await page.getByRole('button', { name: 'Open modal' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('button', { name: 'Open popover', exact: true }).click();
+    await page.getByRole('combobox').click();
+    await expect(page.getByRole('listbox')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('listbox')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Open manual popover' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
+  test('Escape with a Tooltip open inside a popover in a modal closes only the tooltip: the popover and the modal stay open', async ({
+    page,
+  }) => {
+    await page.goto('/headless/popover/test-nested-in-modal');
+    await page.getByRole('button', { name: 'Open modal' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('button', { name: 'Open popover', exact: true }).click();
+    await page.getByRole('button', { name: 'Help' }).focus();
+    await expect(page.getByRole('tooltip')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('tooltip')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Open manual popover' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
+  test('Escape with a Dropdown menu open inside a popover in a modal closes only the menu: the popover and the modal stay open', async ({
+    page,
+  }) => {
+    await page.goto('/headless/popover/test-nested-in-modal');
+    await page.getByRole('button', { name: 'Open modal' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('button', { name: 'Open popover', exact: true }).click();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await expect(page.getByRole('menu')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('menu')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Open manual popover' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
   test("Escape with an open popover and focus outside any modal still closes only the popover: a page-level Escape listener on the trigger's parent doesn't run", async ({
     page,
   }) => {
