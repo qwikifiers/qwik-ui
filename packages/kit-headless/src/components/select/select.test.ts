@@ -1155,6 +1155,21 @@ test.describe('Props', () => {
       await expect(page.getByTestId('changes')).toHaveText('onChange$: []');
     });
 
+    test('does not run when the selected option is picked again: picking Sister while Sister is selected, then Brother, runs it for Brother only', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-value-sync?value=SISTER');
+      await expect(d.getTrigger()).toHaveText('Sister');
+
+      await d.openListbox('click');
+      await d.getRoot().getByRole('option', { name: 'Sister' }).click();
+      await expect(d.getListbox()).toBeHidden();
+      await d.openListbox('click');
+      await d.getRoot().getByRole('option', { name: 'Brother' }).click();
+
+      await expect(page.getByTestId('changes')).toHaveText('onChange$: ["BROTHER"]');
+    });
+
     test('a pick shows while a slow onChange$ still runs', async ({ page }) => {
       const { driver: d } = await setup(page, 'test-value-sync?value=SISTER&delay=3000');
 
@@ -1732,6 +1747,23 @@ test.describe('Forms', () => {
     await page.getByRole('button', { name: 'Submit' }).click();
 
     await expect(page.getByTestId('submitted')).toHaveText('["Jim"]');
+  });
+
+  test('a required select keeps the form from submitting until an option is picked: Submit with no pick sends nothing, then picking Tim and Submit sends "Tim"', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-hidden-select?required');
+    const submit = page.getByRole('button', { name: 'Submit' });
+
+    await submit.click();
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId('submitted')).toHaveText('');
+
+    await d.openListbox('click');
+    await d.getRoot().getByRole('option', { name: 'Tim' }).click();
+    await submit.click();
+
+    await expect(page.getByTestId('submitted')).toHaveText('["Tim"]');
   });
 });
 

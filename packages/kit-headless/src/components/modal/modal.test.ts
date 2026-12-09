@@ -63,6 +63,19 @@ openCloseExamples.forEach((example) => {
   });
 });
 
+test('a click on the backdrop leaves the modal open when closeOnBackdropClick is false', async ({
+  page,
+}) => {
+  const { driver: d } = await setup(page, 'backdrop-close');
+  await d.getTrigger().click();
+  await expect(d.getModal()).toBeVisible();
+
+  await page.mouse.click(0, 0);
+  await page.waitForTimeout(500);
+
+  await expect(d.getModal()).toBeVisible();
+});
+
 test.describe('Scroll locking', () => {
   test(`GIVEN a modal
         WHEN the modal is opened
