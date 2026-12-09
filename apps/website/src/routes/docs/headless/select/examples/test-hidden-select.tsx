@@ -15,7 +15,12 @@ export default component$(() => {
 
   return (
     <form preventdefault:submit onSubmit$={handleSubmit$}>
-      <Select.Root name="user" bind:value={user} class="select">
+      <Select.Root
+        name="user"
+        bind:value={user}
+        required={location.url.searchParams.has('required')}
+        class="select"
+      >
         <Select.Label>Logged in users</Select.Label>
         <Select.HiddenNativeSelect />
         <Select.Trigger class="select-trigger">
