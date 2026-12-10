@@ -131,6 +131,7 @@ export const HSelectPopover = component$<PropsOf<typeof HPopoverRoot>>((props) =
         data-closed={!context.isListboxOpenSig.value ? '' : undefined}
         data-invalid={context.isInvalidSig?.value ? '' : undefined}
         role="listbox"
+        tabIndex={-1}
         aria-expanded={context.isListboxOpenSig.value ? 'true' : undefined}
         aria-multiselectable={context.multiple ? 'true' : undefined}
         aria-labelledby={triggerId}
