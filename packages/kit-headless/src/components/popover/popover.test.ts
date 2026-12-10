@@ -1072,6 +1072,17 @@ test.describe('Styles', () => {
     await expect(d.getPopover()).toBeHidden();
   });
 
+  test('a floating panel that re-renders right after its first opening stays visible: with elementResize={false}, a panel attribute set 300 ms after opening leaves "Popover content" visible', async ({
+    page,
+  }) => {
+    await page.goto('/headless/popover/test-floating-rerender');
+
+    await page.getByRole('button', { name: 'Open popover' }).click();
+    await expect(page.locator('[data-has-opened]')).toBeAttached();
+
+    await expect(page.getByText('Popover content')).toBeVisible();
+  });
+
   test('a panel laid out with flex shows when open', async ({ page }) => {
     const { driver: d } = await setup(page, 'test-flex-panel');
 
