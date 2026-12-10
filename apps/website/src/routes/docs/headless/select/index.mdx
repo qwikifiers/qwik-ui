@@ -164,6 +164,24 @@ To use the select in a form, we provide a visually hidden native select element 
 
 The native select element is created when a form name has been given to `<Select.Root />`
 
+### Browser autofill
+
+`<Select.HiddenNativeSelect>` follows the select, but not the other way round. To pick up a value the browser autofills into the native select, set `bind:value` from its `onChange$`:
+
+```tsx
+const month = useSignal('');
+
+<Select.Root name="month" bind:value={month}>
+  <Select.HiddenNativeSelect
+    autoComplete="bday-month"
+    onChange$={(_, select) => (month.value = select.value)}
+  />
+  {/* … */}
+</Select.Root>;
+```
+
+The select then shows the autofilled option. Like any change to `bind:value` from code, it doesn't run the root's `onChange$`.
+
 ### Validation
 
 <ShowcaseValidation />
