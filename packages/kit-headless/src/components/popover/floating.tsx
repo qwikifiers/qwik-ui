@@ -67,7 +67,7 @@ export const FloatingPopover = component$((props: PropsOf<'div'>) => {
 
       popover.style.setProperty(
         '--qwikui-popover-anchor-width',
-        `${anchor.getBoundingClientRect().width}px`,
+        `${(anchor as HTMLElement).offsetWidth}px`,
       );
 
       await computePosition(anchor as ReferenceElement, popover, {
