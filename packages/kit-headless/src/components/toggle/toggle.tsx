@@ -40,9 +40,9 @@ export const HToggle = component$<ToggleProps>((props) => {
   });
 
   useTask$(async ({ track }) => {
-    if (pressedProp === undefined) return;
-    track(() => pressedProp);
-    pressedSig.value = pressedProp;
+    const pressed = track(() => props.pressed);
+    if (pressed === undefined) return;
+    pressedSig.value = pressed;
   });
 
   const handleClick$ = $(async () => {

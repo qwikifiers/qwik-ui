@@ -43,6 +43,29 @@ test.describe('Mouse Behavior', () => {
     await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'false');
   });
 
+  test('a click on a toggle given pressed runs onPressedChange$ with the new state: one click reports true', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-pressed-parent');
+
+    await d.getToggleButton().click();
+
+    await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('changes')).toHaveText('onPressedChange$: [true]');
+  });
+
+  test('a toggle follows its pressed prop: the parent turning it on shows it pressed, and one click turns it off', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-pressed-parent');
+    await page.getByRole('button', { name: 'Turn on' }).click();
+    await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
+
+    await d.getToggleButton().click();
+
+    await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'false');
+  });
+
   //pressed with onPressedChange to have some control
   test(`GIVEN a pressed toggle (with 'pressed')
         WHEN the toggle is clicked
