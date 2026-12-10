@@ -66,6 +66,7 @@ export function useModal() {
   const showModal = $(async (modal: HTMLDialogElement) => {
     delete modal.dataset.closing;
     modal.classList.remove('modal-closing');
+    modal.inert = false;
 
     if (!modal.open) modal.showModal();
   });
