@@ -1217,6 +1217,24 @@ test.describe('Props', () => {
       await expect(page.getByTestId('changes')).toHaveText('onChange$: ["BROTHER"]');
     });
 
+    test('two picks in a row end on the second one: Brother, then Sister, leave Sister, bind:value "SISTER" and an onChange$ for each', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-value-sync?value=OTHER&anyone=off');
+
+      await d.openListbox('click');
+      await d.getRoot().getByRole('option', { name: 'Brother' }).click();
+      await expect(d.getListbox()).toBeHidden();
+      await d.openListbox('click');
+      await d.getRoot().getByRole('option', { name: 'Sister' }).click();
+
+      await expect(d.getTrigger()).toHaveText('Sister');
+      await expect(page.getByTestId('value')).toHaveText('bind:value: "SISTER"');
+      await expect(page.getByTestId('changes')).toHaveText(
+        'onChange$: ["BROTHER","SISTER"]',
+      );
+    });
+
     test('a pick shows while a slow onChange$ still runs', async ({ page }) => {
       const { driver: d } = await setup(page, 'test-value-sync?value=SISTER&delay=3000');
 
