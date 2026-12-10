@@ -10,7 +10,14 @@ import {
   autoUpdate,
   computePosition,
 } from '@floating-ui/dom';
-import { PropsOf, Slot, component$, useContext, useTask$ } from '@builder.io/qwik';
+import {
+  PropsOf,
+  Slot,
+  component$,
+  useContext,
+  useSignal,
+  useTask$,
+} from '@builder.io/qwik';
 
 import { HPopoverPanelImpl } from './popover-panel-impl';
 import { isServer } from '@builder.io/qwik/build';
@@ -18,6 +25,7 @@ import { popoverContextId } from './popover-types';
 
 export const FloatingPopover = component$((props: PropsOf<'div'>) => {
   const context = useContext(popoverContextId);
+  const isPositionedSig = useSignal(false);
   // sets floating UI config
   useTask$(async ({ track, cleanup }) => {
     track(() => context.isOpenSig.value);
@@ -54,6 +62,7 @@ export const FloatingPopover = component$((props: PropsOf<'div'>) => {
       if (popover) {
         // ensures there is no brief flash of the popover before its placement
         popover.hidden = false;
+        isPositionedSig.value = true;
       }
 
       popover.style.setProperty(
@@ -109,7 +118,7 @@ export const FloatingPopover = component$((props: PropsOf<'div'>) => {
   });
 
   return (
-    <HPopoverPanelImpl hidden={true} {...props}>
+    <HPopoverPanelImpl hidden={!isPositionedSig.value} {...props}>
       <Slot />
     </HPopoverPanelImpl>
   );
