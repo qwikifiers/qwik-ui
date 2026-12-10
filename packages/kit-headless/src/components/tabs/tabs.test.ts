@@ -481,18 +481,34 @@ test.describe('Disabled tabs', () => {
   });
 });
 
-test.describe.skip('User-defined reusable TabList/Tab/TabPanel components', () => {
-  test(`GIVEN a user-defined TabList to Tabs
-      WHEN clicking the middle Tab
-      THEN render the middle panel`, async ({ page }) => {
+test.describe('User-defined reusable TabList/Tab/TabPanel components', () => {
+  test('custom tab components show the first panel, then the panel of the clicked tab', async ({
+    page,
+  }) => {
     const { driver: d } = await setup(page, 'reusable');
-
     await expect(d.getAllTabs()).toHaveCount(3);
+    await expect(d.getTabPanel()).toContainText('Maria Theresia Ahlefeldt');
 
-    await expect(d.getTabPanel()).toContainText('Panel 1');
     await d.getTab(1).click();
-    await expect(d.getTabPanel()).toContainText('Panel 2');
-    await expect(d.getTabList()).toBeVisible();
+
+    await expect(d.getTabPanel()).toContainText('Carl Joachim Andersen');
+  });
+
+  test('custom tab components select the tab that takes focus as the arrow keys move it', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-reusable-automatic');
+
+    await expect(async () => {
+      await d.getTab(0).focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(d.getTab(1)).toHaveAttribute('aria-selected', 'true', {
+        timeout: 1000,
+      });
+    }).toPass();
+
+    await expect(d.getTab(1)).toBeFocused();
+    await expect(d.getTabPanel()).toHaveText("Carl's panel");
   });
 });
 
