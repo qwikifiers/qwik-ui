@@ -38,7 +38,7 @@ export const HTab = component$<TabProps>(({ selectedClassName, tabId, ...props }
   });
 
   const selectIfAutomatic$ = $(() => {
-    contextService.selectIfAutomatic$(tabId!);
+    contextService.selectIfAutomatic$(tabId!, elementRefSig.value);
   });
 
   const classNamesSig = useComputed$(() => [

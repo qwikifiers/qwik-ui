@@ -285,10 +285,11 @@ export const TabsImpl = component$((props: TabsProps & { tabInfoList: TabInfo[] 
     });
   });
 
-  const selectIfAutomatic$ = $((tabId: string) => {
-    if (behavior === 'automatic') {
-      selectTab$(tabId);
-    }
+  const selectIfAutomatic$ = $((tabId: string, tab: HTMLElement | undefined) => {
+    if (behavior !== 'automatic' || tab !== document.activeElement) return;
+    syncSelectedStateSignals(props.tabInfoList, selectedIndexSig, selectedTabIdSig, {
+      tabIdToSelect: tabId,
+    });
   });
 
   const onTabKeyDown$ = $((key: KeyCode, currentTabId: string) => {
