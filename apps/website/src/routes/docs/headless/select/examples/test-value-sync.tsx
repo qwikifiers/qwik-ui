@@ -1,11 +1,12 @@
-import { component$, useSignal, useStyles$ } from '@builder.io/qwik';
+import { type Signal, component$, useSignal, useStyles$ } from '@builder.io/qwik';
 import { useLocation } from '@builder.io/qwik-city';
 import { Select } from '@qwik-ui/headless';
 
 export default component$(() => {
   useStyles$(styles);
   const location = useLocation();
-  const initial = location.url.searchParams.get('value') ?? 'BROTHER';
+  const params = location.url.searchParams;
+  const initial = params.has('unset') ? undefined : (params.get('value') ?? 'BROTHER');
   const delay = Number(location.url.searchParams.get('delay') ?? 0);
   const hasAnyone = location.url.searchParams.get('anyone') !== 'off';
   const relations = [
@@ -20,7 +21,7 @@ export default component$(() => {
   return (
     <>
       <Select.Root
-        bind:value={relation}
+        bind:value={relation as Signal<string>}
         class="select"
         onChange$={async (value: string) => {
           changes.value = [...changes.value, value];
@@ -39,7 +40,7 @@ export default component$(() => {
           ))}
         </Select.Popover>
       </Select.Root>
-      <p data-testid="value">bind:value: "{relation.value}"</p>
+      <p data-testid="value">bind:value: {JSON.stringify(relation.value)}</p>
       <p data-testid="changes">onChange$: {JSON.stringify(changes.value)}</p>
       <button onClick$={() => (relation.value = 'SISTER')}>Set to Sister</button>
     </>
