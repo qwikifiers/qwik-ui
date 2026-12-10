@@ -189,6 +189,18 @@ test.describe('Keyboard Behavior', () => {
 
       await expect(page.getByRole('dialog')).toBeHidden();
     });
+
+    test('Tab from the input with a scrolling list open moves focus to the next field, not into the list', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-scroll-tab');
+      await d.openListbox('ArrowDown');
+      await d.getInput().focus();
+
+      await page.keyboard.press('Tab');
+
+      await expect(page.getByRole('textbox', { name: 'Next field' })).toBeFocused();
+    });
   });
 
   test.describe('data-highlighted navigation', () => {
