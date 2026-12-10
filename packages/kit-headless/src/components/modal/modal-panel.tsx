@@ -28,6 +28,7 @@ export type ModalProps = Omit<PropsOf<'dialog'>, 'open'> & {
 };
 
 type InnerLayerEvent = Event & { isForInnerLayer?: boolean };
+type OwnCloseEvent = Event & { isOwnClose?: boolean };
 
 export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
   useStyles$(styles);
@@ -98,8 +99,14 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
     if (e.defaultPrevented) context.showSig.value = false;
   });
 
-  const followNativeClose$ = $(async () => {
-    if (!context.showSig.value) return;
+  const markOwnCloseSync$ = sync$((e: Event, dialog: HTMLDialogElement) => {
+    if (dialog.dataset.ownClose === undefined) return;
+    delete dialog.dataset.ownClose;
+    (e as OwnCloseEvent).isOwnClose = true;
+  });
+
+  const followNativeClose$ = $(async (e: OwnCloseEvent) => {
+    if (e.isOwnClose || !context.showSig.value) return;
     context.showSig.value = false;
     await context.onClose$?.();
   });
@@ -146,7 +153,7 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
       ref={panelRef}
       onKeyDown$={[handleKeyDownSync$, handleKeyDown$, props.onKeyDown$]}
       onCancel$={[preventCancelSync$, closeOnCancel$, props.onCancel$]}
-      onClose$={[followNativeClose$, props.onClose$]}
+      onClose$={[markOwnCloseSync$, followNativeClose$, props.onClose$]}
       document:onQInit$={context.showSig.value ? openOnPageLoad$ : undefined}
       onMouseDown$={async (e) => {
         e.stopPropagation();

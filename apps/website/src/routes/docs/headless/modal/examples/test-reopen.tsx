@@ -12,6 +12,7 @@ export default component$(() => {
   const isOpen = useSignal(false);
   const showCount = useSignal(0);
   const closeCount = useSignal(0);
+  const reopensOnClose = useSignal(false);
 
   return (
     <>
@@ -24,7 +25,13 @@ export default component$(() => {
       <Modal.Root
         bind:show={isOpen}
         onShow$={() => showCount.value++}
-        onClose$={() => closeCount.value++}
+        onClose$={() => {
+          closeCount.value++;
+          if (reopensOnClose.value) {
+            reopensOnClose.value = false;
+            isOpen.value = true;
+          }
+        }}
       >
         <Modal.Panel class="modal-panel test-fade">
           <Modal.Title>Reopen while closing</Modal.Title>
@@ -35,6 +42,14 @@ export default component$(() => {
             }}
           >
             Close and reopen
+          </button>
+          <button
+            onClick$={() => {
+              reopensOnClose.value = true;
+              isOpen.value = false;
+            }}
+          >
+            Close, then reopen from onClose$
           </button>
         </Modal.Panel>
       </Modal.Root>
