@@ -469,6 +469,44 @@ test.describe('Closing', () => {
     await expect(page.locator('body')).toHaveCSS('overflow', 'visible');
   });
 
+  test('Modal.Close runs its own onClick$ and still closes the modal: a Close whose onClick$ counts clicks counts 1, and the modal closes', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-close-buttons');
+    await d.openModal();
+
+    await page.getByRole('button', { name: 'Save' }).click();
+
+    await expect(page.getByTestId('saves')).toHaveText('saves: 1');
+    await expect(d.getModal()).toBeHidden();
+  });
+
+  test('Modal.Close closes a modal that has no bind:show', async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-close-buttons');
+    await d.openModal();
+
+    await page.getByRole('button', { name: 'Cancel' }).click();
+
+    await expect(d.getModal()).toBeHidden();
+  });
+
+  test('a closing modal ignores clicks on its controls: a second click on Save during the exit animation runs its onClick$ only once', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-close-buttons');
+    await d.openModal();
+    const save = page.getByRole('button', { name: 'Save' });
+    const box = await save.boundingBox();
+    if (!box) throw new Error('Save has no box');
+
+    await save.click();
+    await expect(d.getModal()).toHaveAttribute('data-closing', '');
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
+    await expect(d.getModal()).toBeHidden();
+    await expect(page.getByTestId('saves')).toHaveText('saves: 1');
+  });
+
   test('a modal reopened during its closing animation stays open', async ({ page }) => {
     const { driver: d } = await setup(page, 'test-reopen');
     await d.openModal();

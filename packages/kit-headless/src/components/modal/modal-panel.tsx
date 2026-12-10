@@ -64,6 +64,7 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
       await context.onShow$?.();
     } else if (panelRef.value.open) {
       panelRef.value.dataset.closing = '';
+      panelRef.value.inert = true;
       closeModal(panelRef.value).then(async (isClosed) => {
         if (isClosed) await context.onClose$?.();
       });
