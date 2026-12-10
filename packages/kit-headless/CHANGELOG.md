@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.11.2
+
+### Patch Changes
+
+- 🐞🩹 automatic Tabs select the tab the arrow keys move focus to, even on the first key press after the page loads. (by [@maiieul](https://github.com/maiieul) in [#1299](https://github.com/qwikifiers/qwik-ui/pull/1299))
+
+- 🐞🩹 a closing Modal ignores clicks on its controls, so a second click during the exit animation doesn't run them again. (by [@maiieul](https://github.com/maiieul) in [#1291](https://github.com/qwikifiers/qwik-ui/pull/1291))
+
+- 🐞🩹 a floating panel no longer stays hidden when it re-renders right after its first opening. (by [@maiieul](https://github.com/maiieul) in [#1288](https://github.com/qwikifiers/qwik-ui/pull/1288))
+
+- 🐞🩹 a Select or Combobox list no longer raises ResizeObserver errors while its trigger moves, for example in a zooming dialog. (by [@maiieul](https://github.com/maiieul) in [#1290](https://github.com/qwikifiers/qwik-ui/pull/1290))
+
+- 🐞🩹 a scrolling Select or Combobox list is no longer a Tab stop, so Tab and Shift+Tab move between the trigger and the fields around it. (by [@maiieul](https://github.com/maiieul) in [#1292](https://github.com/qwikifiers/qwik-ui/pull/1292))
+
+- 🐞🩹 a Modal reopened as it finishes closing, for example from `onClose$`, now stays open, and `onClose$` runs once. (by [@maiieul](https://github.com/maiieul) in [#1285](https://github.com/qwikifiers/qwik-ui/pull/1285))
+
+- 🐞🩹 a Select's `bind:value` and `bind:displayValue` now accept a signal that starts with no value, such as `useSignal<string>()`. (by [@maiieul](https://github.com/maiieul) in [#1300](https://github.com/qwikifiers/qwik-ui/pull/1300))
+
+- 🐞🩹 a Toggle now follows its `pressed` prop when the parent changes it. (by [@maiieul](https://github.com/maiieul) in [#1294](https://github.com/qwikifiers/qwik-ui/pull/1294))
+
 ## 0.11.1
 
 ### Patch Changes
