@@ -8,6 +8,7 @@ export default component$(() => {
   const users = ['Tim', 'Ryan', 'Jim', 'Jessie', 'Abby'];
   const user = useSignal(location.url.searchParams.get('value') ?? '');
   const submitted = useSignal<string>();
+  const changes = useSignal<string[]>([]);
 
   const handleSubmit$ = $((_: SubmitEvent, form: HTMLFormElement) => {
     submitted.value = JSON.stringify(new FormData(form).getAll('user'));
@@ -19,6 +20,9 @@ export default component$(() => {
         name="user"
         bind:value={user}
         required={location.url.searchParams.has('required')}
+        onChange$={(value: string) => {
+          changes.value = [...changes.value, value];
+        }}
         class="select"
       >
         <Select.Label>Logged in users</Select.Label>
@@ -39,6 +43,8 @@ export default component$(() => {
       </button>
       <button type="submit">Submit</button>
       <p data-testid="submitted">{submitted.value}</p>
+      <p data-testid="value">bind:value: {JSON.stringify(user.value)}</p>
+      <p data-testid="changes">onChange$: {JSON.stringify(changes.value)}</p>
     </form>
   );
 });

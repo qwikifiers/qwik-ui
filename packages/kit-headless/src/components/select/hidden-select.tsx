@@ -1,4 +1,11 @@
-import { PropsOf, component$, useContext, useSignal, useTask$ } from '@builder.io/qwik';
+import {
+  $,
+  PropsOf,
+  component$,
+  useContext,
+  useSignal,
+  useTask$,
+} from '@builder.io/qwik';
 import { isServer } from '@builder.io/qwik/build';
 import SelectContextId from './select-context';
 import { HiddenSelectOption } from './hidden-select-option';
@@ -21,6 +28,8 @@ export type AriaHiddenSelectProps = {
 
   required?: boolean;
 };
+
+type SyncedChangeEvent = Event & { isFromSelect?: boolean };
 
 export const HHiddenNativeSelect = component$(
   (props: AriaHiddenSelectProps & PropsOf<'select'>) => {
@@ -46,7 +55,20 @@ export const HHiddenNativeSelect = component$(
       }
 
       nativeSelect.dispatchEvent(new Event('input', { bubbles: true }));
-      nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      const change: SyncedChangeEvent = new Event('change', { bubbles: true });
+      change.isFromSelect = true;
+      nativeSelect.dispatchEvent(change);
+    });
+
+    const followNativePick$ = $((e: SyncedChangeEvent, select: HTMLSelectElement) => {
+      if (e.isFromSelect) return;
+      const values = Array.from(select.selectedOptions)
+        .filter((option) => option.index > 0)
+        .map((option) => option.value);
+      const valuesKey = JSON.stringify([...values].sort());
+      if (valuesKey === formValuesKeySig.value) return;
+      formValuesKeySig.value = valuesKey;
+      context.selectedValuesSig.value = values;
     });
 
     // TODO: make conditional logic to show either input or select based on the size of the options.
@@ -75,6 +97,7 @@ export const HHiddenNativeSelect = component$(
               // height is determined by its children
               style={{ height: '1px' }}
               {...rest}
+              onChange$={[rest.onChange$, followNativePick$]}
             >
               <option />
               {Array.from(context.itemsMapSig.value.values()).map((item) => (

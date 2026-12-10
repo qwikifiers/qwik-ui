@@ -1773,6 +1773,18 @@ test.describe('Forms', () => {
     await expect(page.getByTestId('submitted')).toHaveText('["Jim"]');
   });
 
+  test('a value the browser fills into the hidden select becomes the Select\'s value: filling "Jim" shows Jim, sets bind:value to "Jim" and runs onChange$ once', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-hidden-select');
+
+    await page.locator('select').selectOption('Jim', { force: true });
+
+    await expect(d.getTrigger()).toHaveText('Jim');
+    await expect(page.getByTestId('value')).toHaveText('bind:value: "Jim"');
+    await expect(page.getByTestId('changes')).toHaveText('onChange$: ["Jim"]');
+  });
+
   test('a required select keeps the form from submitting until an option is picked: Submit with no pick sends nothing, then picking Tim and Submit sends "Tim"', async ({
     page,
   }) => {
