@@ -482,6 +482,21 @@ test.describe('Closing', () => {
     await expect(page.getByTestId('close-count')).toHaveText('onClose count: 0');
   });
 
+  test('a modal reopened from onClose$ stays open: closing it reopens it once, the modal ends open and onClose$ runs once', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-reopen');
+    await d.openModal();
+    await expect(d.getModal()).toHaveAttribute('data-open');
+
+    await page.getByRole('button', { name: 'Close, then reopen from onClose$' }).click();
+    await expect(page.getByTestId('show-count')).toHaveText('onShow count: 2');
+    await page.waitForTimeout(500);
+
+    await expect(d.getModal()).toBeVisible();
+    await expect(page.getByTestId('close-count')).toHaveText('onClose count: 1');
+  });
+
   test('a modal reopened before its closing code has loaded stays open', async ({
     page,
   }) => {

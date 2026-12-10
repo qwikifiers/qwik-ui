@@ -35,6 +35,7 @@ export function useModal() {
 
     delete modal.dataset.closing;
     modal.classList.remove('modal-closing');
+    if (modal.open) modal.dataset.ownClose = '';
     modal.close();
 
     return true;
