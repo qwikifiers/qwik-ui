@@ -542,17 +542,13 @@ test.describe('Automatic behavior', () => {
   }) => {
     await setup(page, 'automatic');
 
-    await expect(async () => {
-      await page.getByRole('tab', { name: 'Maria' }).focus();
-      await page.keyboard.press('ArrowRight');
-      await expect(page.getByRole('tab', { name: 'Carl' })).toHaveAttribute(
-        'aria-selected',
-        'true',
-        {
-          timeout: 1000,
-        },
-      );
-    }).toPass();
+    await page.getByRole('tab', { name: 'Maria' }).focus();
+    await page.keyboard.press('ArrowRight');
+
+    await expect(page.getByRole('tab', { name: 'Carl' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 
   test('a click on a tab selects it: clicking "Ida" selects "Ida"', async ({ page }) => {
