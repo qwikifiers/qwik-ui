@@ -1602,6 +1602,30 @@ test.describe('Styles', () => {
     await expect.poll(() => widthOf(d.getListbox())).toBe(400);
   });
 
+  test('a list whose trigger keeps moving raises no ResizeObserver error: in a zooming container, opening the list and adding Peach to it logs no "ResizeObserver loop" error', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const counted = window as Window & { resizeObserverErrors?: number };
+      counted.resizeObserverErrors = 0;
+      window.addEventListener('error', (e) => {
+        if (e.message.includes('ResizeObserver loop')) {
+          counted.resizeObserverErrors = (counted.resizeObserverErrors ?? 0) + 1;
+        }
+      });
+    });
+    const { driver: d } = await setup(page, 'test-zoom');
+
+    await d.openListbox('Enter');
+    await expect(d.getRoot().getByRole('option', { name: 'Peach' })).toBeAttached();
+    await page.waitForTimeout(500);
+
+    const errors = await page.evaluate(
+      () => (window as Window & { resizeObserverErrors?: number }).resizeObserverErrors,
+    );
+    expect(errors).toBe(0);
+  });
+
   test("a list that doesn't float keeps its own width: floating={false} leaves the list narrow", async ({
     page,
   }) => {
