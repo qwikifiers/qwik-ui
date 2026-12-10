@@ -1,4 +1,4 @@
-import { type Signal, component$, useSignal, useStyles$ } from '@builder.io/qwik';
+import { component$, useSignal, useStyles$ } from '@builder.io/qwik';
 import { useLocation } from '@builder.io/qwik-city';
 import { Select } from '@qwik-ui/headless';
 
@@ -21,7 +21,7 @@ export default component$(() => {
   return (
     <>
       <Select.Root
-        bind:value={relation as Signal<string>}
+        bind:value={relation}
         class="select"
         onChange$={async (value: string) => {
           changes.value = [...changes.value, value];

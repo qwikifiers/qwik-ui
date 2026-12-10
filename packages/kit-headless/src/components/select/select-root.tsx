@@ -68,7 +68,7 @@ export type SelectProps<M extends boolean = boolean> = Omit<
   'onChange$'
 > & {
   /** A signal that controls the current selected value (controlled). */
-  'bind:value'?: Signal<TMultiple<M>>;
+  'bind:value'?: Signal<TMultiple<M> | undefined>;
 
   /** A signal that controls the current open state (controlled). */
   'bind:open'?: Signal<boolean>;
@@ -77,7 +77,7 @@ export type SelectProps<M extends boolean = boolean> = Omit<
   modal?: boolean;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  'bind:displayValue'?: Signal<TMultiple<M>>;
+  'bind:displayValue'?: Signal<TMultiple<M> | undefined>;
 
   /**
    * QRL handler that runs when the listbox opens or closes.
