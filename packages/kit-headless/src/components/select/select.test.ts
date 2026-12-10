@@ -1157,6 +1157,29 @@ test.describe('Props', () => {
 
       await expect(page.getByTestId('value')).toHaveText('bind:value: "SISTER"');
     });
+    test('a select with no value shows the placeholder, even beside an option whose value is empty', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-value-sync?unset');
+
+      await expect(d.getTrigger()).toHaveText('Select an option');
+      await expect(d.getItemAt(0)).toHaveText('Anyone');
+      await expect(d.getItemAt(0)).toHaveAttribute('aria-selected', 'false');
+    });
+
+    test('a first pick of the option whose value is empty runs onChange$ with "" and sets bind:value to ""', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-value-sync?unset');
+      await expect(page.getByTestId('value')).toHaveText('bind:value:');
+
+      await d.openListbox('click');
+      await d.getRoot().getByRole('option', { name: 'Anyone' }).click();
+
+      await expect(d.getTrigger()).toHaveText('Anyone');
+      await expect(page.getByTestId('changes')).toHaveText('onChange$: [""]');
+      await expect(page.getByTestId('value')).toHaveText('bind:value: ""');
+    });
   });
 
   test.describe('onChange$', () => {
