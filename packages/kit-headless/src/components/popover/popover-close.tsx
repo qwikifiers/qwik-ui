@@ -16,7 +16,7 @@ export const HPopoverClose = component$((props: PropsOf<'button'>) => {
       {...props}
       popovertarget={`${context.compId}-panel`}
       popoverTargetAction="hide"
-      onClick$={[props.onClick$, focusTriggerWhenFocusIsLost$]}
+      onClick$={[focusTriggerWhenFocusIsLost$, props.onClick$]}
     >
       <Slot />
     </button>
