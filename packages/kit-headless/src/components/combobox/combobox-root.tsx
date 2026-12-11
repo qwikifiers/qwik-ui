@@ -289,7 +289,7 @@ export const HComboboxRootImpl = component$<
     track(() => isListboxOpenSig.value);
 
     if (!initialLoadSig.value) {
-      await onOpenChange$?.(isListboxOpenSig.value);
+      onOpenChange$?.(isListboxOpenSig.value);
     }
   });
 
@@ -297,7 +297,7 @@ export const HComboboxRootImpl = component$<
     track(() => context.inputValueSig.value);
 
     if (!initialLoadSig.value) {
-      await onInput$?.(context.inputValueSig.value);
+      onInput$?.(context.inputValueSig.value);
     }
   });
 
@@ -305,7 +305,7 @@ export const HComboboxRootImpl = component$<
     track(() => selectedValuesSig.value);
 
     if (!initialLoadSig.value && selectedValuesSig.value.length > 0) {
-      await (onChange$ as QRL<(value: string | string[]) => void> | undefined)?.(
+      (onChange$ as QRL<(value: string | string[]) => void> | undefined)?.(
         selectedValuesSig.value,
       );
     }
