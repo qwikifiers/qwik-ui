@@ -63,7 +63,7 @@ export const HToggle = component$<ToggleProps>((props) => {
       onKeyDown$={[handleKeyDownSync$, props.onKeyDown$]}
       {...buttonProps}
       class={props.class}
-      onClick$={[props.onClick$, handleClick$]}
+      onClick$={[handleClick$, props.onClick$]}
     >
       <Slot />
     </button>
