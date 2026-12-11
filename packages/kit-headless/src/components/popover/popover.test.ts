@@ -447,7 +447,7 @@ test.describe('Keyboard Behavior', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 
-  test("an Escape sent right after the popover opens doesn't reach the modal: the modal stays open before the panel gets data-open", async ({
+  test("an Escape sent right after the popover opens doesn't reach the modal: the modal stays open", async ({
     page,
   }) => {
     await page.goto('/headless/popover/test-in-modal');
@@ -907,6 +907,21 @@ test.describe('Modal', () => {
 
     await outside.click();
 
+    await expect(outside).toHaveText('outside clicks: 1');
+  });
+
+  test('with modal, a click right after the one that closes the popover goes through: two quick clicks on "outside" count 1', async ({
+    page,
+  }) => {
+    await setup(page, 'test-modal');
+    await openPopover(page);
+    const outside = page.getByTestId('outside');
+    const { x, y } = await centerOf(outside);
+
+    await page.mouse.click(x, y);
+    await page.mouse.click(x, y);
+
+    await expect(page.locator('[popover]')).toBeHidden();
     await expect(outside).toHaveText('outside clicks: 1');
   });
 

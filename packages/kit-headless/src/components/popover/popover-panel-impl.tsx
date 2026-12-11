@@ -7,6 +7,7 @@ import {
   useSignal,
   useStyles$,
   useTask$,
+  sync$,
   type CorrectedToggleEvent,
   type PropsOf,
 } from '@builder.io/qwik';
@@ -111,11 +112,7 @@ export const HPopoverPanelImpl = component$((props: PropsOf<'div'>) => {
         (context.manual && 'manual') || props.popover === 'manual' ? 'manual' : 'auto'
       }
       onBeforeToggle$={[
-        $(async (e) => {
-          if (!context.panelRef?.value) return;
-
-          const popover = context.panelRef.value;
-
+        sync$((e: CorrectedToggleEvent, popover: HTMLElement) => {
           if (e.newState === 'open') {
             delete popover.dataset.closed;
             popover.dataset.open = '';
