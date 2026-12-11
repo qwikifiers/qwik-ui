@@ -61,7 +61,6 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
 
       pageScroll.disablePageScroll();
       activateFocusTrap(focusTrap);
-      await context.onShow$?.();
     } else if (panelRef.value.open) {
       panelRef.value.dataset.closing = '';
       panelRef.value.inert = true;
@@ -75,6 +74,8 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
       await deactivateFocusTrap(focusTrap);
       if (isOpen) pageScroll.enablePageScroll();
     });
+
+    if (isOpen) context.onShow$?.();
   });
 
   const closeOnBackdropClick$ = $(async (e: MouseEvent) => {

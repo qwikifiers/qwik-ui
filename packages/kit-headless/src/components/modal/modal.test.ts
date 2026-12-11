@@ -395,6 +395,30 @@ test.describe('Callbacks', () => {
     await expect(page.getByTestId('show-count')).toHaveText('onShow count: 2');
     await expect(page.getByTestId('close-count')).toHaveText('onClose count: 2');
   });
+
+  test('Close works while onShow$ still runs: with an onShow$ that never ends, a click on "Close" closes the modal', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-pending-show');
+    await d.getTrigger().click();
+    await expect(d.getModal()).toBeVisible();
+
+    await page.getByRole('button', { name: 'Close' }).click();
+
+    await expect(d.getModal()).toBeHidden();
+  });
+
+  test('the page keeps updating while onShow$ runs: with an onShow$ that never ends, a click on the counter in the modal shows "clicks: 1"', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-pending-show');
+    await d.getTrigger().click();
+    await expect(d.getModal()).toBeVisible();
+
+    await page.getByRole('button', { name: 'clicks: 0' }).click();
+
+    await expect(page.getByRole('button', { name: 'clicks: 1' })).toBeVisible();
+  });
 });
 
 test.describe('Initially open', () => {
