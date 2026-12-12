@@ -27,6 +27,16 @@ test.describe('Mouse Behavior', () => {
     await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
   });
 
+  test('a click flips the toggle while its onClick$ still runs: with an onClick$ that never ends, a click sets aria-pressed to true', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-pending-click');
+
+    await d.getToggleButton().click();
+
+    await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
+  });
+
   //Uncontrolled / Initial
   test(`GIVEN a pressed toggle (with initial 'pressed')
     WHEN the toggle is clicked
