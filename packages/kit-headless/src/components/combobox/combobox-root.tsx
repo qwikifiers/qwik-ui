@@ -347,8 +347,9 @@ export const HComboboxRootImpl = component$<
     <div
       role="group"
       ref={rootRef}
-      data-open={context.isListboxOpenSig.value ? '' : undefined}
-      data-closed={!context.isListboxOpenSig.value ? '' : undefined}
+      // Workaround: Qwik v1 only drops this server attribute when null.
+      data-open={context.isListboxOpenSig.value ? '' : null}
+      data-closed={!context.isListboxOpenSig.value ? '' : null}
       data-disabled={isDisabledSig.value}
       data-invalid={context.isInvalidSig.value ? '' : undefined}
       aria-invalid={context.isInvalidSig.value}

@@ -111,8 +111,9 @@ export const HCollapsible = component$((props: CollapsibleProps) => {
       id={itemId}
       data-collapsible
       data-disabled={context.disabled ? '' : undefined}
-      data-open={context.isOpenSig.value ? '' : undefined}
-      data-closed={!context.isOpenSig.value ? '' : undefined}
+      // Workaround: Qwik v1 only drops this server attribute when null.
+      data-open={context.isOpenSig.value ? '' : null}
+      data-closed={!context.isOpenSig.value ? '' : null}
       {...rest}
     >
       <Slot />
