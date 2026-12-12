@@ -4,9 +4,9 @@ import { popoverContextId } from './popover-types';
 export const HPopoverClose = component$((props: PropsOf<'button'>) => {
   const context = useContext(popoverContextId);
 
-  const focusTriggerWhenFocusIsLost$ = $(() => {
-    const focused = document.activeElement;
-    if (focused && focused !== document.body) return;
+  const focusTriggerWhenFocusIsLost$ = $((_: Event, button: HTMLButtonElement) => {
+    const { activeElement, body } = button.ownerDocument;
+    if (activeElement && activeElement !== body) return;
     context.triggerRef?.value?.focus();
   });
 
