@@ -1296,6 +1296,20 @@ test.describe('Forms', () => {
     await expect(page.getByText('Make sure to select an option')).toBeHidden();
   });
 
+  test('the form sends an option that arrives after the page loads: after the options change to Kiwi and Mango, picking "Mango" submits "Mango"', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-changing-options');
+    await page.getByRole('button', { name: 'Replace' }).click();
+    await d.openListbox('click');
+    await d.getRoot().getByRole('option', { name: 'Mango' }).click();
+    await expect(d.getInput()).toHaveValue('Mango');
+
+    await page.getByRole('button', { name: 'Submit' }).click();
+
+    await expect(page.getByTestId('submitted')).toHaveText('["Mango"]');
+  });
+
   test('after a pick, the hidden select sends one input event, then one change event, holding the picked option', async ({
     page,
   }) => {
