@@ -1093,7 +1093,6 @@ test.describe('A11y', () => {
   test(`GIVEN a combobox with groups
         WHEN the listbox opens
         THEN each group should be named by its own label`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'group');
 
     await d.openListbox('ArrowDown');
