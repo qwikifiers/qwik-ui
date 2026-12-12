@@ -201,10 +201,14 @@ export const HComboboxRootImpl = component$<
     inline: 'nearest',
   };
   const inputValueSig = useSignal<string>(inputRef.value?.value ?? '');
-  const isDisabledSig = useComputed$(() => props.disabled ?? false);
-  const isInvalidSig = useComputed$(
-    () => !!props.invalid || (props.hasErrorComp ?? false),
-  );
+  // Workaround: Qwik v1 drops other components' useComputed$ subscriptions on resume.
+  const isDisabledSig = useSignal(props.disabled ?? false);
+  const isInvalidSig = useSignal(!!props.invalid || (props.hasErrorComp ?? false));
+  useTask$(function followDisabledAndInvalid({ track }) {
+    isDisabledSig.value = track(() => props.disabled) ?? false;
+    isInvalidSig.value =
+      !!track(() => props.invalid) || (track(() => props.hasErrorComp) ?? false);
+  });
   const isKeyboardFocusSig = useSignal(false);
 
   // check any initial disabled items before the computed read below

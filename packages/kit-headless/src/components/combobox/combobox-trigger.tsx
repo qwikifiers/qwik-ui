@@ -23,6 +23,7 @@ export const HComboboxTrigger = component$((props: HComboboxTriggerImplProps) =>
       data-open={context.isListboxOpenSig.value ? '' : undefined}
       data-closed={!context.isListboxOpenSig.value ? '' : undefined}
       data-invalid={context.isInvalidSig.value ? '' : undefined}
+      disabled={context.isDisabledSig.value}
       preventdefault:mousedown
       tabIndex={-1}
       {...props}
