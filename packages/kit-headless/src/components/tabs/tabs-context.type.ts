@@ -8,4 +8,5 @@ export interface TabsContext {
   selectedTabIdSig: Signal<string | undefined>;
   tabsPrefix: string;
   selectedClassName?: string;
+  vertical?: boolean;
 }

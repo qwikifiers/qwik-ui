@@ -107,7 +107,7 @@ export const ProgressRoot = component$<ProgressProps & PropsOf<'div'>>((props) =
       aria-valuemax={maxSig.value}
       aria-valuemin={minSig.value}
       aria-valuenow={valueSig.value ?? undefined}
-      aria-valuetext={valueLabelSig.value}
+      aria-valuetext={valueSig.value === null ? undefined : valueLabelSig.value}
       {...dataAttributesSig.value}
       {...rest}
     >
