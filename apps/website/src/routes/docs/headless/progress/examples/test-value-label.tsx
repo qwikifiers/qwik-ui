@@ -8,7 +8,7 @@ export default component$(() => {
     <Progress.Root
       value={3}
       max={10}
-      getValueLabel={(value, max) => `${value} of ${max} files`}
+      getValueLabel$={(value, max) => `${value} of ${max} files`}
       class="progress"
     >
       <Progress.Indicator class="progress-indicator" />
