@@ -155,7 +155,6 @@ test.describe('Keyboard Behavior', () => {
   test.describe('GIVEN an unchecked checkbox', () => {
     test(`WHEN the "a" key is pressed
           THEN it should stay unchecked`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-keyboard');
 
       await d.getCheckbox().press('a');
@@ -166,7 +165,6 @@ test.describe('Keyboard Behavior', () => {
 
     test(`WHEN Enter is pressed
           THEN it should stay unchecked, as a native checkbox does`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-keyboard');
 
       await d.getCheckbox().press('Enter');

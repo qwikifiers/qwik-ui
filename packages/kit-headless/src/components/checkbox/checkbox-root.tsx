@@ -56,7 +56,6 @@ export const CheckboxRoot = component$(
           // @ts-expect-error annoying polymorphism
           onClick$={[handleClick$, props.onClick$]}
           onKeyDown$={[handleKeyDownSync$, handleKeyDown$]}
-          onKeyPress$={handleClick$}
           data-qds-checkbox-root
         >
           <Slot />
