@@ -37,50 +37,50 @@ test.describe('Mouse Behavior', () => {
 });
 
 test.describe('Keyboard Behavior', () => {
-  test(`GIVEN a hero collapsible
-        WHEN pressing the space key
-        THEN the content should be visible
-        AND aria-expanded is true`, async ({ page }) => {
-    const { driver: d } = await setup(page, 'hero');
+  test.describe('GIVEN a hero collapsible', () => {
+    test(`WHEN pressing the space key
+          THEN the content should be visible
+          AND aria-expanded is true`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
 
-    await d.getTrigger().press('Space');
+      await d.getTrigger().press('Space');
 
-    await expect(d.getContent()).toBeVisible();
-    await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'true');
+      await expect(d.getContent()).toBeVisible();
+      await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    test(`WHEN pressing the enter key
+          THEN the content should be visible
+          AND aria-expanded is true`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+
+      await d.getTrigger().press('Enter');
+
+      await expect(d.getContent()).toBeVisible();
+      await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'true');
+    });
   });
 
-  test(`GIVEN an open hero collapsible
-        WHEN pressing the space key
-        THEN the content should be hidden
-        AND aria-expanded is false`, async ({ page }) => {
-    const { driver: d } = await setup(page, 'open');
-    await d.getTrigger().press('Space');
+  test.describe('GIVEN an open hero collapsible', () => {
+    test(`WHEN pressing the space key
+          THEN the content should be hidden
+          AND aria-expanded is false`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'open');
+      await d.getTrigger().press('Space');
 
-    await expect(d.getContent()).toBeHidden();
-    await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
-  });
+      await expect(d.getContent()).toBeHidden();
+      await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
+    });
 
-  test(`GIVEN a hero collapsible
-        WHEN pressing the enter key
-        THEN the content should be visible
-        AND aria-expanded is true`, async ({ page }) => {
-    const { driver: d } = await setup(page, 'hero');
+    test(`WHEN pressing the enter key
+          THEN the content should be hidden
+          AND aria-expanded is false`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'open');
+      await d.getTrigger().press('Enter');
 
-    await d.getTrigger().press('Enter');
-
-    await expect(d.getContent()).toBeVisible();
-    await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'true');
-  });
-
-  test(`GIVEN an open hero collapsible
-        WHEN pressing the enter key
-        THEN the content should be hidden
-        AND aria-expanded is false`, async ({ page }) => {
-    const { driver: d } = await setup(page, 'open');
-    await d.getTrigger().press('Enter');
-
-    await expect(d.getContent()).toBeHidden();
-    await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
+      await expect(d.getContent()).toBeHidden();
+      await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
+    });
   });
 });
 
@@ -98,17 +98,17 @@ test.describe('Aria', () => {
     await expect(d.getTrigger()).toHaveAttribute('aria-controls', `${contentId}`);
   });
 
-  test("the root isn't a live region: a Collapsible has no aria-live", async ({
-    page,
-  }) => {
+  test(`GIVEN a collapsible
+        WHEN it is rendered
+        THEN the root isn't a live region: it has no aria-live`, async ({ page }) => {
     const { driver: d } = await setup(page, 'hero');
 
     await expect(d.getRoot()).not.toHaveAttribute('aria-live');
   });
 
-  test('an aria-live given to the root is kept: aria-live="polite" passed by the app stays', async ({
-    page,
-  }) => {
+  test(`GIVEN a collapsible with aria-live="polite" on its root
+        WHEN it is rendered
+        THEN the root keeps aria-live="polite"`, async ({ page }) => {
     const { driver: d } = await setup(page, 'test-live');
 
     await expect(d.getRoot()).toHaveAttribute('aria-live', 'polite');
@@ -116,55 +116,51 @@ test.describe('Aria', () => {
 });
 
 test.describe('Reactive values', () => {
-  test(`GIVEN a collapsible with a bind:open prop
-        WHEN the signal value changes to true
-        THEN the content should be visible
-  `, async ({ page }) => {
-    const { driver: d } = await setup(page, 'programmatic');
+  test.describe('GIVEN a collapsible with a bind:open prop', () => {
+    test(`WHEN the signal value changes to true
+          THEN the content should be visible`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'programmatic');
 
-    // our example uses bind:checked on the checkbox with our same signal.
+      // our example uses bind:checked on the checkbox with our same signal.
 
-    await d.locator.getByRole('checkbox').check();
-    await expect(d.getContent()).toBeVisible();
-  });
+      await d.locator.getByRole('checkbox').check();
+      await expect(d.getContent()).toBeVisible();
+    });
 
-  test(`GIVEN a collapsible with a bind:open prop
-        WHEN the signal value changes to false
-        THEN the content should be hidden
-  `, async ({ page }) => {
-    const { driver: d } = await setup(page, 'programmatic');
+    test(`WHEN the signal value changes to false
+          THEN the content should be hidden`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'programmatic');
 
-    await d.locator.getByRole('checkbox').uncheck();
-    await expect(d.getContent()).toBeHidden();
+      await d.locator.getByRole('checkbox').uncheck();
+      await expect(d.getContent()).toBeHidden();
+    });
   });
 });
 
 test.describe('Handlers', () => {
-  test(`GIVEN a collapsible with an onOpenChange$ prop
-        WHEN the content is opened
-        THEN the handler should be called
-  `, async ({ page }) => {
-    const { driver: d } = await setup(page, 'open-change');
+  test.describe('GIVEN a collapsible with an onOpenChange$ prop', () => {
+    test(`WHEN the content is opened
+          THEN the handler should be called`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'open-change');
 
-    const countText = d.locator.getByRole('paragraph');
-    await expect(countText).toHaveText('count: 0');
-    await d.openCollapsible('click');
+      const countText = d.locator.getByRole('paragraph');
+      await expect(countText).toHaveText('count: 0');
+      await d.openCollapsible('click');
 
-    await expect(countText).toHaveText('count: 1');
-  });
+      await expect(countText).toHaveText('count: 1');
+    });
 
-  test(`GIVEN a collapsible with an onOpenChange$ prop
-        WHEN the content is closed
-        THEN the handler should be called
-  `, async ({ page }) => {
-    const { driver: d } = await setup(page, 'open-change');
+    test(`WHEN the content is closed
+          THEN the handler should be called`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'open-change');
 
-    const countText = d.locator.getByRole('paragraph');
-    await d.openCollapsible('click');
-    await expect(countText).toHaveText('count: 1');
-    await d.getTrigger().click();
+      const countText = d.locator.getByRole('paragraph');
+      await d.openCollapsible('click');
+      await expect(countText).toHaveText('count: 1');
+      await d.getTrigger().click();
 
-    await expect(countText).toHaveText('count: 2');
+      await expect(countText).toHaveText('count: 2');
+    });
   });
 });
 

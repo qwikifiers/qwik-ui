@@ -8,7 +8,7 @@ async function setup(page: Page, exampleName: string) {
   return { driver };
 }
 
-test.describe('Label usage', () => {
+test.describe('Critical functionality', () => {
   test(`GIVEN a label
         WHEN a label is rendered
         THEN it should be visible
@@ -17,25 +17,27 @@ test.describe('Label usage', () => {
 
     await expect(d.getLabel()).toBeVisible();
   });
+});
 
-  test(`GIVEN a label and an input
-        WHEN the label is clicked
-        THEN the input should be focused
-  `, async ({ page }) => {
-    const { driver: d } = await setup(page, 'hero');
-
-    await d.getLabel().click();
-    await expect(d.getInput()).toBeFocused();
-  });
-
-  test(`GIVEN a label
-        WHEN the label is double clicked
-        THEN the label text should not be selected
+test.describe('Mouse Behavior', () => {
+  test.describe('GIVEN a label and an input', () => {
+    test(`WHEN the label is clicked
+          THEN the input should be focused
     `, async ({ page }) => {
-    const { driver: d } = await setup(page, 'hero');
+      const { driver: d } = await setup(page, 'hero');
 
-    await d.getLabel().dblclick();
-    const selection = await page.evaluate(() => window.getSelection()?.toString());
-    expect(selection).toBeFalsy();
+      await d.getLabel().click();
+      await expect(d.getInput()).toBeFocused();
+    });
+
+    test(`WHEN the label is double clicked
+          THEN the label text should not be selected
+    `, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+
+      await d.getLabel().dblclick();
+      const selection = await page.evaluate(() => window.getSelection()?.toString());
+      expect(selection).toBeFalsy();
+    });
   });
 });

@@ -33,28 +33,28 @@ test.describe('Mouse Behavior', () => {
     await expect(d.getTooltip()).toBeVisible();
   });
 
-  test(`GIVEN an open tooltip
-        WHEN moving the mouse away from the trigger
-        THEN the tooltip should close`, async ({ page }) => {
-    const { driver: d } = await setup(page, 'basic');
+  test.describe('GIVEN an open tooltip', () => {
+    test(`WHEN moving the mouse away from the trigger
+          THEN the tooltip should close`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'basic');
 
-    await d.getTrigger().hover();
-    await expect(d.getTooltip()).toBeVisible();
+      await d.getTrigger().hover();
+      await expect(d.getTooltip()).toBeVisible();
 
-    await page.mouse.move(0, 0);
-    await expect(d.getTooltip()).toBeHidden();
-  });
+      await page.mouse.move(0, 0);
+      await expect(d.getTooltip()).toBeHidden();
+    });
 
-  test(`GIVEN an open tooltip
-        WHEN clicking on the trigger
-        THEN the tooltip should remain open`, async ({ page }) => {
-    const { driver: d } = await setup(page, 'basic');
+    test(`WHEN clicking on the trigger
+          THEN the tooltip should remain open`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'basic');
 
-    await d.getTrigger().hover();
-    await expect(d.getTooltip()).toBeVisible();
+      await d.getTrigger().hover();
+      await expect(d.getTooltip()).toBeVisible();
 
-    await d.getTrigger().click();
-    await expect(d.getTooltip()).toBeVisible();
+      await d.getTrigger().click();
+      await expect(d.getTooltip()).toBeVisible();
+    });
   });
 });
 
@@ -72,49 +72,50 @@ test.describe('Keyboard Behavior', () => {
     await expect(d.getTooltip()).not.toBeVisible();
   });
 
-  test('Escape on the trigger of a tooltip inside a modal closes only the tooltip: the modal stays open', async ({
-    page,
-  }) => {
-    await page.goto('/headless/tooltip/test-in-modal');
-    await page.getByRole('button', { name: 'Open modal' }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await page.getByRole('button', { name: 'Tooltip trigger' }).focus();
-    await expect(page.getByText('Tooltip content')).toBeVisible();
+  test.describe('GIVEN a tooltip inside a modal', () => {
+    test(`WHEN pressing Escape on the trigger
+          THEN only the tooltip should close: the modal stays open`, async ({ page }) => {
+      await page.goto('/headless/tooltip/test-in-modal');
+      await page.getByRole('button', { name: 'Open modal' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.getByRole('button', { name: 'Tooltip trigger' }).focus();
+      await expect(page.getByText('Tooltip content')).toBeVisible();
 
-    await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
 
-    await expect(page.getByText('Tooltip content')).toBeHidden();
-    await expect(page.getByRole('dialog')).toBeVisible();
-  });
+      await expect(page.getByText('Tooltip content')).toBeHidden();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
 
-  test('Escape while a hovered tooltip shows inside a modal closes only the tooltip: the modal stays open', async ({
-    page,
-  }) => {
-    await page.goto('/headless/tooltip/test-in-modal');
-    await page.getByRole('button', { name: 'Open modal' }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await page.getByRole('button', { name: 'Other button' }).focus();
-    await page.getByRole('button', { name: 'Tooltip trigger' }).hover();
-    await expect(page.getByText('Tooltip content')).toBeVisible();
+    test(`WHEN pressing Escape while the hovered tooltip shows
+          THEN only the tooltip should close: the modal stays open`, async ({ page }) => {
+      await page.goto('/headless/tooltip/test-in-modal');
+      await page.getByRole('button', { name: 'Open modal' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.getByRole('button', { name: 'Other button' }).focus();
+      await page.getByRole('button', { name: 'Tooltip trigger' }).hover();
+      await expect(page.getByText('Tooltip content')).toBeVisible();
 
-    await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
 
-    await expect(page.getByText('Tooltip content')).toBeHidden();
-    await expect(page.getByRole('dialog')).toBeVisible();
-  });
+      await expect(page.getByText('Tooltip content')).toBeHidden();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
 
-  test('a second Escape closes the modal around the tooltip', async ({ page }) => {
-    await page.goto('/headless/tooltip/test-in-modal');
-    await page.getByRole('button', { name: 'Open modal' }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await page.getByRole('button', { name: 'Tooltip trigger' }).focus();
-    await expect(page.getByText('Tooltip content')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.getByText('Tooltip content')).toBeHidden();
+    test(`WHEN pressing Escape a second time
+          THEN the modal should close`, async ({ page }) => {
+      await page.goto('/headless/tooltip/test-in-modal');
+      await page.getByRole('button', { name: 'Open modal' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.getByRole('button', { name: 'Tooltip trigger' }).focus();
+      await expect(page.getByText('Tooltip content')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByText('Tooltip content')).toBeHidden();
 
-    await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
 
-    await expect(page.getByRole('dialog')).toBeHidden();
+      await expect(page.getByRole('dialog')).toBeHidden();
+    });
   });
 });
 
@@ -255,9 +256,9 @@ test.describe('Placement and Positioning', () => {
     expect(yDiff).toBeGreaterThan(0);
   });
 
-  test('a tooltip with shift stays inside the window when its trigger is at the edge', async ({
-    page,
-  }) => {
+  test(`GIVEN a tooltip with shift and its trigger at the edge of the window
+        WHEN hovering over the trigger
+        THEN the tooltip should stay inside the window`, async ({ page }) => {
     const { driver: d } = await setup(page, 'test-floating-options');
 
     await d.getTrigger().hover();
@@ -268,7 +269,9 @@ test.describe('Placement and Positioning', () => {
       .toBeGreaterThanOrEqual(0);
   });
 
-  test('a tooltip with the fixed strategy is positioned fixed', async ({ page }) => {
+  test(`GIVEN a tooltip with the fixed strategy
+        WHEN hovering over the trigger
+        THEN the tooltip should be positioned fixed`, async ({ page }) => {
     const { driver: d } = await setup(page, 'test-floating-options');
 
     await d.getTrigger().hover();
