@@ -1055,6 +1055,22 @@ test("a modal opened from Popover.Close's onClick$ gives focus back to the popov
   await expect(trigger).toBeFocused();
 });
 
+test('a modal opened from Popover.Close\'s onClick$ gives focus back to the popover\'s trigger even if onClick$ is still running: with an onClick$ that never ends, Escape focuses "Open menu"', async ({
+  page,
+}) => {
+  await page.goto('/headless/popover/test-close-opens-modal?pending');
+  const trigger = page.getByRole('button', { name: 'Open menu' });
+  await trigger.dispatchEvent('click');
+  await expect(page.getByRole('button', { name: 'Delete…' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Delete…' }).dispatchEvent('click');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
 test.describe('Styles', () => {
   test("a floating panel gets its anchor's width as --qwikui-popover-anchor-width: a 240px trigger gives 240px", async ({
     page,
