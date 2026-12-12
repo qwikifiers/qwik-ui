@@ -22,6 +22,7 @@ export const HDropdownRadioItem = component$((props: DropdownRadioItemProps) => 
   const { disabled = false, value, closeOnSelect = false, onChange$, ...rest } = props;
 
   const groupContext = useContext(dropdownRadioGroupContextId);
+  const isDisabled = disabled || groupContext.disabled;
 
   const checkedSig = useSignal<boolean>(value === groupContext.valueSig.value);
   const checkboxRef = useSignal<HTMLDivElement>();
@@ -53,11 +54,16 @@ export const HDropdownRadioItem = component$((props: DropdownRadioItemProps) => 
     itemId,
     itemRef,
     isHighlightedSig,
-  } = useDropdownItem({ ...props, onItemSelect: onItemSelect$, closeOnSelect });
+  } = useDropdownItem({
+    ...props,
+    disabled: isDisabled,
+    onItemSelect: onItemSelect$,
+    closeOnSelect,
+  });
 
   return (
     <div
-      onClick$={[handleClick$, props.onClick$]}
+      onClick$={[handleClick$, isDisabled ? undefined : props.onClick$]}
       tabIndex={-1}
       id={itemId}
       onKeyDown$={[handleKeyDownSync$, handleKeyDown$, props.onKeyDown$]}
@@ -65,8 +71,8 @@ export const HDropdownRadioItem = component$((props: DropdownRadioItemProps) => 
       ref={itemRef}
       role="menuitemradio"
       aria-checked={checkedSig.value ? 'true' : 'false'}
-      aria-disabled={disabled || groupContext.disabled}
-      data-disabled={disabled || groupContext.disabled}
+      aria-disabled={isDisabled}
+      data-disabled={isDisabled}
       data-highlighted={isHighlightedSig.value}
       data-checked={checkedSig.value}
       data-close-on-select={props.closeOnSelect}

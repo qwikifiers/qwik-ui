@@ -153,12 +153,7 @@ export function useDropdownItem(props: useDropdownItemProps) {
       case 'Enter':
       case ' ':
         if (context.isOpenSig.value) {
-          props.onItemSelect?.();
-
-          if (closeOnSelect) {
-            context.isOpenSig.value = false;
-            context.triggerRef.value?.focus();
-          }
+          itemRef.value?.click();
         }
         break;
     }

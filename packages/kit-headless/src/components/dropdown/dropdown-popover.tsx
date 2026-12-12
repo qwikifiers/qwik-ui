@@ -49,6 +49,7 @@ export const HDropdownPopover = component$<PropsOf<typeof HPopoverRoot>>((props)
       if (context.isOpenSig.value) {
         await showPopover();
       } else {
+        context.highlightedIndexSig.value = null;
         await hidePopover();
       }
     }
