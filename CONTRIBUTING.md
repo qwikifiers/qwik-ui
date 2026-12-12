@@ -147,6 +147,8 @@ Keep in mind that currently all tests use Playwright and use the following namin
 component.test.ts
 ```
 
+Group and name the tests as [AGENTS.md](./AGENTS.md#headless-component-tests) explains: `describe` blocks by area, a `describe('GIVEN …')` block for tests that share a setup, and test names in GIVEN → WHEN → THEN.
+
 ### 6. Added a "changeset"
 
 **6.1.** Run the following command to create a changeset:
