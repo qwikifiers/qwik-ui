@@ -10,14 +10,14 @@ export function createTestDriver<T extends DriverLocator>(rootLocator: T) {
     return getRoot().getByRole('button').nth(0);
   };
 
-  const pressButtonWithEnter = () => {
-    getToggleButton().focus();
-    return getToggleButton().press('Enter');
+  const pressButtonWithEnter = async () => {
+    await getToggleButton().focus();
+    await getToggleButton().press('Enter');
   };
 
-  const pressButtonWithSpace = () => {
-    getToggleButton().focus();
-    return getToggleButton().press('Space');
+  const pressButtonWithSpace = async () => {
+    await getToggleButton().focus();
+    await getToggleButton().press('Space');
   };
 
   return {

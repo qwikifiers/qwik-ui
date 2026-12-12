@@ -15,6 +15,18 @@ export function createTestDriver<T extends DriverLocator>(rootLocator: T) {
     return getRoot().locator('[data-collapsible-content]');
   };
 
+  const getContentHeight = () => {
+    return getContent().evaluate((content: HTMLElement) => `${content.offsetHeight}px`);
+  };
+
+  const getContentHeightVariable = () => {
+    return getContent().evaluate((content) =>
+      getComputedStyle(content)
+        .getPropertyValue('--qwikui-collapsible-content-height')
+        .trim(),
+    );
+  };
+
   const openCollapsible = async (key: OpenKeys | 'click') => {
     await getTrigger().focus();
 
@@ -46,6 +58,8 @@ export function createTestDriver<T extends DriverLocator>(rootLocator: T) {
     getRoot,
     getTrigger,
     getContent,
+    getContentHeight,
+    getContentHeightVariable,
     openCollapsible,
     waitForAnimationEnd,
   };
