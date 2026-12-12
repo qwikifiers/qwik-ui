@@ -85,6 +85,7 @@ export const HTooltipTrigger = component$((props: PropsOf<'button'>) => {
       data-state={context.state.value}
       type="button"
       {...props}
+      onClick$={[setTooltipClosed$, props.onClick$]}
     >
       <Slot />
     </button>
