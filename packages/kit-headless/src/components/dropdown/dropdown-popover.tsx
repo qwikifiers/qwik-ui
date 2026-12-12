@@ -133,6 +133,7 @@ export const HDropdownPopover = component$<PropsOf<typeof HPopoverRoot>>((props)
         data-open={context.isOpenSig.value ? '' : undefined}
         data-closed={!context.isOpenSig.value ? '' : undefined}
         role="menu"
+        tabIndex={-1}
         aria-expanded={context.isOpenSig.value ? 'true' : 'false'}
         onMouseMove$={async () => {
           context.isMouseOverPopupSig.value = true;

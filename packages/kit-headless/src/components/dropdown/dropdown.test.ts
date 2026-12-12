@@ -238,6 +238,30 @@ test.describe('Keyboard Behavior', () => {
       expect(await countTimers()).toBe(timersAfterTheKey);
       await expect(d.getPopover()).toBeHidden();
     });
+
+    test('Tab from the trigger of a scrolling menu opened with a click moves focus to the next field, not into the menu', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-scroll-tab');
+      await d.openDropdown('click');
+      await d.getTrigger().focus();
+
+      await page.keyboard.press('Tab');
+
+      await expect(page.getByRole('textbox', { name: 'Next field' })).toBeFocused();
+    });
+
+    test('Shift+Tab from an item of a scrolling menu opened with the keyboard moves focus back to the trigger', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-scroll-tab');
+      await d.openDropdown('Enter');
+      await expect(d.getHighlightedItem()).toBeFocused();
+
+      await page.keyboard.press('Shift+Tab');
+
+      await expect(d.getTrigger()).toBeFocused();
+    });
   });
 
   test.describe('data-highlighted navigation', () => {
