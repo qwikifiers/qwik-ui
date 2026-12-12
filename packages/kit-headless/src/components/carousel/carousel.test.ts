@@ -230,7 +230,6 @@ test.describe('Mouse Behavior', () => {
   test(`GIVEN a vertical carousel
         WHEN dragging 120px up from the first slide
         THEN it should move to the next slide`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'vertical-direction');
 
     const slideBox = await d.getSlideBoundingBoxAt(0);

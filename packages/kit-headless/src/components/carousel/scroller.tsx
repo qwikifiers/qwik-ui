@@ -119,7 +119,7 @@ export const CarouselScroller = component$((props: PropsOf<'div'>) => {
     await setBoundaries();
 
     isMouseDownSig.value = true;
-    startPosSig.value = e.pageX;
+    startPosSig.value = e[pagePosition];
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('mouseup', handleDragSnap);
     isMouseMovingSig.value = false;
