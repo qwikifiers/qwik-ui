@@ -252,7 +252,6 @@ test.describe('Props', () => {
         WHEN it is clicked
         THEN it should be checked
         and onClick$ should run once`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-on-click');
 
     await d.getCheckbox().click();
