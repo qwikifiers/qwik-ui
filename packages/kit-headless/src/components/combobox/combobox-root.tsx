@@ -304,7 +304,7 @@ export const HComboboxRootImpl = component$<
   useTask$(async function handleChange({ track }) {
     track(() => selectedValuesSig.value);
 
-    if (!initialLoadSig.value && selectedValuesSig.value.length > 0) {
+    if (!initialLoadSig.value) {
       (onChange$ as QRL<(value: string | string[]) => void> | undefined)?.(
         selectedValuesSig.value,
       );

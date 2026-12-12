@@ -626,6 +626,33 @@ test.describe('Props', () => {
     await expect(d.getListbox()).toBeVisible();
   });
 
+  test('onChange$ runs when the value is cleared: after picking "Apple", deleting the text calls onChange$ with ""', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-change-clear');
+    await d.openListbox('click');
+    await d.getRoot().getByRole('option', { name: 'Apple' }).click();
+    await expect(page.getByTestId('changes')).toHaveText('onChange$: ["Apple"]');
+    await d.getInput().selectText();
+
+    await page.keyboard.press('Backspace');
+
+    await expect(page.getByTestId('changes')).toHaveText('onChange$: ["Apple",""]');
+  });
+
+  test('onChange$ runs when the last option is unpicked: in a multiple combobox, unpicking "Apple" calls onChange$ with []', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-change-clear?multiple');
+    await d.openListbox('click');
+    await d.getRoot().getByRole('option', { name: 'Apple' }).click();
+    await expect(page.getByTestId('changes')).toHaveText('onChange$: [["Apple"]]');
+
+    await d.getRoot().getByRole('option', { name: 'Apple' }).click();
+
+    await expect(page.getByTestId('changes')).toHaveText('onChange$: [["Apple"],[]]');
+  });
+
   test(`GIVEN a combobox
         WHEN there is a placeholder
         THEN the placeholder should be presented instead of a selected value`, async ({
