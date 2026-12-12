@@ -120,7 +120,6 @@ test.describe('Data attributes', () => {
     test(`WHEN clicking on the trigger
           THEN the root, trigger and content should have data-open
           AND none of them should have data-closed`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'hero');
 
       await d.getTrigger().click();

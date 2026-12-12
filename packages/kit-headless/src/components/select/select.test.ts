@@ -1944,7 +1944,6 @@ test.describe('Styles', () => {
   test('GIVEN a hero select WHEN the listbox opens, then closes THEN its root, trigger, display value and listbox get data-open, then data-closed', async ({
     page,
   }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'hero');
     const parts = [
       d.getRoot(),

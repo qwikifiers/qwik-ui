@@ -45,17 +45,16 @@ export const HSeparator = component$(
       orientation.value === 'vertical' ? orientation.value : undefined,
     );
 
-    const semanticProps = useComputed$(() =>
-      decorative
-        ? { role: 'none' }
-        : {
-            role: 'separator',
-            'aria-orientation': ariaOrientation.value,
-          },
-    );
-
     return (
-      <div data-orientation={orientation.value} {...semanticProps.value} {...props} />
+      <div
+        data-orientation={orientation.value}
+        role={decorative ? 'none' : 'separator'}
+        // Workaround: Qwik v1 only drops this server attribute when null.
+        aria-orientation={
+          (decorative ? null : (ariaOrientation.value ?? null)) as 'vertical' | undefined
+        }
+        {...props}
+      />
     );
   },
 );

@@ -1067,7 +1067,6 @@ test.describe('A11y', () => {
           THEN the root, trigger and listbox should have data-open, then data-closed`, async ({
       page,
     }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'hero');
       const parts = [
         d.getRoot(),

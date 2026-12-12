@@ -114,7 +114,6 @@ test.describe('Reactive values', () => {
     test(`WHEN it is switched to horizontal
           THEN it should drop aria-orientation
           AND get it back when switched to vertical again`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-reactive');
       const separator = d.getSeparator('separator');
       await expect(separator).toHaveAttribute('aria-orientation', 'vertical');
@@ -133,7 +132,6 @@ test.describe('Reactive values', () => {
     test(`WHEN it is made decorative
           THEN it should get role="none"
           AND drop aria-orientation`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-reactive');
       const separator = d.getSeparator('separator');
       await expect(separator).toHaveAttribute('aria-orientation', 'vertical');
