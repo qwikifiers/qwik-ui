@@ -43,10 +43,15 @@ export const HDropdownRadioGroup = component$((props: DropdownRadioGroupProps) =
     valueSig.value = bindValueSig.value;
   });
 
-  useTask$(function onChangeTask({ track }) {
-    track(() => valueSig.value);
+  const notifiedValueSig = useSignal<string>();
 
-    onChange$?.(valueSig.value);
+  useTask$(function onChangeTask({ track }) {
+    const value = track(() => valueSig.value);
+    const previousValue = notifiedValueSig.value;
+    notifiedValueSig.value = value;
+    if (previousValue === undefined || previousValue === value) return;
+
+    onChange$?.(value);
   });
 
   const radioGroupContext: DropdownRadioGroupContext = {

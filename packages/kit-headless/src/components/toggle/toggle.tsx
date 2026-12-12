@@ -1,5 +1,5 @@
 import type { PropsOf, QRL, Signal } from '@builder.io/qwik';
-import { $, component$, Slot, sync$, useTask$ } from '@builder.io/qwik';
+import { $, component$, Slot, sync$, useSignal, useTask$ } from '@builder.io/qwik';
 import { useBoundSignal } from '../../utils/bound-signal';
 
 export type ToggleProps = PropsOf<'button'> & {
@@ -45,9 +45,22 @@ export const HToggle = component$<ToggleProps>((props) => {
     pressedSig.value = pressed;
   });
 
+  const notifiedPressedSig = useSignal<boolean>();
+
+  useTask$(function callOnPressedChange({ track }) {
+    const pressed = track(() => pressedSig.value);
+    const previousPressed = notifiedPressedSig.value;
+    notifiedPressedSig.value = pressed;
+    if (previousPressed === undefined || previousPressed === pressed) return;
+
+    onPressedChange$?.(pressed);
+  });
+
   const handleClick$ = $(async () => {
     if (!props.disabled) {
       pressedSig.value = !pressedSig.value;
+      // The Toggle Group needs each click reported before its own update.
+      notifiedPressedSig.value = pressedSig.value;
       if (onPressedChange$) {
         onPressedChange$(pressedSig.value);
       }
