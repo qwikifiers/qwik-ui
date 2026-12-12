@@ -163,7 +163,6 @@ test.describe('Props', () => {
           THEN onPressedChange$ should run for each change, with true, then false`, async ({
       page,
     }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-pressed-parent');
       await page.getByRole('button', { name: 'Turn on' }).click();
       await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');

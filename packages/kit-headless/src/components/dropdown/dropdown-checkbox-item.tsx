@@ -39,10 +39,15 @@ export const HDropdownCheckboxItem = component$((props: DropdownCheckboxItemProp
     checkedSig.value = bindCheckedSig.value ?? checkedSig.value;
   });
 
-  useTask$(function onChangeTask({ track }) {
-    track(() => checkedSig.value);
+  const notifiedCheckedSig = useSignal<boolean>();
 
-    onChange$?.(checkedSig.value);
+  useTask$(function onChangeTask({ track }) {
+    const checked = track(() => checkedSig.value);
+    const previousChecked = notifiedCheckedSig.value;
+    notifiedCheckedSig.value = checked;
+    if (previousChecked === undefined || previousChecked === checked) return;
+
+    onChange$?.(checked);
   });
 
   // Handle the toggle of the checked state when the item is selected trough the keyboard or click.

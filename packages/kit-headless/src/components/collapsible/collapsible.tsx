@@ -56,14 +56,17 @@ export const HCollapsible = component$((props: CollapsibleProps) => {
   const localId = useId();
   const itemId = id ?? localId;
 
-  useTask$(function onOpenChangeTask({ track }) {
-    track(() => isOpenSig.value);
+  const notifiedOpenSig = useSignal<boolean>();
 
-    if (isBrowser) {
-      // syntactic sugar
-      onOpenChange$?.(isOpenSig.value);
-      onChange$?.(isOpenSig.value);
-    }
+  useTask$(function onOpenChangeTask({ track }) {
+    const isOpen = track(() => isOpenSig.value);
+    const previousIsOpen = notifiedOpenSig.value;
+    notifiedOpenSig.value = isOpen;
+    if (!isBrowser || previousIsOpen === undefined || previousIsOpen === isOpen) return;
+
+    // syntactic sugar
+    onOpenChange$?.(isOpen);
+    onChange$?.(isOpen);
   });
 
   const getContentDimensions$ = $(async () => {

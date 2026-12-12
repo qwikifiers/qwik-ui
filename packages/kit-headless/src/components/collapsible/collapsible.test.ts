@@ -401,7 +401,6 @@ test.describe('CSR', () => {
   test(`GIVEN a collapsible with an onChange$ prop
         WHEN it is client-side rendered and then opened
         THEN the handler should be called once, with true`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-callbacks?csr');
     await page.getByRole('button', { name: 'Render Collapsible' }).click();
     await expect(d.getTrigger()).toBeVisible();

@@ -930,7 +930,6 @@ test.describe('Props', () => {
           THEN its onChange$ should run once, with true, and not on page load`, async ({
       page,
     }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-checkbox-item');
       await d.openDropdown('click');
 
@@ -969,7 +968,6 @@ test.describe('Props', () => {
           THEN onChange$ should run once, with "develop", and not on page load`, async ({
       page,
     }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-radio-group');
       await d.openDropdown('click');
 

@@ -53,8 +53,14 @@ function useCreateSingleToggleGroup(props: ToggleGroupSingleProps) {
     if (onChange$) onChange$(pressedValuesSig.value);
   });
 
-  const activateItem$ = $((itemValue: string) => handleValueChange$(itemValue));
-  const deActivateItem$ = $(() => handleValueChange$(''));
+  const activateItem$ = $((itemValue: string) => {
+    if (pressedValuesSig.value === itemValue) return;
+    return handleValueChange$(itemValue);
+  });
+  const deActivateItem$ = $((itemValue: string) => {
+    if (pressedValuesSig.value !== itemValue) return;
+    return handleValueChange$('');
+  });
 
   return {
     multiple,
@@ -86,12 +92,16 @@ function useCreateMultipleToggleGroup(props: ToggleGroupMultipleProps) {
     if (onChange$) onChange$(pressedValuesSig.value);
   });
 
-  const activateItem$ = $((itemValue: string) =>
-    handleValueChange$([...pressedValuesSig.value, itemValue]),
-  );
-  const deActivateItem$ = $((itemValue: string) =>
-    handleValueChange$(pressedValuesSig.value.filter((value) => value !== itemValue)),
-  );
+  const activateItem$ = $((itemValue: string) => {
+    if (pressedValuesSig.value.includes(itemValue)) return;
+    return handleValueChange$([...pressedValuesSig.value, itemValue]);
+  });
+  const deActivateItem$ = $((itemValue: string) => {
+    if (!pressedValuesSig.value.includes(itemValue)) return;
+    return handleValueChange$(
+      pressedValuesSig.value.filter((value) => value !== itemValue),
+    );
+  });
 
   return {
     multiple,
