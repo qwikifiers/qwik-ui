@@ -1610,7 +1610,6 @@ test.describe('Multiple Selection', () => {
       test('WHEN Tim, the last picked option, is unpicked THEN onChange$ runs with []', async ({
         page,
       }) => {
-        test.fail();
         const { driver: d } = await setup(page, 'test-multiple-value');
 
         await d.openListbox('click');
