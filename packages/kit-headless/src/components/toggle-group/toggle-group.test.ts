@@ -1240,7 +1240,6 @@ test.describe('Values', () => {
     test(`WHEN the 'right' item is clicked
         THEN 'right' should be pressed
         AND 'center' should stay pressed`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-item-pressed-multiple');
       const centerItem = d.getItemByIndex(1);
       const rightItem = d.getItemByIndex(2);
