@@ -39,8 +39,8 @@ export const CarouselStep = component$(
           aria-current={isCurrentSig.value}
           data-current={isCurrentSig.value ? '' : undefined}
           data-step={localIndexSig.value + 1}
-          {...(Comp === 'button' && { onClick$: [handleClick$, rest.onClick$] })}
           {...rest}
+          {...(Comp === 'button' && { onClick$: [handleClick$, rest.onClick$] })}
         >
           <Slot />
         </Comp>

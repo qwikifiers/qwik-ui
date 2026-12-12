@@ -192,7 +192,6 @@ test.describe('Keyboard Behavior', () => {
         WHEN pressing the down arrow key
         THEN the second item should be focused
         AND the onKeyDown$ should run`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-trigger-keydown');
     await d.getTriggerAt(0).focus();
     await d.getTriggerAt(0).press('ArrowDown');

@@ -1210,7 +1210,6 @@ test.describe('Callbacks', () => {
           THEN it should move to the second slide and call its onClick$ once`, async ({
       page,
     }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-callbacks');
 
       await d.getStepAt(1).click();

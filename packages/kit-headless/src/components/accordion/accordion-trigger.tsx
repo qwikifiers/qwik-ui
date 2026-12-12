@@ -97,12 +97,18 @@ export const HAccordionTrigger = component$(
 
     return (
       <HCollapsibleTrigger
-        onClick$={() => {
-          context.selectedIndexSig.value = itemContext.localIndexSig.value;
-        }}
-        onFocus$={() => (focusedIndexSig.value = itemContext.localIndexSig.value)}
-        onKeyDown$={[handleKeyDownSync$, handleKeyDown$]}
         {...props}
+        onClick$={[
+          $(() => {
+            context.selectedIndexSig.value = itemContext.localIndexSig.value;
+          }),
+          props.onClick$,
+        ]}
+        onFocus$={[
+          $(() => (focusedIndexSig.value = itemContext.localIndexSig.value)),
+          props.onFocus$,
+        ]}
+        onKeyDown$={[handleKeyDownSync$, handleKeyDown$, props.onKeyDown$]}
       >
         <Slot />
       </HCollapsibleTrigger>

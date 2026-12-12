@@ -47,16 +47,14 @@ export const CheckboxRoot = component$(
 
     return (
       <>
-        {/* @ts-expect-error annoying polymorphism */}
         <Comp
           {...rest}
           tabIndex={0}
           role="checkbox"
           aria-checked={checkedSignal.value}
           aria-labelledby={props['aria-labelledby']}
-          // need the onClick$ to work with the handleClick$ below
-          // onClick$={onClick$ || handleClick$}
-          onClick$={handleClick$}
+          // @ts-expect-error annoying polymorphism
+          onClick$={[handleClick$, props.onClick$]}
           onKeyDown$={[handleKeyDownSync$, handleKeyDown$]}
           onKeyPress$={handleClick$}
           data-qds-checkbox-root
