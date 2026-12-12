@@ -591,6 +591,41 @@ test.describe('Props', () => {
     await expect(d.getListbox()).not.toHaveAttribute('shift');
   });
 
+  test('the list opens while onOpenChange$ still runs: with an onOpenChange$ that never ends, a click on "Show fruits" shows the list', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-pending-callbacks?pending=open');
+
+    await d.getTrigger().click();
+
+    await expect(d.getListbox()).toBeVisible();
+  });
+
+  test('the list opens while onInput$ still runs: with an onInput$ that never ends, typing "c" shows the list', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-pending-callbacks?pending=input');
+    await d.getInput().focus();
+
+    await page.keyboard.type('c');
+
+    await expect(d.getListbox()).toBeVisible();
+  });
+
+  test('the list opens again while onChange$ still runs: with an onChange$ that never ends, typing "c" after picking "Banana" shows the list', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-pending-callbacks?pending=change');
+    await d.getTrigger().click();
+    await page.getByRole('option', { name: 'Banana' }).click();
+    await expect(d.getListbox()).toBeHidden();
+    await d.getInput().selectText();
+
+    await page.keyboard.type('c');
+
+    await expect(d.getListbox()).toBeVisible();
+  });
+
   test(`GIVEN a combobox
         WHEN there is a placeholder
         THEN the placeholder should be presented instead of a selected value`, async ({
