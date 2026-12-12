@@ -4,6 +4,7 @@ import {
   component$,
   useContext,
   useContextProvider,
+  useId,
 } from '@builder.io/qwik';
 
 import SelectContextId, { groupContextId } from './select-context';
@@ -12,7 +13,8 @@ type SelectGroupProps = PropsOf<'div'>;
 
 export const HSelectGroup = component$<SelectGroupProps>((props) => {
   const context = useContext(SelectContextId);
-  const groupLabelId = `${context.localId}-group-label`;
+  const groupId = useId();
+  const groupLabelId = `${context.localId}-${groupId}-group-label`;
 
   const groupContext = {
     groupLabelId,
