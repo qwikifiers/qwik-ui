@@ -7,6 +7,7 @@ import {
   useContextProvider,
   useId,
   useSignal,
+  useTask$,
 } from '@builder.io/qwik';
 import { ModalContext, modalContextId } from './modal-context';
 
@@ -32,10 +33,15 @@ export const HModalRoot = component$((props: ModalRootProps) => {
   const defaultShowSig = useSignal<boolean>(false);
   const showSig = givenShowSig ?? defaultShowSig;
 
+  const closeOnBackdropClickSig = useSignal(closeOnBackdropClick);
+  useTask$(function followCloseOnBackdropClick({ track }) {
+    closeOnBackdropClickSig.value = track(() => props.closeOnBackdropClick);
+  });
+
   const context: ModalContext = {
     localId,
     showSig,
-    closeOnBackdropClick,
+    closeOnBackdropClickSig,
     onShow$,
     onClose$,
     alert,

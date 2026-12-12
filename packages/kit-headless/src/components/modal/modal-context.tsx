@@ -8,6 +8,6 @@ export type ModalContext = {
   showSig: Signal<boolean>;
   onShow$?: QRL<() => void>;
   onClose$?: QRL<() => void>;
-  closeOnBackdropClick?: boolean;
+  closeOnBackdropClickSig: Signal<boolean | undefined>;
   alert?: boolean;
 };
