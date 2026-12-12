@@ -979,7 +979,6 @@ test.describe('Styles', () => {
           THEN its panel ends fully shown, with an opacity of 1 after the animation`, async ({
       page,
     }) => {
-      test.fail();
       const { driver: d } = await setup(page, example);
       await d.openModal();
 
