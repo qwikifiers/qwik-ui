@@ -297,7 +297,6 @@ test.describe('Forms', () => {
         WHEN clicking on the trigger
         THEN the content should be visible
         AND the form should not be submitted`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-form');
 
     await d.getTrigger().click();

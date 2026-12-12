@@ -83,6 +83,7 @@ export const HTooltipTrigger = component$((props: PropsOf<'button'>) => {
       document:onKeyDown$={[stopEscapeWhileOpen$, handleKeyDown$]}
       aria-describedby={context.localId}
       data-state={context.state.value}
+      type="button"
       {...props}
     >
       <Slot />

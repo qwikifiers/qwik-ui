@@ -882,7 +882,6 @@ test.describe('Forms', () => {
   test.describe('GIVEN a modal inside a form', () => {
     test(`WHEN its trigger is clicked
           THEN open the modal without submitting the form`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-form');
 
       await d.openModal();
