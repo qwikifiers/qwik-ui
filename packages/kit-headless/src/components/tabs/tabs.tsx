@@ -346,6 +346,7 @@ export const TabsImpl = component$((props: TabsProps & { tabInfoList: TabInfo[] 
     selectIfAutomatic$,
     selectedTabIdSig,
     selectedClassName,
+    vertical,
   };
 
   useContextProvider(tabsContextId, contextService);

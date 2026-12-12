@@ -26,7 +26,7 @@ export const CheckboxRoot = component$(
     const { 'bind:checked': givenCheckedSig, initialValue, as, ...rest } = props;
     const Comp = as ?? 'div';
 
-    const checkedSignal = useBoundSignal(givenCheckedSig, initialValue);
+    const checkedSignal = useBoundSignal(givenCheckedSig, initialValue ?? false);
 
     useContextProvider(CheckboxContext, checkedSignal);
     const handleKeyDownSync$ = sync$((e: KeyboardEvent) => {

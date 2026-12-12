@@ -426,7 +426,6 @@ test.describe('Accessibility', () => {
         THEN the tooltip should describe the trigger: its description is "Tooltip content here"`, async ({
     page,
   }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'hero');
 
     await d.getTrigger().focus();

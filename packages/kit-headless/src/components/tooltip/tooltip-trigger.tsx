@@ -81,7 +81,7 @@ export const HTooltipTrigger = component$((props: PropsOf<'button'>) => {
       onFocus$={setTooltipOpen$}
       onBlur$={setTooltipClosed$}
       document:onKeyDown$={[stopEscapeWhileOpen$, handleKeyDown$]}
-      aria-describedby={context.localId}
+      aria-describedby={`${context.localId}-panel`}
       data-state={context.state.value}
       type="button"
       {...props}

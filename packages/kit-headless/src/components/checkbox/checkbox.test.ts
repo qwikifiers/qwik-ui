@@ -203,7 +203,6 @@ test.describe('Props', () => {
   test(`GIVEN a checkbox without bind:checked or initialValue
         WHEN it renders
         THEN it should have aria-checked false`, async ({ page }) => {
-    test.fail();
     await setup(page, 'test-uncontrolled');
     const checkbox = page.getByRole('checkbox', { name: 'Subscribe to the newsletter' });
 

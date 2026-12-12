@@ -203,7 +203,6 @@ test.describe('A11y', () => {
 
     test(`WHEN the progress is rendered
           THEN it should have no aria-valuetext attribute`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'indeterminate');
 
       await expect(d.getRoot()).not.toHaveAttribute('aria-valuetext');

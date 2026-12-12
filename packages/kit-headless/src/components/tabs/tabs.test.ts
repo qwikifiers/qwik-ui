@@ -714,7 +714,6 @@ test.describe('A11y', () => {
   test(`GIVEN 3 vertical tabs
         WHEN loading the component
         THEN the tab list should have aria-orientation "vertical"`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'vertical');
 
     await expect(d.getTabList()).toHaveAttribute('aria-orientation', 'vertical');

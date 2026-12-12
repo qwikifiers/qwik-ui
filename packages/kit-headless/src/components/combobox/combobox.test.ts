@@ -1179,7 +1179,6 @@ test.describe('A11y', () => {
   test(`GIVEN a required combobox
         WHEN rendered
         THEN the input should have aria-required="true"`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-required');
 
     await expect(d.getInput()).toHaveAttribute('aria-required', 'true');
