@@ -20,6 +20,7 @@ export const HPagination = component$<PaginationProps>((props) => {
     dividerClass = '',
     nextButtonClass = '',
     prevButtonClass = '',
+    gap,
     ...rest
   } = props;
 
@@ -29,20 +30,26 @@ export const HPagination = component$<PaginationProps>((props) => {
   const visibleItems = usePagination(totalPages, selectedPage, siblingCount || 1);
 
   return (
-    <nav aria-label="pagination" data-testid="pagination" {...rest}>
-      <button
-        class={nextButtonClass}
-        aria-label={'prevAriaLabel'}
-        disabled={disabled || !isPrevButtonEnabled()}
-        onClick$={() => {
-          if (selectedPage > 1) {
-            onPageChange$(selectedPage - 1);
-          }
-        }}
-      >
-        <Slot name="prefix" />
-        <span>{previousButtonLabel}</span>
-      </button>
+    <nav
+      aria-label="pagination"
+      data-testid="pagination"
+      style={gap ? { gap } : undefined}
+      {...rest}
+    >
+      {!hidePrevButton && (
+        <button
+          class={prevButtonClass}
+          disabled={disabled || !isPrevButtonEnabled()}
+          onClick$={() => {
+            if (selectedPage > 1) {
+              onPageChange$(selectedPage - 1);
+            }
+          }}
+        >
+          <Slot name="prefix" />
+          <span>{previousButtonLabel}</span>
+        </button>
+      )}
 
       {/* Button List */}
       {visibleItems.map((item: string | number, index: number) => {
@@ -71,19 +78,20 @@ export const HPagination = component$<PaginationProps>((props) => {
       })}
 
       {/* Next Button */}
-      <button
-        class={prevButtonClass}
-        aria-label={'nextAriaLabel'}
-        disabled={disabled || !isNextButtonEnabled()}
-        onClick$={() => {
-          if (selectedPage < totalPages) {
-            onPageChange$(selectedPage + 1);
-          }
-        }}
-      >
-        <span>{nextButtonLabel}</span>
-        <Slot name="suffix" />
-      </button>
+      {!hideNextButton && (
+        <button
+          class={nextButtonClass}
+          disabled={disabled || !isNextButtonEnabled()}
+          onClick$={() => {
+            if (selectedPage < totalPages) {
+              onPageChange$(selectedPage + 1);
+            }
+          }}
+        >
+          <span>{nextButtonLabel}</span>
+          <Slot name="suffix" />
+        </button>
+      )}
     </nav>
   );
 });
