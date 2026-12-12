@@ -55,6 +55,32 @@ test.describe('Tabs', () => {
     await expect(page.getByText(/Selected Index/i)).toContainText('1');
   });
 
+  test('onSelectedIndexChange$ runs once per change, and not on page load: after one click on "Carl", it has run once, with 1', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-change-callbacks');
+
+    await d.getTab(1).click();
+
+    await expect(d.getTab(1)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('index-calls')).toHaveText(
+      'onSelectedIndexChange$ calls: [1]',
+    );
+  });
+
+  test('onSelectedTabIdChange$ runs once per change, and not on page load: after one click on "Carl", it has run once, with "carl"', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-change-callbacks');
+
+    await d.getTab(1).click();
+
+    await expect(d.getTab(1)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('tab-id-calls')).toHaveText(
+      'onSelectedTabIdChange$ calls: ["carl"]',
+    );
+  });
+
   test(`GIVEN a tab with a custom onClick$ handler
     WHEN tab is clicked on
     THEN the handler should be called`, async ({ page }) => {

@@ -221,6 +221,8 @@ export const TabsImpl = component$((props: TabsProps & { tabInfoList: TabInfo[] 
   const selectedIndexSig = givenIndexSig || initialSelectedIndexSig;
   const initialSelectedTabIdSig = useSignal<string>();
   const selectedTabIdSig = givenTabIdSig || initialSelectedTabIdSig;
+  const notifiedIndexSig = useSignal<number>();
+  const notifiedTabIdSig = useSignal<string>();
 
   useTask$(function syncTabsTask({ track }) {
     // Possible optimizer bug: tracking only works with props.tabs (and not with destructuring from props)
@@ -246,9 +248,6 @@ export const TabsImpl = component$((props: TabsProps & { tabInfoList: TabInfo[] 
     syncSelectedStateSignals(props.tabInfoList, selectedIndexSig, selectedTabIdSig, {
       indexToSelect: updatedIndexSignal,
     });
-    if (typeof selectedIndexSig.value !== 'undefined') {
-      onSelectedIndexChange$?.(selectedIndexSig.value);
-    }
   });
   useTask$(function syncPropSelectedTabIdTask({ track }) {
     const updatedTabIdFromProps = track(() => props.selectedTabId);
@@ -268,15 +267,25 @@ export const TabsImpl = component$((props: TabsProps & { tabInfoList: TabInfo[] 
     syncSelectedStateSignals(props.tabInfoList, selectedIndexSig, selectedTabIdSig, {
       tabIdToSelect: updatedTabId,
     });
-    if (typeof selectedTabIdSig.value !== 'undefined') {
-      onSelectedTabIdChange$?.(selectedTabIdSig.value);
-    }
   });
 
   useTask$(function callOnSelectedChangeTask({ track }) {
     if (!onSelectedIndexChange$) return;
     const idx = track(() => selectedIndexSig.value);
-    if (typeof idx === 'number' && idx >= 0) onSelectedIndexChange$(idx);
+    if (typeof idx !== 'number' || idx < 0) return;
+    const previousIdx = notifiedIndexSig.value;
+    notifiedIndexSig.value = idx;
+    if (previousIdx !== undefined && idx !== previousIdx) onSelectedIndexChange$(idx);
+  });
+
+  useTask$(function callOnSelectedTabIdChangeTask({ track }) {
+    if (!onSelectedTabIdChange$) return;
+    const tabId = track(() => selectedTabIdSig.value);
+    if (tabId === undefined) return;
+    const previousTabId = notifiedTabIdSig.value;
+    notifiedTabIdSig.value = tabId;
+    if (previousTabId !== undefined && tabId !== previousTabId)
+      onSelectedTabIdChange$(tabId);
   });
 
   const selectTab$ = $((tabId: string) => {
