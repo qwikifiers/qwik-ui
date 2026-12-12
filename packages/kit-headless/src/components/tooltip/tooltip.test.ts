@@ -440,7 +440,6 @@ test.describe('Forms', () => {
   test(`GIVEN a tooltip inside a form
         WHEN clicking on the trigger
         THEN the form should not be submitted`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-form');
 
     await d.getTrigger().click();
