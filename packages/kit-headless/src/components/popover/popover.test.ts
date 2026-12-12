@@ -1288,7 +1288,6 @@ test.describe('Styles', () => {
   test('GIVEN a panel that has never opened WHEN the page loads THEN it has data-closed', async ({
     page,
   }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'basic');
 
     await expect(d.getPopover()).toHaveAttribute('data-closed');
