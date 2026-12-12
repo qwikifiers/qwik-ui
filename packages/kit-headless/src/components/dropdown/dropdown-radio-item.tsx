@@ -4,11 +4,12 @@ import {
   component$,
   sync$,
   useContext,
+  useContextProvider,
   useSignal,
   useTask$,
 } from '@builder.io/qwik';
 
-import { CheckboxRoot } from '../checkbox/checkbox-root';
+import { CheckboxContext } from '../checkbox/checkbox-context';
 import { DropdownCheckboxItemProps } from './dropdown-checkbox-item';
 import { dropdownRadioGroupContextId } from './dropdown-context';
 import { useDropdownItem } from './use-dropdown-item';
@@ -25,6 +26,7 @@ export const HDropdownRadioItem = component$((props: DropdownRadioItemProps) => 
 
   const checkedSig = useSignal<boolean>(value === groupContext.valueSig.value);
   const checkboxRef = useSignal<HTMLDivElement>();
+  useContextProvider(CheckboxContext, checkedSig);
 
   useTask$(function trackGroupValue({ track }) {
     track(() => groupContext.valueSig.value);
@@ -72,15 +74,9 @@ export const HDropdownRadioItem = component$((props: DropdownRadioItemProps) => 
       data-close-on-select={props.closeOnSelect}
       data-menu-item
     >
-      <CheckboxRoot
-        bind:checked={checkedSig}
-        preventdefault:click
-        ref={checkboxRef}
-        style={{ pointerEvents: 'none' }}
-        {...rest}
-      >
+      <div ref={checkboxRef} style={{ pointerEvents: 'none' }} {...rest}>
         <Slot />
-      </CheckboxRoot>
+      </div>
     </div>
   );
 });

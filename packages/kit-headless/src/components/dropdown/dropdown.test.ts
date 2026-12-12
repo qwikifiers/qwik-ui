@@ -352,7 +352,6 @@ test.describe('Keyboard Behavior', () => {
       test('WHEN it is opened with a click and Tab is pressed on the trigger THEN focus moves to the next field, not into the menu', async ({
         page,
       }) => {
-        test.fail();
         const { driver: d } = await setup(page, 'test-checkbox-tab');
         await d.openDropdown('click');
         await d.getTrigger().focus();
@@ -365,7 +364,6 @@ test.describe('Keyboard Behavior', () => {
       test('WHEN it is opened with the keyboard and Tab is pressed on an item THEN the menu closes and focus moves to the next field', async ({
         page,
       }) => {
-        test.fail();
         const { driver: d } = await setup(page, 'test-checkbox-tab');
         await d.openDropdown('Enter');
         await expect(d.getItem('Refresh')).toBeFocused();
@@ -1003,7 +1001,6 @@ test.describe('A11y', () => {
     test(`THEN a checkbox item should have the menuitemcheckbox role with aria-checked`, async ({
       page,
     }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'hero');
 
       await d.openDropdown('click');

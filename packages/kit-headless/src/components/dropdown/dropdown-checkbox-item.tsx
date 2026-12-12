@@ -5,11 +5,12 @@ import {
   Slot,
   component$,
   sync$,
+  useContextProvider,
   useSignal,
   useTask$,
 } from '@builder.io/qwik';
 
-import { CheckboxRoot } from '../checkbox/checkbox-root';
+import { CheckboxContext } from '../checkbox/checkbox-context';
 import { DropdownItemProps } from './dropdown-item';
 import { useDropdownItem } from './use-dropdown-item';
 
@@ -26,10 +27,17 @@ export type DropdownCheckboxItemProps = {
 } & Omit<DropdownItemProps, 'onChange$'>;
 
 export const HDropdownCheckboxItem = component$((props: DropdownCheckboxItemProps) => {
-  const { disabled, onChange$, closeOnSelect = false, ...rest } = props;
+  const {
+    disabled,
+    onChange$,
+    closeOnSelect = false,
+    'bind:checked': _givenCheckedSig,
+    ...rest
+  } = props;
 
   const checkedSig = useSignal<boolean>(false);
   const checkboxRef = useSignal<HTMLDivElement>();
+  useContextProvider(CheckboxContext, checkedSig);
 
   useTask$(function reactiveUserChecked({ track }) {
     const bindCheckedSig = props['bind:checked'];
@@ -75,6 +83,7 @@ export const HDropdownCheckboxItem = component$((props: DropdownCheckboxItemProp
       onKeyDown$={[handleKeyDownSync$, handleKeyDown$, props.onKeyDown$]}
       onPointerOver$={[handlePointerOver$, props.onPointerOver$]}
       ref={itemRef}
+      role="menuitemcheckbox"
       aria-disabled={disabled === true ? 'true' : 'false'}
       data-disabled={disabled}
       aria-checked={checkedSig.value ? 'true' : 'false'}
@@ -83,15 +92,9 @@ export const HDropdownCheckboxItem = component$((props: DropdownCheckboxItemProp
       data-close-on-select={props.closeOnSelect}
       data-menu-item
     >
-      <CheckboxRoot
-        bind:checked={checkedSig}
-        preventdefault:click
-        ref={checkboxRef}
-        style={{ pointerEvents: 'none' }}
-        {...rest}
-      >
+      <div ref={checkboxRef} style={{ pointerEvents: 'none' }} {...rest}>
         <Slot />
-      </CheckboxRoot>
+      </div>
     </div>
   );
 });
