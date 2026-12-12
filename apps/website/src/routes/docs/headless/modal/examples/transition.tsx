@@ -14,13 +14,13 @@ export default component$(() => {
       transition-behavior: allow-discrete;
     }
 
-    .modal-transition:popover-open {
+    .modal-transition[open]:not([data-closing]) {
       opacity: 1;
       transform: scale(1);
     }
 
     @starting-style {
-      .modal-transition:popover-open {
+      .modal-transition[open] {
         opacity: 0;
         transform: scale(0.9);
       }

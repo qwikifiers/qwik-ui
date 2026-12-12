@@ -5,11 +5,11 @@ export default component$(() => {
   useStyles$(styles);
   useStyles$(`
     .modal-animation {
-      animation: modalClose 0.35s ease-in-out forwards;
+      animation: modalOpen 0.75s ease-in-out forwards;
     }
 
-    .modal-animation:popover-open {
-      animation: modalOpen 0.75s ease-in-out forwards;
+    .modal-animation[data-closing] {
+      animation: modalClose 0.35s ease-in-out forwards;
     }
 
     @keyframes modalOpen {
