@@ -1131,7 +1131,6 @@ test.describe('Props', () => {
       test('WHEN the trigger is clicked, then an option is picked THEN the bind:open signal follows: true, then false', async ({
         page,
       }) => {
-        test.fail();
         const { driver: d } = await setup(page, 'test-bind-open');
 
         await d.openListbox('click');

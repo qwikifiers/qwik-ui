@@ -13,6 +13,7 @@ import {
 } from '@builder.io/qwik';
 
 import { DropdownItemProps } from './dropdown-item';
+import { useBoundSignal } from '../../utils/bound-signal';
 
 type DropdownRadioGroupProps = {
   /** A signal that controls the current group value (controlled). */
@@ -33,15 +34,7 @@ type DropdownRadioGroupProps = {
 export const HDropdownRadioGroup = component$((props: DropdownRadioGroupProps) => {
   const { disabled = false, value = '', onChange$, ...rest } = props;
 
-  const valueSig = useSignal(value);
-
-  useTask$(function reactiveUserValue({ track }) {
-    const bindValueSig = props['bind:value'];
-    if (!bindValueSig) return;
-    track(() => bindValueSig.value);
-
-    valueSig.value = bindValueSig.value;
-  });
+  const valueSig = useBoundSignal(props['bind:value'], value);
 
   const notifiedValueSig = useSignal<string>();
 

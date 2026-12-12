@@ -100,6 +100,7 @@ export const HAccordionTrigger = component$(
         {...props}
         onClick$={[
           $(() => {
+            if (!itemContext.isOpenSig.value) return;
             context.selectedIndexSig.value = itemContext.localIndexSig.value;
           }),
           props.onClick$,

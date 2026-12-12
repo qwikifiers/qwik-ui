@@ -88,6 +88,14 @@ export const HAccordionItem = component$(
       track(() => isOpenSig.value);
       if (isOpenSig.value) {
         context.selectedIndexSig.value = localIndexSig.value;
+      } else if (
+        !context.isMultipleSig.value &&
+        context.selectedIndexSig.value === localIndexSig.value
+      ) {
+        context.selectedIndexSig.value = -1;
+        if (context.givenValueSig && context.givenValueSig.value === value) {
+          context.givenValueSig.value = null;
+        }
       }
     });
 

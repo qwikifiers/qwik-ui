@@ -14,6 +14,7 @@ import { dropdownContextId, type DropdownContext } from './dropdown-context';
 import { outsidePressHandlers } from '../popover/modal-outside-press';
 import { useModalPageScrollLock } from '../../utils/page-scroll';
 import { useModalAriaHideOutside } from '../../utils/aria-hide-outside';
+import { useBoundSignal } from '../../utils/bound-signal';
 
 export type TItemsMap = Map<
   number,
@@ -80,7 +81,7 @@ export const HDropdownImpl = component$<DropdownProps & InternalDropdownProps>(
 
     const highlightedIndexSig = useSignal<number | null>(null);
 
-    const isOpenSig = useSignal<boolean>(false);
+    const isOpenSig = useBoundSignal(props['bind:open'], false);
     const scrollOptions = givenScrollOptions ?? {
       behavior: 'instant',
       block: 'nearest',
@@ -110,14 +111,6 @@ export const HDropdownImpl = component$<DropdownProps & InternalDropdownProps>(
 
     useModalPageScrollLock(isOpenSig, props, panelRef);
     useModalAriaHideOutside(isOpenSig, props, rootRef);
-
-    useTask$(function reactiveUserOpen({ track }) {
-      const bindOpenSig = props['bind:open'];
-      if (!bindOpenSig) return;
-      track(() => bindOpenSig.value);
-
-      isOpenSig.value = bindOpenSig.value ?? isOpenSig.value;
-    });
 
     useTask$(function onOpenChangeTask({ track }) {
       track(() => isOpenSig.value);
