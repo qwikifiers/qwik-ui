@@ -206,7 +206,6 @@ test.describe('Props', () => {
   test('GIVEN a pagination with hidePrevButton and hideNextButton WHEN rendered THEN no PREV or NEXT button should show', async ({
     page,
   }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'hide-prev-next-buttons');
 
     await expect(d.getPageButton(1)).toBeVisible();
@@ -263,7 +262,6 @@ test.describe('Styles', () => {
     test('WHEN rendered THEN prevButtonClass should go on PREV, and nextButtonClass on NEXT', async ({
       page,
     }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-styling');
 
       await expect(d.getPreviousButton()).toContainClass('previous-button');
@@ -271,7 +269,6 @@ test.describe('Styles', () => {
     });
 
     test('WHEN rendered THEN gap should space the items 20px apart', async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-styling');
 
       await expect(d.getRoot()).toHaveCSS('column-gap', '20px');
@@ -303,7 +300,6 @@ test.describe('A11y', () => {
     test('WHEN a screen reader reads PREV and NEXT THEN it should announce previous and next, not prevAriaLabel and nextAriaLabel', async ({
       page,
     }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'hero');
 
       await expect(d.getPreviousButton()).toHaveAccessibleName(/\bprev(ious)?\b/i);
