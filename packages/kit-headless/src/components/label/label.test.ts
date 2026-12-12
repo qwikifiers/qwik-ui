@@ -67,7 +67,6 @@ test.describe('Mouse Behavior', () => {
     test(`WHEN a word in the input is double clicked
           THEN the word should be selected
     `, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-nested');
       await d.getInput().fill('Lovelace');
 
