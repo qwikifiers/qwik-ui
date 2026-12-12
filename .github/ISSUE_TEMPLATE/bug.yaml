@@ -1,17 +1,17 @@
 name: 🐞 Bug Report
-description: Something does not work or is flaky! let us know!
+description: Something doesn't work as it should.
 labels: ['TYPE: bug', 'STATUS-1: needs triage']
 title: '[🐞]'
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to fill out this bug report!
+        Thanks for reporting a bug! Writing this with an agent? Point it at [CONTRIBUTING.md](https://github.com/qwikifiers/qwik-ui/blob/main/CONTRIBUTING.md) first. Short and concrete beats long.
 
   - type: dropdown
     id: package
     attributes:
-      label: Which package is affected?
+      label: Package
       options:
         - Headless Kit
         - Styled Kit
@@ -21,45 +21,85 @@ body:
     validations:
       required: true
 
-  - type: textarea
-    id: description
+  - type: input
+    id: versions
     attributes:
-      description: 'A clear and concise description of what you expected to happen instead. If you intend to submit a PR for this issue, tell us in the description. Thanks!'
-      label: Describe the bug
-      placeholder: I am doing ... What I expect is ... What actually happening is ...
+      label: Versions
+      description: The versions of the Qwik UI packages you use, and of `@builder.io/qwik`.
+      placeholder: '@qwik-ui/headless 0.11.2, @builder.io/qwik 1.17.0'
+    validations:
+      required: true
 
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What goes wrong, for whom, and why it matters.
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Current and expected behavior
+      description: What happens now, and what should happen instead.
+      placeholder: |
+        Current: ...
+        Expected: ...
     validations:
       required: true
 
   - type: input
     id: reproduction
     attributes:
-      label: Reproduction
-      description: Please provide a link via [https://qwikui.com/repro](https://qwikui.com/repro) or clone [this repo](https://github.com/qwikifiers/qwik-ui-stackblitz) and reproduce the problem you ran into. A [minimal reproduction](https://stackoverflow.com/help/minimal-reproducible-example) is required ([Why?](https://antfu.me/posts/why-reproductions-are-required)). If a report is vague (e.g. just a generic error message) and has no reproduction, it will receive a "need reproduction" label. If no reproduction is provided after 14 days, it will be auto-closed.
+      label: Minimal reproduction
+      description: >-
+        A link to a repo, or to a StackBlitz from [qwikui.com/repro](https://qwikui.com/repro), with only the code needed to reproduce the problem, in full. Inline code isn't enough, we need something we can run ([why?](https://antfu.me/posts/why-reproductions-are-required)). A bug without one gets the "STATUS-2: needs reproduction" label and may be closed after 14 days.
       placeholder: Reproduction URL
     validations:
       required: true
 
   - type: textarea
-    id: reproduction-steps
+    id: steps
     attributes:
       label: Steps to reproduce
-      description: Please provide any reproduction steps that may need to be described. E.g. if it happens only when running the dev or build script make sure it's clear which one to use.
-      placeholder: Run `npm install` followed by `npm run dev`
+      description: What to run and do in the reproduction to see the problem.
+      placeholder: Run `npm install` then `npm run dev`, open /, click ...
+    validations:
+      required: true
 
-  - type: textarea
-    id: system-info
+  - type: dropdown
+    id: priority
     attributes:
-      label: System Info
-      description: Output of `npx envinfo --system --npmPackages '{vite,undici,typescript,@builder.io/*,@qwik-ui/*}' --binaries --browsers`
-      render: shell
-      placeholder: System, Binaries, Browsers
+      label: Priority you'd give it
+      description: See [Priority Labels](https://github.com/qwikifiers/qwik-ui/blob/main/CONTRIBUTING.md#priority-labels). Maintainers set the final label.
+      options:
+        - Not sure
+        - P1 Critical
+        - P2 Important
+        - P3 Minor
+        - P4 Nice to have
+      default: 0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: pull-request
+    attributes:
+      label: Will you open a PR?
+      description: For P1 and P2 issues we will likely do the fix ourselves, so a clear issue helps most.
+      options:
+        - 'No'
+        - 'Yes'
+      default: 0
     validations:
       required: true
 
   - type: textarea
-    id: additional_information
+    id: environment
     attributes:
-      label: Additional Information
+      label: Environment
+      description: Output of `npx envinfo --system --npmPackages '{vite,typescript,@builder.io/*,@qwik-ui/*}' --binaries --browsers`, when it seems to matter.
+      render: shell
     validations:
       required: false

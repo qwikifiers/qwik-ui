@@ -13,7 +13,35 @@ Please, read and follow our [Code of Conduct](CODE_OF_CONDUCT.md) to help us kee
 
 ## Triaging Issues
 
-If you're interested in helping out with triaging issues, please follow the [Triaging Guide](./contributing/TRIAGE.md).
+New issues get `STATUS-1: needs triage`. Maintainers then give each one a type (`TYPE: bug` or `TYPE: enhancement`), its packages (`PKG: headless`, `PKG: styled kit`, …) and one priority label, and use the status labels for the rest:
+
+- `STATUS-2: …`: waiting for someone or something, such as `STATUS-2: needs reproduction` or `STATUS-2: missing info`. A bot asks the reporter for what's missing, and the issue may be closed after 14 days without it.
+- `STATUS-3: …`: the final state, such as `STATUS-3: duplicate` or `STATUS-3: works as expected`.
+
+Maintainers can triage with an agent: the `qwik-ui-issue-triage` skill in [.agents/skills/](./.agents/skills/) explains how.
+
+## Priority Labels
+
+Maintainers give each issue and PR one priority label. `P1` and `P2` items go on the [Qwik UI Development board](https://github.com/orgs/qwikifiers/projects/1). When unsure between two labels, pick the less urgent one.
+
+- **`P1` Critical**
+  - Issue: urgent, such as a security problem or a broken release, or a bug that breaks a component for every app that uses it.
+  - PR: not necessarily urgent, but other maintainers must review it carefully. A rework of a mechanism many components share, with a high risk of bugs or of breaking current APIs (popovers and floating panels, item lists and their `bind:` values, focus traps, page scroll locks), a breaking change, or a large change in one of those areas.
+- **`P2` Important**
+  - Issue: a regression in a released version, a component that breaks with no workaround, or a bug or missing feature that many users hit.
+  - PR: it matters, and a normal review is enough. A new feature, or 2000+ added or removed lines of lower-risk code, lockfile and generated files aside.
+- **`P3` Minor**
+  - Issue: a bug or request with limited reach.
+  - PR: any other fix or feature, including a small fix in one of the areas above.
+- **`P4` Nice to have**
+  - Issue: small things such as typos, cosmetic issues and nice-to-haves.
+  - PR: docs, chores, typos.
+
+A PR from a branch of this repo that fixes an open `P1` or `P2` issue joins the board whatever its own label.
+
+### `P1` and `P2` work
+
+For a `P1` or `P2` change, open an issue first with the bug template. Explain the problem and the current behavior, link a minimal reproduction (a repository, or a StackBlitz from [qwikui.com/repro](https://qwikui.com/repro), with only the code needed to reproduce the problem, in full), and pick the priority you'd give it. We will likely close or redo a PR at these levels ourselves, so a clear issue helps us most. You can still open a PR.
 
 ## AI Assistants
 

@@ -85,6 +85,8 @@ pnpm change
 
 If any of those fail, fix and push your changes.
 
+Open the PR and write its description with the `qwik-ui-pull-request` skill.
+
 ## Rules
 
 Favor small, behavior-shaped changes with regression proof.
@@ -115,6 +117,8 @@ Load the relevant skill before non-trivial work in that area:
 | `qwik-ui-guidance-maintenance` | Editing `AGENTS.md`, `.agents/skills/**`, or stale skill content           |
 | `qwik-ui-plan`                 | Planning a change                                                          |
 | `qwik-ui-security-review`      | A change touches a trigger listed under Security And Supply Chain          |
+| `qwik-ui-pull-request`         | Opening a PR, or writing or updating its description                       |
+| `qwik-ui-issue-triage`         | Triaging open issues: labels, priority, reproduction requests              |
 
 If no skill fits, stay with these repo-wide rules and inspect local source before changing code.
 
@@ -230,6 +234,13 @@ Use test-driven development for behavior changes and bug fixes.
 Docs-only, rules-only, formatting-only, dependency metadata, and generated-output maintenance
 changes do not need a failing product test first. They still need the narrowest relevant
 verification, such as formatting or the docs site's types.
+
+### Outside Contributors
+
+When the user has no write access to qwikifiers/qwik-ui and the change would be `P1` or `P2` (see
+Priority Labels in `CONTRIBUTING.md`), warn them before starting: the team will likely close or
+redo such a PR. Offer an issue with a minimal reproduction instead, as the `qwik-ui-pull-request`
+skill describes.
 
 ### Boundaries
 
