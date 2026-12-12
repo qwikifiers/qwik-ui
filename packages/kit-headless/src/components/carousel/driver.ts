@@ -35,12 +35,16 @@ export function createTestDriver<T extends DriverLocator>(rootLocator: T) {
     return getRoot().locator('[data-qui-carousel-scroller]');
   };
 
+  const getViewport = () => {
+    return getRoot().locator('[data-qui-carousel-viewport]');
+  };
+
   const getItems = () => {
     return getRoot().locator(`[role]`);
   };
 
   const getSlideAt = (index: number) => {
-    return getScroller().locator(`[data-qui-carousel-slide]`).nth(index);
+    return getRoot().locator(`[data-qui-carousel-slide]`).nth(index);
   };
 
   const getStepAt = (index: number) => {
@@ -71,6 +75,16 @@ export function createTestDriver<T extends DriverLocator>(rootLocator: T) {
     return boundingBox;
   };
 
+  const getViewportBoundingBox = async () => {
+    const boundingBox = await getViewport().boundingBox();
+
+    if (!boundingBox) {
+      throw new Error('Could not determine the bounding box of the viewport');
+    }
+
+    return boundingBox;
+  };
+
   const getPlayer = () => {
     return getRoot().locator('[data-qui-carousel-player]');
   };
@@ -82,6 +96,8 @@ export function createTestDriver<T extends DriverLocator>(rootLocator: T) {
     getNextButton,
     getPrevButton,
     getScroller,
+    getViewport,
+    getViewportBoundingBox,
     getSlideAt,
     getSlideBoundingBoxAt,
     getPaginationBullet,

@@ -25,6 +25,10 @@ export function createTestDriver<T extends DriverLocator>(rootLocator: T) {
     return getRoot().getByRole('checkbox');
   };
 
+  const getIndicator = () => {
+    return getCheckbox().locator('[data-qds-indicator]');
+  };
+
   const getSelectAll = () => {
     return getRoot().locator('[data-qds-selectall]');
   };
@@ -43,6 +47,7 @@ export function createTestDriver<T extends DriverLocator>(rootLocator: T) {
     getIcon,
     getCheckList,
     getCheckbox,
+    getIndicator,
     getChecklistUL,
     getChecklistLIs,
     getTriCheckbox,
