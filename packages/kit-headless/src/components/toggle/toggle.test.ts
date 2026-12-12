@@ -53,6 +53,21 @@ test.describe('Mouse Behavior', () => {
 
     await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
   });
+
+  test(`GIVEN a toggle with bind:pressed and an onClick$
+        WHEN the toggle is clicked
+        THEN onClick$ should run once, with bind:pressed already true`, async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-on-click');
+
+    await d.getToggleButton().click();
+
+    await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('on-click')).toHaveText(
+      'onClick$ saw bind:pressed: [true]',
+    );
+  });
 });
 
 test.describe('Keyboard Behavior a11y', () => {
@@ -109,7 +124,7 @@ test.describe('Keyboard Behavior a11y', () => {
       await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
 
       //When
-      await d.pressButtonWithEnter();
+      await d.pressButtonWithSpace();
 
       //Then
       await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'false');
@@ -142,50 +157,38 @@ test.describe('Props', () => {
 
       await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'false');
     });
+
+    test(`WHEN the parent turns it on
+          AND the toggle is clicked
+          THEN onPressedChange$ should run for each change, with true, then false`, async ({
+      page,
+    }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'test-pressed-parent');
+      await page.getByRole('button', { name: 'Turn on' }).click();
+      await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
+
+      await d.getToggleButton().click();
+
+      await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'false');
+      await expect(page.getByTestId('changes')).toHaveText(
+        'onPressedChange$: [true,false]',
+      );
+    });
   });
 
-  test.describe(`GIVEN a pressed toggle (with 'pressed')`, () => {
-    test(`WHEN the toggle is clicked
-          THEN aria-pressed should be false`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'pressed');
+  test(`GIVEN a pressed toggle (with 'pressed')
+        WHEN the toggle is clicked
+        THEN onPressedChange$ should get the new state
+        AND the text should read "Press me"`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'pressed');
+    await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('Unpress me')).toBeVisible();
 
-      //Given
-      await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
+    await d.getToggleButton().click();
 
-      //When
-      await d.getToggleButton().click();
-
-      //Then
-      await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'false');
-    });
-
-    test(`WHEN the toggle is 'Enter' pressed
-          THEN aria-pressed should be false`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'pressed');
-
-      //Given
-      await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
-
-      //When
-      await d.getToggleButton().click();
-
-      //Then
-      await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'false');
-    });
-
-    test(`WHEN the toggle is 'Space' pressed
-          THEN aria-pressed should be false`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'pressed');
-
-      //Given
-      await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
-
-      //When
-      await d.getToggleButton().click();
-
-      //Then
-      await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'false');
-    });
+    await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByText('Press me', { exact: true })).toBeVisible();
   });
 
   test.describe(`GIVEN a pressed toggle (with 'bind-pressed')`, () => {
@@ -235,95 +238,78 @@ test.describe('Props', () => {
 });
 
 test.describe('Disabled', () => {
-  test.describe('GIVEN a disabled toggle', () => {
-    test(`WHEN the toggle is clicked
-          THEN data-disabled should remain`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'disabled');
+  test(`GIVEN a disabled toggle
+        WHEN it is rendered
+        THEN it should have the disabled attribute, aria-disabled true and data-disabled`, async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'disabled');
 
-      await expect(d.getToggleButton()).toBeDisabled();
-      await expect(d.getToggleButton()).toHaveAttribute('data-disabled');
+    await expect(d.getToggleButton()).toBeDisabled();
+    await expect(d.getToggleButton()).toHaveAttribute('aria-disabled', 'true');
+    await expect(d.getToggleButton()).toHaveAttribute('data-disabled');
+  });
+
+  test.describe('GIVEN a disabled "Bold" toggle and an enabled "Italic" toggle', () => {
+    test(`WHEN "Bold" is clicked before "Italic"
+          THEN "Bold" should stay unpressed`, async ({ page }) => {
+      await setup(page, 'test-disabled-and-enabled');
+      const bold = page.getByRole('button', { name: 'Bold' });
+      const italic = page.getByRole('button', { name: 'Italic' });
+
+      await bold.click({ force: true });
+      await italic.click();
+      await expect(italic).toHaveAttribute('aria-pressed', 'true');
+
+      await expect(bold).toHaveAttribute('aria-pressed', 'false');
     });
 
-    test(`WHEN the toggle is 'Enter' pressed
-          THEN aria-disabled should remain true`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'disabled');
+    test(`WHEN Tab is pressed
+          THEN focus should skip "Bold" and land on "Italic"`, async ({ page }) => {
+      await setup(page, 'test-disabled-and-enabled');
 
-      //Then
-      await expect(d.getToggleButton()).toBeDisabled();
-      await expect(d.getToggleButton()).toHaveAttribute('aria-disabled', 'true');
-    });
+      await page.keyboard.press('Tab');
 
-    test(`WHEN the toggle is 'Space' pressed
-          THEN aria-disabled should remain true`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'disabled');
-
-      //Then
-      await expect(d.getToggleButton()).toBeDisabled();
-      await expect(d.getToggleButton()).toHaveAttribute('aria-disabled', 'true');
+      await expect(page.getByRole('button', { name: 'Italic' })).toBeFocused();
     });
   });
 
-  test.describe('GIVEN a disabled and pressed toggle', () => {
-    test(`WHEN the toggle is clicked
-          THEN aria-pressed should be true
-          AND data-disabled should remain`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'test-pressed-disabled');
+  test(`GIVEN a pressed and disabled toggle
+        WHEN it is rendered
+        THEN aria-pressed should be true`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-pressed-disabled');
 
-      await expect(d.getToggleButton()).toBeDisabled();
-      await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
-      await expect(d.getToggleButton()).toHaveAttribute('data-disabled');
-    });
-
-    test(`WHEN the toggle is 'Enter' pressed
-          THEN aria-pressed should remain false
-          AND data-disabled should remain`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'test-disabled-pressed');
-
-      await expect(d.getToggleButton()).toBeDisabled();
-      await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
-      await expect(d.getToggleButton()).toHaveAttribute('aria-disabled', 'true');
-    });
-
-    test(`WHEN the toggle is 'Space' pressed
-          THEN aria-pressed should remain false
-          AND data-disabled should remain`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'test-disabled-pressed');
-
-      await expect(d.getToggleButton()).toBeDisabled();
-      await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
-      await expect(d.getToggleButton()).toHaveAttribute('aria-disabled', 'true');
-    });
+    await expect(d.getToggleButton()).toBeDisabled();
+    await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
+    await expect(d.getToggleButton()).toHaveAttribute('data-disabled');
   });
 
-  test.describe('GIVEN a pressed and disabled toggle', () => {
-    test(`WHEN the toggle is clicked
-          THEN aria-pressed should remain false
-          AND data-disabled should remain`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'test-pressed-disabled');
+  test(`GIVEN a toggle disabled by its parent
+        WHEN the parent enables it
+        AND the toggle is clicked
+        THEN aria-pressed should be true`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-disabled-parent');
+    await expect(d.getToggleButton()).toBeDisabled();
 
-      await expect(d.getToggleButton()).toBeDisabled();
-      await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
-      await expect(d.getToggleButton()).toHaveAttribute('data-disabled');
-    });
+    await page.getByRole('button', { name: 'Enable' }).click();
+    await expect(d.getToggleButton()).toBeEnabled();
+    await expect(d.getToggleButton()).not.toHaveAttribute('data-disabled');
+    await d.getToggleButton().click();
 
-    test(`WHEN the toggle is 'Enter' pressed
-          THEN aria-pressed should remain false
-          AND data-disabled should remain`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'test-pressed-disabled');
+    await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
+  });
+});
 
-      await expect(d.getToggleButton()).toBeDisabled();
-      await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
-      await expect(d.getToggleButton()).toHaveAttribute('aria-disabled', 'true');
-    });
+test.describe('Forms', () => {
+  test(`GIVEN a toggle inside a form
+        WHEN the toggle is clicked
+        THEN aria-pressed should be true
+        AND the form should not be submitted`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-form');
 
-    test(`WHEN the toggle is 'Space' pressed
-          THEN aria-pressed should remain false
-          AND data-disabled should remain`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'test-pressed-disabled');
+    await d.getToggleButton().click();
 
-      await expect(d.getToggleButton()).toBeDisabled();
-      await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
-      await expect(d.getToggleButton()).toHaveAttribute('aria-disabled', 'true');
-    });
+    await expect(d.getToggleButton()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('form')).not.toHaveAttribute('data-submitted');
   });
 });

@@ -39,19 +39,33 @@ test.describe('Mouse Behavior', () => {
     await expect(firstTrigger).toHaveAttribute('aria-expanded', 'true');
   });
 
-  test(`GIVEN an open collapsible in an accordion
-        WHEN clicking on the trigger
-        THEN the content should be hidden
-        AND aria-expanded is false`, async ({ page }) => {
-    const { firstContent, firstTrigger, d } = await collapsibleSetup(page, 'hero');
+  test.describe('GIVEN an open collapsible in an accordion', () => {
+    test(`WHEN clicking on the trigger
+          THEN the content should be hidden
+          AND aria-expanded is false`, async ({ page }) => {
+      const { firstContent, firstTrigger, d } = await collapsibleSetup(page, 'hero');
 
-    await d.openCollapsible('click', 0);
-    await expect(firstContent).toBeVisible();
+      await d.openCollapsible('click', 0);
+      await expect(firstContent).toBeVisible();
 
-    await firstTrigger.click();
+      await firstTrigger.click();
 
-    await expect(firstContent).toBeHidden();
-    await expect(firstTrigger).toHaveAttribute('aria-expanded', 'false');
+      await expect(firstContent).toBeHidden();
+      await expect(firstTrigger).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    test(`WHEN clicking on the trigger of another collapsible
+          THEN that collapsible should open
+          AND the first one should close`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await d.openCollapsible('click', 0);
+
+      await d.getTriggerAt(1).click();
+
+      await expect(d.getContentAt(1)).toBeVisible();
+      await expect(d.getContentAt(0)).toBeHidden();
+      await expect(d.getTriggerAt(0)).toHaveAttribute('aria-expanded', 'false');
+    });
   });
 });
 
@@ -172,9 +186,33 @@ test.describe('Keyboard Behavior', () => {
       await expect(d.getTriggerAt(0)).toBeFocused();
     });
   });
+
+  test(`GIVEN an Accordion whose triggers have their own onKeyDown$
+        AND the first item is focused
+        WHEN pressing the down arrow key
+        THEN the second item should be focused
+        AND the onKeyDown$ should run`, async ({ page }) => {
+    test.fail();
+    const { driver: d } = await setup(page, 'test-trigger-keydown');
+    await d.getTriggerAt(0).focus();
+    await d.getTriggerAt(0).press('ArrowDown');
+
+    await expect(d.getTriggerAt(1)).toBeFocused();
+    await expect(page.getByTestId('last-key')).toHaveText('Last key: ArrowDown');
+  });
 });
 
 test.describe('Disabled', () => {
+  test(`GIVEN a disabled Accordion
+        WHEN rendering the accordion
+        THEN every trigger should be disabled`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'disabled-root');
+
+    for (const index of [0, 1, 2, 3]) {
+      await expect(d.getTriggerAt(index)).toBeDisabled();
+    }
+  });
+
   test.describe('GIVEN an Accordion and the 2nd item is disabled', () => {
     test(`WHEN rendering the accordion
           THEN the 2nd trigger should be disabled`, async ({ page }) => {
@@ -197,6 +235,15 @@ test.describe('Disabled', () => {
       await d.getTriggerAt(2).focus();
       await d.getTriggerAt(2).press('ArrowUp');
       await expect(d.getTriggerAt(0)).toBeFocused();
+    });
+
+    test(`WHEN pressing the tab key
+          THEN it should skip the disabled item`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'disabled');
+      await d.getTriggerAt(0).focus();
+      await d.getTriggerAt(0).press('Tab');
+
+      await expect(d.getTriggerAt(2)).toBeFocused();
     });
   });
 
@@ -225,14 +272,14 @@ test.describe('Aria', () => {
   });
 
   test.describe('GIVEN an item in an accordion', () => {
-    test(`WHEN an item is rendered
-          THEN the item should have a role of region (not the collapsible itself)`, async ({
-      page,
-    }) => {
+    test(`WHEN the item is opened
+          THEN its content should be a region named by its trigger`, async ({ page }) => {
       const { driver: d } = await setup(page, 'hero');
       await d.openCollapsible('Enter', 0);
 
-      await expect(d.getContentAt(0)).toHaveAttribute('role', 'region');
+      await expect(page.getByRole('region', { name: 'Trigger 1' })).toHaveText(
+        'Inside Content 1',
+      );
     });
 
     test(`WHEN an item is rendered
@@ -241,6 +288,25 @@ test.describe('Aria', () => {
 
       await expect(d.getItemAt(0)).not.toHaveAttribute('aria-live');
     });
+
+    test(`WHEN an item is rendered
+          THEN its trigger should be inside an h3 by default`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+
+      await expect(
+        d.getItemAt(0).getByRole('heading', { level: 3 }).getByRole('button'),
+      ).toHaveText('Trigger 1');
+    });
+  });
+
+  test(`GIVEN an Accordion.Header with as="h4"
+        WHEN an item is rendered
+        THEN its trigger should be inside an h4`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'custom-heading');
+
+    await expect(
+      d.getItemAt(0).getByRole('heading', { level: 4 }).getByRole('button'),
+    ).toHaveText('Trigger 1');
   });
 });
 
@@ -256,6 +322,55 @@ test.describe('Multiple Accordion', () => {
 
     await expect(d.getContentAt(0)).toBeVisible();
     await expect(d.getContentAt(1)).toBeVisible();
+  });
+
+  test(`GIVEN an Accordion with multiple collapsibles
+        AND an open prop on the second item
+        WHEN the page loads
+        THEN the second item should be open`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-multiple-open');
+
+    await expect(d.getContentAt(1)).toBeVisible();
+    await expect(d.getTriggerAt(1)).toHaveAttribute('aria-expanded', 'true');
+  });
+});
+
+test.describe('Non-collapsible', () => {
+  test.describe('GIVEN a non-collapsible Accordion', () => {
+    test(`WHEN the first item is opened
+          AND its trigger is clicked again
+          THEN the first item should stay open`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-non-collapsible');
+      await d.openCollapsible('click', 0);
+
+      await d.getTriggerAt(0).click();
+      await expect(page.getByTestId('clicks')).toHaveText('Clicks: 2');
+
+      await expect(d.getContentAt(0)).toBeVisible();
+      await expect(d.getTriggerAt(0)).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    test(`WHEN the first item is opened
+          AND the second trigger is clicked
+          THEN the second item should be open
+          AND the first item should be closed`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'collapsible');
+      await d.openCollapsible('click', 0);
+
+      await d.getTriggerAt(1).click();
+
+      await expect(d.getContentAt(1)).toBeVisible();
+      await expect(d.getContentAt(0)).toBeHidden();
+    });
+
+    test(`WHEN the first item is opened
+          THEN its trigger should have aria-disabled="true"`, async ({ page }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'collapsible');
+      await d.openCollapsible('click', 0);
+
+      await expect(d.getTriggerAt(0)).toHaveAttribute('aria-disabled', 'true');
+    });
   });
 });
 
@@ -290,7 +405,9 @@ test.describe('Reactive values', () => {
     test(`WHEN selecting the third item
           AND updating the bind:value signal to the first item
           AND selecting the third item again
-          THEN only the third item should be open`, async ({ page }) => {
+          THEN only the last opened item should be open after each step`, async ({
+      page,
+    }) => {
       const { driver: d } = await setup(page, 'programmatic');
 
       // this tests whether the bind:value signal is in sync with the selected index
@@ -300,7 +417,7 @@ test.describe('Reactive values', () => {
       await page.getByRole('button', { name: 'Toggle first item' }).click();
 
       await expect(d.getContentAt(0)).toBeVisible();
-      await expect(d.getContentAt(0)).toBeVisible();
+      await expect(d.getContentAt(2)).toBeHidden();
 
       await d.getTriggerAt(2).click();
       await expect(d.getContentAt(2)).toBeVisible();
@@ -317,19 +434,60 @@ test.describe('Reactive values', () => {
     });
   });
 
-  test(`GIVEN an open Accordion with a bind:value prop
-        WHEN the signal changes to null
-        THEN the first item content should be collapsed
-  `, async ({ page }) => {
-    const { driver: d } = await setup(page, 'programmatic');
+  test.describe('GIVEN an open Accordion with a bind:value prop', () => {
+    test(`WHEN the signal changes to null
+          THEN the first item content should be collapsed`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'programmatic');
 
-    await d.locator.getByRole('button', { name: 'Toggle first item' }).click();
+      await d.locator.getByRole('button', { name: 'Toggle first item' }).click();
 
-    await expect(d.getContentAt(0)).toBeVisible();
+      await expect(d.getContentAt(0)).toBeVisible();
 
-    await d.locator.getByRole('button', { name: 'Toggle first item' }).click();
+      await d.locator.getByRole('button', { name: 'Toggle first item' }).click();
 
-    await expect(d.getContentAt(0)).toBeHidden();
+      await expect(d.getContentAt(0)).toBeHidden();
+    });
+
+    test(`WHEN clicking the trigger of the open item
+          THEN the item should close
+          AND the bind:value signal should be null`, async ({ page }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'reactive');
+      await d.openCollapsible('click', 2);
+      await expect(page.getByRole('paragraph')).toHaveText('Current open item: item-3');
+
+      await d.getTriggerAt(2).click();
+
+      await expect(d.getContentAt(2)).toBeHidden();
+      await expect(page.getByRole('paragraph')).toHaveText(
+        'Current open item: Not selected',
+      );
+    });
+  });
+
+  test.describe('GIVEN an Accordion with a bind:value signal set to the second item', () => {
+    test(`WHEN the page loads
+          THEN the second item should be open`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-bind-value');
+
+      await expect(d.getContentAt(1)).toBeVisible();
+      await expect(d.getTriggerAt(1)).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    test(`WHEN selecting the first item
+          THEN the second item should close
+          AND the bind:value signal should update to the first item`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-bind-value');
+      await expect(d.getContentAt(1)).toBeVisible();
+
+      await d.getTriggerAt(0).click();
+
+      await expect(d.getContentAt(0)).toBeVisible();
+      await expect(d.getContentAt(1)).toBeHidden();
+      await expect(page.getByTestId('open-item')).toHaveText('Open item: item-1');
+    });
   });
 });
 

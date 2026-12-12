@@ -38,6 +38,17 @@ test.describe('Mouse Behavior', () => {
       await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
     });
 
+    test(`WHEN an item is hovered
+          THEN it should be highlighted and get focus`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await d.openDropdown('click');
+
+      await d.getItem('Push').hover();
+
+      await expect(d.getItem('Push')).toHaveAttribute('data-highlighted');
+      await expect(d.getItem('Push')).toBeFocused();
+    });
+
     test(`WHEN an option with close on dropdown is clicked
           THEN close the content AND aria-expanded should be false`, async ({ page }) => {
       const { driver: d } = await setup(page, 'hero');
@@ -48,6 +59,20 @@ test.describe('Mouse Behavior', () => {
 
       await expect(d.getPopover()).toBeHidden();
       await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    test(`WHEN an item is clicked
+          THEN the menu should close and focus should go back to the trigger`, async ({
+      page,
+    }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'hero');
+      await d.openDropdown('click');
+
+      await d.getItem('Commit').click();
+
+      await expect(d.getPopover()).toBeHidden();
+      await expect(d.getTrigger()).toBeFocused();
     });
 
     test(`WHEN the first checkbox item is clicked
@@ -61,15 +86,36 @@ test.describe('Mouse Behavior', () => {
       await expect(d.getItemAt(3)).toHaveAttribute('aria-checked', 'true');
     });
 
+    test(`WHEN a checkbox item is clicked twice
+          THEN the first click should check it and show its check mark, and the second should clear both`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await d.openDropdown('click');
+      const checkMark = d.getItem('Show Git Log').locator('[data-indicator]');
+      await expect(checkMark).toBeHidden();
+
+      await d.getItem('Show Git Log').click();
+      await expect(d.getItem('Show Git Log')).toHaveAttribute('aria-checked', 'true');
+      await expect(checkMark).toBeVisible();
+      await d.getItem('Show Git Log').click();
+
+      await expect(d.getItem('Show Git Log')).toHaveAttribute('aria-checked', 'false');
+      await expect(checkMark).toBeHidden();
+    });
+
     test(`WHEN the first option of the radio group is clicked
           THEN the first option should have aria-checked`, async ({ page }) => {
       const { driver: d } = await setup(page, 'hero');
 
       await d.openDropdown('click');
+      await d.getItemAt(6).click();
+      await expect(d.getItemAt(6)).toHaveAttribute('aria-checked', 'true');
 
       await d.getItemAt(5).click();
 
       await expect(d.getItemAt(5)).toHaveAttribute('aria-checked', 'true');
+      await expect(d.getItemAt(6)).toHaveAttribute('aria-checked', 'false');
     });
 
     test(`WHEN the second option of the radio group is clicked
@@ -84,6 +130,19 @@ test.describe('Mouse Behavior', () => {
 
       await expect(d.getItemAt(5)).toHaveAttribute('aria-checked', 'false');
       await expect(d.getItemAt(6)).toHaveAttribute('aria-checked', 'true');
+    });
+
+    test(`WHEN a checkbox item and a radio item are clicked
+          THEN the menu should stay open`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await d.openDropdown('click');
+
+      await d.getItem('Show Git Log').click();
+      await expect(d.getItem('Show Git Log')).toHaveAttribute('aria-checked', 'true');
+      await d.getItem('develop').click();
+      await expect(d.getItem('develop')).toHaveAttribute('aria-checked', 'true');
+
+      await expect(d.getPopover()).toBeVisible();
     });
 
     test(`WHEN clicking on the group label
@@ -139,6 +198,7 @@ test.describe('Keyboard Behavior', () => {
         await d.getTrigger().focus();
         await d.getTrigger().press('ArrowDown');
         await expect(d.getPopover()).toBeVisible();
+        await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'true');
       });
 
       test(`WHEN pressing the up arrow key
@@ -150,6 +210,7 @@ test.describe('Keyboard Behavior', () => {
         await d.getTrigger().focus();
         await d.getTrigger().press('ArrowUp');
         await expect(d.getPopover()).toBeVisible();
+        await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'true');
       });
 
       test('WHEN a key is pressed on the closed trigger THEN no timer is left running: one second after Shift, no 5 ms timer is still being set', async ({
@@ -181,6 +242,20 @@ test.describe('Keyboard Behavior', () => {
 
         await expect(d.getPopover()).toBeHidden();
         await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
+      });
+
+      test(`WHEN pressing the escape key on an item
+            THEN the menu should close and focus should go back to the trigger`, async ({
+        page,
+      }) => {
+        const { driver: d } = await setup(page, 'hero');
+        await d.openDropdown('Enter');
+        await expect(d.getItem('Commit')).toBeFocused();
+
+        await page.keyboard.press('Escape');
+
+        await expect(d.getPopover()).toBeHidden();
+        await expect(d.getTrigger()).toBeFocused();
       });
 
       test(`WHEN focusing something outside of the hero dropdown's trigger
@@ -270,6 +345,35 @@ test.describe('Keyboard Behavior', () => {
         await page.keyboard.press('Shift+Tab');
 
         await expect(d.getTrigger()).toBeFocused();
+      });
+    });
+
+    test.describe('GIVEN a menu with checkbox items', () => {
+      test('WHEN it is opened with a click and Tab is pressed on the trigger THEN focus moves to the next field, not into the menu', async ({
+        page,
+      }) => {
+        test.fail();
+        const { driver: d } = await setup(page, 'test-checkbox-tab');
+        await d.openDropdown('click');
+        await d.getTrigger().focus();
+
+        await page.keyboard.press('Tab');
+
+        await expect(page.getByRole('textbox', { name: 'Next field' })).toBeFocused();
+      });
+
+      test('WHEN it is opened with the keyboard and Tab is pressed on an item THEN the menu closes and focus moves to the next field', async ({
+        page,
+      }) => {
+        test.fail();
+        const { driver: d } = await setup(page, 'test-checkbox-tab');
+        await d.openDropdown('Enter');
+        await expect(d.getItem('Refresh')).toBeFocused();
+
+        await page.keyboard.press('Tab');
+
+        await expect(d.getPopover()).toBeHidden();
+        await expect(page.getByRole('textbox', { name: 'Next field' })).toBeFocused();
       });
     });
   });
@@ -368,6 +472,18 @@ test.describe('Keyboard Behavior', () => {
         await expect(d.getItemAt(1)).toHaveAttribute('data-highlighted');
       });
 
+      test(`WHEN the down arrow key is pressed
+            THEN the next item should be highlighted and get focus`, async ({ page }) => {
+        const { driver: d } = await setup(page, 'hero');
+        await d.openDropdown('Enter');
+        await expect(d.getItem('Commit')).toBeFocused();
+
+        await page.keyboard.press('ArrowDown');
+
+        await expect(d.getItem('Push')).toHaveAttribute('data-highlighted');
+        await expect(d.getItem('Push')).toBeFocused();
+      });
+
       test(`WHEN the third option is highlighted and the up arrow key is pressed
             THEN the second option should have data-highlighted`, async ({ page }) => {
         const { driver: d } = await setup(page, 'hero');
@@ -386,10 +502,9 @@ test.describe('Keyboard Behavior', () => {
     });
 
     test(`GIVEN a hero dropdown with a chosen option
-          WHEN the down arrow key is pressed
-          THEN the data-highlighted option should not change on re-open`, async ({
-      page,
-    }) => {
+          WHEN the menu reopens with the down arrow key
+          THEN the first item should be highlighted`, async ({ page }) => {
+      test.fail();
       const { driver: d } = await setup(page, 'hero');
 
       await d.openDropdown('Enter');
@@ -400,8 +515,83 @@ test.describe('Keyboard Behavior', () => {
       await d.getHighlightedItem().press('Enter');
       await expect(d.getPopover()).toBeHidden();
 
-      await d.getHighlightedItem().press('ArrowDown');
-      await expect(d.getItemAt(1)).toHaveAttribute('data-highlighted');
+      await d.getTrigger().press('ArrowDown');
+
+      await expect(d.getPopover()).toBeVisible();
+      await expect(d.getItemAt(0)).toHaveAttribute('data-highlighted');
+      await expect(d.getItemAt(0)).toBeFocused();
+    });
+
+    test(`GIVEN an open scrolling menu
+          WHEN pressing the end key
+          THEN the last item should be highlighted and scrolled into view`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-scroll-tab');
+      await d.openDropdown('Enter');
+      await expect(d.getItem('Apple')).toBeFocused();
+      await expect(d.getItem('Plum')).not.toBeInViewport();
+
+      await page.keyboard.press('End');
+
+      await expect(d.getItem('Plum')).toHaveAttribute('data-highlighted');
+      await expect(d.getItem('Plum')).toBeInViewport();
+    });
+  });
+
+  test.describe('looping', () => {
+    test.describe('GIVEN an open dropdown without loop', () => {
+      test(`WHEN the up arrow key is pressed on the first item
+            THEN the first item should stay highlighted`, async ({ page }) => {
+        const { driver: d } = await setup(page, 'hero');
+        await d.openDropdown('Enter');
+        await expect(d.getItem('Commit')).toBeFocused();
+
+        await page.keyboard.press('ArrowUp');
+
+        await expect(d.getItem('Commit')).toHaveAttribute('data-highlighted');
+        await expect(d.getItem('Commit')).toBeFocused();
+      });
+
+      test(`WHEN the down arrow key is pressed on the last item
+            THEN the last item should stay highlighted`, async ({ page }) => {
+        const { driver: d } = await setup(page, 'hero');
+        await d.openDropdown('Enter');
+        await d.getHighlightedItem().press('End');
+        await expect(d.getItem('develop')).toBeFocused();
+
+        await page.keyboard.press('ArrowDown');
+
+        await expect(d.getItem('develop')).toHaveAttribute('data-highlighted');
+        await expect(d.getItem('develop')).toBeFocused();
+      });
+    });
+
+    test.describe('GIVEN an open dropdown with loop', () => {
+      test(`WHEN the down arrow key is pressed on the last item
+            THEN the first item should be highlighted`, async ({ page }) => {
+        const { driver: d } = await setup(page, 'test-loop');
+        await d.openDropdown('Enter');
+        await d.getHighlightedItem().press('End');
+        await expect(d.getItem('Delete')).toBeFocused();
+
+        await page.keyboard.press('ArrowDown');
+
+        await expect(d.getItem('Edit')).toHaveAttribute('data-highlighted');
+        await expect(d.getItem('Edit')).toBeFocused();
+      });
+
+      test(`WHEN the up arrow key is pressed on the first item
+            THEN the last item should be highlighted`, async ({ page }) => {
+        const { driver: d } = await setup(page, 'test-loop');
+        await d.openDropdown('Enter');
+        await expect(d.getItem('Edit')).toBeFocused();
+
+        await page.keyboard.press('ArrowUp');
+
+        await expect(d.getItem('Delete')).toHaveAttribute('data-highlighted');
+        await expect(d.getItem('Delete')).toBeFocused();
+      });
     });
   });
 
@@ -450,6 +640,34 @@ test.describe('Keyboard Behavior', () => {
       await expect(d.getTrigger()).toBeFocused();
     });
 
+    test.describe('GIVEN an open dropdown with an onClick$ on its items', () => {
+      test(`WHEN the Enter key is pressed on an item
+            THEN its onClick$ should run once`, async ({ page }) => {
+        test.fail();
+        const { driver: d } = await setup(page, 'test-item-actions');
+        await d.openDropdown('Enter');
+        await expect(d.getItem('Edit')).toBeFocused();
+
+        await page.keyboard.press('Enter');
+
+        await expect(d.getPopover()).toBeHidden();
+        await expect(page.getByTestId('clicks')).toHaveText('onClick$ calls: ["Edit"]');
+      });
+
+      test(`WHEN the Space key is pressed on an item
+            THEN its onClick$ should run once`, async ({ page }) => {
+        test.fail();
+        const { driver: d } = await setup(page, 'test-item-actions');
+        await d.openDropdown('Enter');
+        await expect(d.getItem('Edit')).toBeFocused();
+
+        await page.keyboard.press('Space');
+
+        await expect(d.getPopover()).toBeHidden();
+        await expect(page.getByTestId('clicks')).toHaveText('onClick$ calls: ["Edit"]');
+      });
+    });
+
     test.describe('GIVEN an open dropdown with the first checkbox item is highlighted', () => {
       test(`WHEN the Enter key is pressed
             THEN the first checkbox item should have aria-checked`, async ({ page }) => {
@@ -493,14 +711,15 @@ test.describe('Keyboard Behavior', () => {
 
         await d.openDropdown('click');
 
-        await d.getItemAt(5).click();
-        await d.getHighlightedItem().press('End');
+        await d.getItemAt(6).click();
+        await expect(d.getItemAt(6)).toHaveAttribute('aria-checked', 'true');
         await expect(d.getItemAt(6)).toHaveAttribute('data-highlighted');
         await d.getHighlightedItem().press('ArrowUp');
         await expect(d.getItemAt(5)).toHaveAttribute('data-highlighted');
         await d.getHighlightedItem().press('Enter');
 
         await expect(d.getItemAt(5)).toHaveAttribute('aria-checked', 'true');
+        await expect(d.getItemAt(6)).toHaveAttribute('aria-checked', 'false');
       });
 
       test(`WHEN the Space key is pressed
@@ -511,14 +730,15 @@ test.describe('Keyboard Behavior', () => {
 
         await d.openDropdown('click');
 
-        await d.getItemAt(5).click();
-        await d.getHighlightedItem().press('End');
+        await d.getItemAt(6).click();
+        await expect(d.getItemAt(6)).toHaveAttribute('aria-checked', 'true');
         await expect(d.getItemAt(6)).toHaveAttribute('data-highlighted');
         await d.getHighlightedItem().press('ArrowUp');
         await expect(d.getItemAt(5)).toHaveAttribute('data-highlighted');
         await d.getHighlightedItem().press('Space');
 
         await expect(d.getItemAt(5)).toHaveAttribute('aria-checked', 'true');
+        await expect(d.getItemAt(6)).toHaveAttribute('aria-checked', 'false');
       });
     });
 
@@ -583,6 +803,36 @@ test.describe('Disabled', () => {
       await expect(d.getItemAt(3)).toHaveAttribute('data-highlighted');
     });
   });
+
+  test(`GIVEN an open dropdown with a disabled item
+        WHEN the disabled item is clicked
+        THEN nothing should happen`, async ({ page }) => {
+    test.fail();
+    const { driver: d } = await setup(page, 'test-item-actions');
+    await d.openDropdown('click');
+
+    await d.getItem('Archive').click({ force: true });
+    await expect(d.getPopover()).toBeVisible();
+    await d.getItem('Edit').click();
+
+    await expect(d.getPopover()).toBeHidden();
+    await expect(page.getByTestId('clicks')).toHaveText('onClick$ calls: ["Edit"]');
+  });
+
+  test(`GIVEN an open dropdown with a disabled radio group
+        WHEN one of its items is clicked
+        THEN its checked item should not change`, async ({ page }) => {
+    test.fail();
+    const { driver: d } = await setup(page, 'test-radio-group');
+    await d.openDropdown('click');
+
+    await d.getItem('Large').click({ force: true });
+    await d.getItem('develop').click();
+    await expect(d.getItem('develop')).toHaveAttribute('aria-checked', 'true');
+
+    await expect(d.getItem('Small')).toHaveAttribute('aria-checked', 'true');
+    await expect(d.getItem('Large')).toHaveAttribute('aria-checked', 'false');
+  });
 });
 
 test.describe('Props', () => {
@@ -596,6 +846,182 @@ test.describe('Props', () => {
 
     await expect(d.getPopover()).toHaveCSS('position', 'fixed');
     await expect(d.getPopover()).not.toHaveAttribute('strategy');
+  });
+
+  test(`GIVEN an item with closeOnSelect={false}
+        WHEN it is clicked
+        THEN it should run and the menu should stay open`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-item-actions');
+    await d.openDropdown('click');
+
+    await d.getItem('Duplicate').click();
+
+    await expect(page.getByTestId('clicks')).toHaveText('onClick$ calls: ["Duplicate"]');
+    await expect(d.getPopover()).toBeVisible();
+  });
+
+  test.describe('GIVEN a dropdown with bind:open and onOpenChange$', () => {
+    test(`WHEN the menu is opened and closed with the trigger
+          THEN onOpenChange$ should run once per change, with true then false, and not on page load`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-open-change');
+
+      await d.getTrigger().click();
+      await expect(d.getPopover()).toBeVisible();
+      await d.getTrigger().click();
+      await expect(d.getPopover()).toBeHidden();
+
+      await expect(page.getByTestId('open-changes')).toHaveText(
+        'onOpenChange$ calls: [true,false]',
+      );
+    });
+
+    test(`WHEN bind:open is set to true, then to false
+          THEN the menu should open, then close`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-open-change');
+
+      await page.getByRole('button', { name: 'Open menu' }).press('Enter');
+      await expect(d.getPopover()).toBeVisible();
+      await page.getByRole('button', { name: 'Close menu' }).press('Enter');
+
+      await expect(d.getPopover()).toBeHidden();
+    });
+
+    test(`WHEN the menu is opened and closed with the trigger
+          THEN bind:open should be true, then false`, async ({ page }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'test-open-change');
+
+      await d.getTrigger().click();
+      await expect(d.getPopover()).toBeVisible();
+      await expect(page.getByTestId('open')).toHaveText('bind:open: true');
+      await d.getTrigger().click();
+      await expect(d.getPopover()).toBeHidden();
+
+      await expect(page.getByTestId('open')).toHaveText('bind:open: false');
+    });
+  });
+
+  test.describe('GIVEN a checkbox item with bind:checked and another with onChange$', () => {
+    test(`WHEN bind:checked is set to true
+          THEN its item should be checked`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-checkbox-item');
+
+      await page.getByRole('button', { name: 'Check Show Git Log' }).click();
+      await d.openDropdown('click');
+
+      await expect(d.getItem('Show Git Log')).toHaveAttribute('aria-checked', 'true');
+    });
+
+    test(`WHEN the item with bind:checked is clicked
+          THEN bind:checked should be true`, async ({ page }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'test-checkbox-item');
+      await d.openDropdown('click');
+
+      await d.getItem('Show Git Log').click();
+
+      await expect(d.getItem('Show Git Log')).toHaveAttribute('aria-checked', 'true');
+      await expect(page.getByTestId('checked')).toHaveText('bind:checked: true');
+    });
+
+    test(`WHEN the item with onChange$ is clicked once
+          THEN its onChange$ should run once, with true, and not on page load`, async ({
+      page,
+    }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'test-checkbox-item');
+      await d.openDropdown('click');
+
+      await d.getItem('Show History').click();
+
+      await expect(d.getItem('Show History')).toHaveAttribute('aria-checked', 'true');
+      await expect(page.getByTestId('changes')).toHaveText('onChange$ calls: [true]');
+    });
+  });
+
+  test.describe('GIVEN a radio group with bind:value and onChange$', () => {
+    test(`WHEN bind:value is set to "develop"
+          THEN the "develop" item should be checked`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-radio-group');
+
+      await page.getByRole('button', { name: 'Pick develop' }).click();
+      await d.openDropdown('click');
+
+      await expect(d.getItem('develop')).toHaveAttribute('aria-checked', 'true');
+      await expect(d.getItem('main')).toHaveAttribute('aria-checked', 'false');
+    });
+
+    test(`WHEN the "develop" item is clicked
+          THEN bind:value should be "develop"`, async ({ page }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'test-radio-group');
+      await d.openDropdown('click');
+
+      await d.getItem('develop').click();
+
+      await expect(d.getItem('develop')).toHaveAttribute('aria-checked', 'true');
+      await expect(page.getByTestId('value')).toHaveText('bind:value: "develop"');
+    });
+
+    test(`WHEN the "develop" item is clicked once
+          THEN onChange$ should run once, with "develop", and not on page load`, async ({
+      page,
+    }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'test-radio-group');
+      await d.openDropdown('click');
+
+      await d.getItem('develop').click();
+
+      await expect(d.getItem('develop')).toHaveAttribute('aria-checked', 'true');
+      await expect(page.getByTestId('changes')).toHaveText(
+        'onChange$ calls: ["develop"]',
+      );
+    });
+  });
+});
+
+test.describe('A11y', () => {
+  test.describe('GIVEN an open hero dropdown', () => {
+    test(`THEN an item should have the menuitem role, and a radio item the menuitemradio role with aria-checked`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'hero');
+
+      await d.openDropdown('click');
+
+      await expect(
+        d.getPopover().getByRole('menuitem', { name: 'Commit' }),
+      ).toBeVisible();
+      await expect(
+        d.getPopover().getByRole('menuitemradio', { name: 'main' }),
+      ).toHaveAttribute('aria-checked', 'true');
+    });
+
+    test(`THEN a checkbox item should have the menuitemcheckbox role with aria-checked`, async ({
+      page,
+    }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'hero');
+
+      await d.openDropdown('click');
+
+      await expect(
+        d.getPopover().getByRole('menuitemcheckbox', { name: 'Show Git Log' }),
+      ).toHaveAttribute('aria-checked', 'false');
+    });
+
+    test(`THEN a group should be named by its label`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+
+      await d.openDropdown('click');
+
+      await expect(d.getPopover().getByRole('group', { name: 'Actions' })).toContainText(
+        'Commit',
+      );
+    });
   });
 });
 

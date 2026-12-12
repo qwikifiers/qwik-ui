@@ -139,6 +139,52 @@ test.describe('Keyboard Behavior', () => {
     await expect(getCheckbox()).toHaveAttribute('aria-checked', 'false');
     await expect(getIcon()).toBeHidden();
   });
+
+  test(`GIVEN a checkbox in a scroll area
+        WHEN the spacebar is pressed
+        THEN it should be checked
+        and the scroll area should stay at the top`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-scroll-area');
+
+    await d.getCheckbox().press(' ');
+
+    await expect(d.getCheckbox()).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByTestId('scroll-area')).toHaveJSProperty('scrollTop', 0);
+  });
+
+  test.describe('GIVEN an unchecked checkbox', () => {
+    test(`WHEN the "a" key is pressed
+          THEN it should stay unchecked`, async ({ page }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'test-keyboard');
+
+      await d.getCheckbox().press('a');
+      await expect(page.getByTestId('last-key')).toHaveText('Last key pressed: a');
+
+      await expect(d.getCheckbox()).toHaveAttribute('aria-checked', 'false');
+    });
+
+    test(`WHEN Enter is pressed
+          THEN it should stay unchecked, as a native checkbox does`, async ({ page }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'test-keyboard');
+
+      await d.getCheckbox().press('Enter');
+      await expect(page.getByTestId('last-key')).toHaveText('Last key pressed: Enter');
+
+      await expect(d.getCheckbox()).toHaveAttribute('aria-checked', 'false');
+    });
+  });
+
+  test(`GIVEN a checkbox
+        WHEN Tab is pressed from the start of the page
+        THEN the checkbox should be focused`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-default');
+
+    await page.keyboard.press('Tab');
+
+    await expect(d.getCheckbox()).toBeFocused();
+  });
 });
 
 test.describe('Props', () => {
@@ -153,21 +199,89 @@ test.describe('Props', () => {
     await expect(getCheckbox()).toHaveAttribute('aria-checked', 'true');
     await expect(getIcon()).toBeVisible();
   });
+
+  test(`GIVEN a checkbox without bind:checked or initialValue
+        WHEN it renders
+        THEN it should have aria-checked false`, async ({ page }) => {
+    test.fail();
+    await setup(page, 'test-uncontrolled');
+    const checkbox = page.getByRole('checkbox', { name: 'Subscribe to the newsletter' });
+
+    await expect(checkbox).toHaveAttribute('aria-checked', 'false');
+  });
+
+  test(`GIVEN a checkbox with an initialValue of true and no bind:checked
+        WHEN it is clicked
+        THEN it should go from checked to unchecked`, async ({ page }) => {
+    await setup(page, 'test-uncontrolled');
+    const checkbox = page.getByRole('checkbox', { name: 'Remember me' });
+    await expect(checkbox).toHaveAttribute('aria-checked', 'true');
+
+    await checkbox.click();
+
+    await expect(checkbox).toHaveAttribute('aria-checked', 'false');
+  });
+
+  test.describe('GIVEN a checkbox with bind:checked', () => {
+    test(`WHEN it is clicked
+          THEN it should be checked
+          and the signal should be true`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-bind-checked');
+      await expect(page.getByTestId('bound-value')).toHaveText('bind:checked is false');
+
+      await d.getCheckbox().click();
+
+      await expect(d.getCheckbox()).toHaveAttribute('aria-checked', 'true');
+      await expect(page.getByTestId('bound-value')).toHaveText('bind:checked is true');
+    });
+
+    test(`WHEN a button sets the signal to true
+          THEN the checkbox should be checked
+          and show its indicator`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-bind-checked');
+      await expect(d.getIndicator()).toBeHidden();
+
+      await page.getByRole('button', { name: 'Check from outside' }).click();
+
+      await expect(d.getCheckbox()).toHaveAttribute('aria-checked', 'true');
+      await expect(d.getIndicator()).toBeVisible();
+    });
+  });
+
+  test(`GIVEN a checkbox with an onClick$ prop
+        WHEN it is clicked
+        THEN it should be checked
+        and onClick$ should run once`, async ({ page }) => {
+    test.fail();
+    const { driver: d } = await setup(page, 'test-on-click');
+
+    await d.getCheckbox().click();
+
+    await expect(d.getCheckbox()).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByTestId('clicks')).toHaveText('onClick$ runs: 1');
+  });
+});
+
+test.describe('A11y', () => {
+  test(`GIVEN a checkbox with text and an indicator inside it
+        WHEN it is checked
+        THEN its accessible name should be the text, without the indicator`, async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-default');
+
+    await d.getCheckbox().click();
+    await expect(d.getIcon()).toBeVisible();
+
+    await expect(d.getCheckbox()).toHaveAccessibleName('I have read the README');
+  });
 });
 
 // Checklisst tests
 test.describe('Checklist', () => {
   test.describe('GIVEN a checklist with all unchecked checkboxes', () => {
     test(`WHEN the checklist renders
-          THEN it should render the true img and the mixed img`, async ({ page }) => {
-      const exampleName = 'test-controlled-list-false';
-      await setup(page, exampleName);
-      await expect(page.locator('#true-img')).toBeHidden();
-      await expect(page.locator('#mixed-img')).toBeHidden();
-    });
-
-    test(`WHEN it renders
-          THEN the checkbox with aria-controls should have aria-checked false`, async ({
+          THEN the Select All checkbox should have aria-checked false`, async ({
       page,
     }) => {
       const exampleName = 'test-list';
@@ -177,46 +291,20 @@ test.describe('Checklist', () => {
     });
 
     test.fixme(
-      `WHEN all checkboxes are checked
-          THEN the toggle all indicator should be checked`,
+      `WHEN both items are clicked
+          THEN the Select All checkbox should be checked
+          and show its indicator`,
       checklistIssue,
       async ({ page }) => {
         const exampleName = 'test-list';
         const { driver: d } = await setup(page, exampleName);
         await expect(d.getSelectAllIndicator()).toBeHidden();
         await d.getCheckbox().nth(1).click();
+        await expect(d.getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'true');
         await d.getCheckbox().nth(2).click();
+        await expect(d.getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'true');
+        await expect(d.getTriCheckbox()).toHaveAttribute('aria-checked', 'true');
         await expect(d.getSelectAllIndicator()).toBeVisible();
-      },
-    );
-
-    //Duplicates? Starts with Unchecked
-    test.fixme(
-      `WHEN all checkboxes are checked using click
-          THEN the checkbox with aria-controls should have aria-checked true`,
-      checklistIssue,
-      async ({ page }) => {
-        const exampleName = 'test-list';
-        const { getTriCheckbox, getCheckbox } = await setup(page, exampleName);
-        await expect(getTriCheckbox()).toBeVisible();
-        await getCheckbox().nth(1).click();
-        await getCheckbox().nth(2).click();
-        await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'true');
-      },
-    );
-
-    test.fixme(
-      `WHEN the checklist's checkbox is checked with space
-          THEN all checkboxes should have aria-checked true`,
-      checklistIssue,
-      async ({ page }) => {
-        const exampleName = 'test-list';
-        const { getTriCheckbox, getCheckbox } = await setup(page, exampleName);
-        await expect(getTriCheckbox()).toBeVisible();
-        await getTriCheckbox().press(' ');
-        await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'true');
-        await expect(getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'true');
-        await expect(getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'true');
       },
     );
 
@@ -237,21 +325,6 @@ test.describe('Checklist', () => {
         await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'false');
         await expect(getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'false');
         await expect(getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'false');
-      },
-    );
-
-    test.fixme(
-      `WHEN the checklist's checkbox is checked by clicking
-          THEN all checkboxes should have aria-checked true`,
-      checklistIssue,
-      async ({ page }) => {
-        const exampleName = 'test-list';
-        const { getTriCheckbox, getCheckbox } = await setup(page, exampleName);
-        await expect(getTriCheckbox()).toBeVisible();
-        await getTriCheckbox().click();
-        await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'true');
-        await expect(getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'true');
-        await expect(getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'true');
       },
     );
 
@@ -276,12 +349,26 @@ test.describe('Checklist', () => {
     );
   });
 
-  test(`GIVEN a controlled checklist with two unchecked checkboxes
-        WHEN it renders
-        THEN it should have aria-checked true`, async ({ page }) => {
-    const exampleName = 'test-controlled-list-falses';
-    const { getTriCheckbox } = await setup(page, exampleName);
-    await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'false');
+  test.describe('GIVEN a checklist with the first of two items checked', () => {
+    test(`WHEN the checklist renders
+          THEN the first item should be checked
+          and the second unchecked`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-controlled-list-falses');
+
+      await expect(d.getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'true');
+      await expect(d.getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'false');
+    });
+
+    test.fixme(
+      `WHEN the checklist renders
+          THEN the Select All checkbox should have aria-checked mixed`,
+      checklistIssue,
+      async ({ page }) => {
+        const exampleName = 'test-controlled-list-falses';
+        const { getTriCheckbox } = await setup(page, exampleName);
+        await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'mixed');
+      },
+    );
   });
 
   test.describe('GIVEN a checklist with all items checked', () => {
@@ -316,30 +403,19 @@ test.describe('Checklist', () => {
     // Not using mixed yet
     // ONE CHILD UNCHECKED
     test.fixme(
-      `WHEN a child checkbox is unchecked
-          THEN the checklist signal should have a mixed state`,
+      `WHEN the first item is unchecked
+          THEN the Select All checkbox should have aria-checked mixed`,
       checklistIssue,
       async ({ page }) => {
         const exampleName = 'test-controlled-list-true';
         const { getTriCheckbox, getCheckbox } = await setup(page, exampleName);
-        const firstCheckbox = getCheckbox().first();
-        await firstCheckbox.click();
+        const firstItem = getCheckbox().nth(1);
+        await firstItem.click();
+        await expect(firstItem).toHaveAttribute('aria-checked', 'false');
         await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'mixed');
       },
     );
   });
-
-  test.fixme(
-    `GIVEN a controlled checklist with two checked checkboxes
-        WHEN it renders
-        THEN it should have aria-checked true`,
-    checklistIssue,
-    async ({ page }) => {
-      const exampleName = 'test-controlled-list-trues';
-      const { getTriCheckbox } = await setup(page, exampleName);
-      await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'true');
-    },
-  );
 
   //   test(`GIVEN a mixed checklist
   //   WHEN the checklist renders

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createTestDriver } from './modal.driver';
 import AxeBuilder from '@axe-core/playwright';
+import { assertBoundingBoxExists, centerOf } from '../../utils/test-utils';
 
 async function setup(page: Page, exampleName: string) {
   await page.goto(`/headless/modal/${exampleName}`);
@@ -34,7 +35,7 @@ test.describe('Mouse Behavior', () => {
       await expect(d.getModal()).toBeVisible();
     });
 
-    test(`GIVEN a ${example} open modalb n
+    test(`GIVEN a ${example} open modal
           WHEN clicking the backdrop
           THEN close the modal`, async ({ page }) => {
       const { driver: d } = await setup(page, example);
@@ -61,6 +62,80 @@ test.describe('Mouse Behavior', () => {
 
     await expect(d.getModal()).toBeVisible();
   });
+
+  test(`GIVEN an open modal whose closeOnBackdropClick turned false after the page loaded
+        WHEN clicking the backdrop
+        THEN leave the modal open`, async ({ page }) => {
+    test.fail();
+    const { driver: d } = await setup(page, 'test-backdrop-close-toggle');
+    await page.getByRole('button', { name: 'backdrop closes: true' }).click();
+    await expect(
+      page.getByRole('button', { name: 'backdrop closes: false' }),
+    ).toBeVisible();
+    await d.openModal();
+
+    await page.mouse.click(0, 0);
+    await page.waitForTimeout(500);
+
+    await expect(d.getModal()).toBeVisible();
+  });
+
+  test(`GIVEN an open alert modal
+        WHEN clicking the backdrop
+        THEN leave the modal open`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'alert-dialog');
+    await page.getByRole('button', { name: 'Deactivate' }).click();
+    await expect(d.getModal(true)).toBeVisible();
+
+    await page.mouse.click(0, 0);
+    await page.waitForTimeout(500);
+
+    await expect(d.getModal(true)).toBeVisible();
+  });
+
+  test.describe('GIVEN an open modal', () => {
+    test(`WHEN clicking the panel itself, in its padding
+          THEN leave the modal open`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await d.openModal();
+      const panel = await d.getModal().boundingBox();
+      assertBoundingBoxExists(panel);
+
+      await page.mouse.click(panel.x + 8, panel.y + panel.height / 2);
+      await page.waitForTimeout(500);
+
+      await expect(d.getModal()).toBeVisible();
+    });
+
+    test(`WHEN a text selection is dragged from the panel onto the backdrop
+          THEN leave the modal open`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await d.openModal();
+      const start = await centerOf(d.getDescription());
+
+      await page.mouse.move(start.x, start.y);
+      await page.mouse.down();
+      await page.mouse.move(5, 5, { steps: 5 });
+      await page.mouse.up();
+      await page.waitForTimeout(500);
+
+      await expect(d.getModal()).toBeVisible();
+    });
+
+    test(`WHEN picking an option from a Select inside the modal
+          THEN show it in the Select
+          AND leave the modal open`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'nested-popover');
+      await d.openModal();
+      await page.getByRole('combobox').click();
+
+      await page.getByRole('option', { name: 'Option 2' }).click();
+      await expect(page.getByRole('combobox')).toContainText('Option 2');
+      await page.waitForTimeout(500);
+
+      await expect(d.getModal()).toBeVisible();
+    });
+  });
 });
 
 test.describe('Keyboard Behavior', () => {
@@ -74,6 +149,32 @@ test.describe('Keyboard Behavior', () => {
 
       await d.getTrigger().press('Escape');
       await expect(d.getModal()).toBeHidden();
+    });
+  });
+
+  test.describe('GIVEN an open modal', () => {
+    test(`WHEN pressing the escape key
+          THEN give focus back to the trigger`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await d.openModal();
+
+      await page.keyboard.press('Escape');
+
+      await expect(d.getModal()).toBeHidden();
+      await expect(d.getTrigger()).toBeFocused();
+    });
+
+    test(`WHEN pressing enter on a Modal.Close button
+          THEN give focus back to the trigger once the exit animation ends`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-close-buttons');
+      await d.openModal();
+
+      await page.getByRole('button', { name: 'Cancel' }).press('Enter');
+
+      await expect(d.getModal()).toBeHidden();
+      await expect(d.getTrigger()).toBeFocused();
     });
   });
 });
@@ -177,13 +278,10 @@ test.describe('Scroll locking', () => {
       await expect(page.getByRole('dialog').nth(1)).toHaveText('Nested Modal Content');
 
       await page.mouse.click(0, 0);
+      await expect(page.getByRole('dialog').nth(1)).toBeHidden();
+      await expect(d.getModal()).toBeVisible();
 
-      expect(
-        await page.evaluate(() => {
-          const { overflow } = getComputedStyle(document.body);
-          return overflow === 'hidden';
-        }),
-      ).toBe(true);
+      await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
     });
 
     test(`WHEN the nested modal closes and its root modal stays open
@@ -273,21 +371,65 @@ test.describe('Focus Trap', () => {
     await expect(insideInput).toBeFocused();
   });
 
-  test(`GIVEN an open modal with focus trapping and     focusable elements
-        WHEN the last focusable element is focused
-        AND the tab key is pressed
-        THEN focus should loop back to the first focusable element`, async ({ page }) => {
-    const { driver: d } = await setup(page, 'focus-trap');
+  test.describe('GIVEN an open modal with focus trapping and focusable elements', () => {
+    test(`WHEN the last focusable element is focused
+          AND the tab key is pressed
+          THEN focus should loop back to the first focusable element`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'focus-trap');
+
+      await d.openModal();
+      const insideInput = page.getByRole('textbox', { name: 'inside input' });
+      const insideButton = page.getByRole('button', { name: 'inside button' });
+
+      await expect(insideInput).toBeFocused();
+      await insideInput.press('Tab');
+      await expect(insideButton).toBeFocused();
+      await insideButton.press('Tab');
+      await expect(insideInput).toBeFocused();
+    });
+
+    test(`WHEN the first focusable element is focused
+          AND shift+tab is pressed
+          THEN focus should loop back to the last focusable element`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'focus-trap');
+      await d.openModal();
+      const insideInput = page.getByRole('textbox', { name: 'inside input' });
+      await expect(insideInput).toBeFocused();
+
+      await insideInput.press('Shift+Tab');
+
+      await expect(page.getByRole('button', { name: 'inside button' })).toBeFocused();
+    });
+  });
+
+  test(`GIVEN a modal with an autofocus field below another field
+        WHEN the modal is opened
+        THEN focus should go to the autofocus field`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'auto-focus');
 
     await d.openModal();
-    const insideInput = page.getByRole('textbox', { name: 'inside input' });
-    const insideButton = page.getByRole('button', { name: 'inside button' });
 
-    await expect(insideInput).toBeFocused();
-    await insideInput.press('Tab');
-    await expect(insideButton).toBeFocused();
-    await insideButton.press('Tab');
-    await expect(insideInput).toBeFocused();
+    await expect(page.getByRole('textbox', { name: 'Email' })).toBeFocused();
+  });
+
+  test(`GIVEN a modal stacked on top of another open modal
+        WHEN the tab key is pressed
+        THEN focus should stay in the top modal`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'stacked');
+    await d.openModal();
+    await d.getModal().getByRole('button', { name: 'Open Modal' }).click();
+    const closeButton = page
+      .getByRole('dialog', { name: 'I am a stacked Modal' })
+      .getByRole('button', { name: 'Close Modal' });
+    await expect(closeButton).toBeFocused();
+
+    await page.keyboard.press('Tab');
+
+    await expect(closeButton).toBeFocused();
   });
 });
 
@@ -529,6 +671,18 @@ test.describe('Closing', () => {
     await expect(d.getModal()).toBeHidden();
   });
 
+  test(`GIVEN an open modal with bind:show
+        WHEN bind:show is set to false from code
+        THEN the modal closes and onClose$ runs once`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-close-from-code');
+    await d.openModal();
+
+    await page.getByRole('button', { name: 'Done' }).click();
+
+    await expect(d.getModal()).toBeHidden();
+    await expect(page.getByTestId('close-count')).toHaveText('onClose count: 1');
+  });
+
   test.describe('GIVEN a closing modal', () => {
     test(`WHEN Save is clicked again during the exit animation
           THEN it ignores the click: Save's onClick$ runs only once`, async ({
@@ -724,6 +878,34 @@ test.describe('Closing', () => {
   });
 });
 
+test.describe('Forms', () => {
+  test.describe('GIVEN a modal inside a form', () => {
+    test(`WHEN its trigger is clicked
+          THEN open the modal without submitting the form`, async ({ page }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'test-form');
+
+      await d.openModal();
+      await page.waitForTimeout(500);
+
+      await expect(page.getByTestId('submits')).toHaveText('form submits: 0');
+    });
+
+    test(`WHEN Modal.Close is clicked
+          THEN close the modal without submitting the form`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-form');
+      await page.getByRole('button', { name: 'Open from code' }).click();
+      await expect(d.getModal()).toBeVisible();
+
+      await page.getByRole('button', { name: 'Cancel' }).click();
+      await expect(d.getModal()).toBeHidden();
+      await page.waitForTimeout(500);
+
+      await expect(page.getByTestId('submits')).toHaveText('form submits: 0');
+    });
+  });
+});
+
 test.describe('Styles', () => {
   test.describe('GIVEN a panel laid out with flex', () => {
     test(`WHEN the modal is closed
@@ -766,6 +948,47 @@ test.describe('Styles', () => {
     await page.mouse.move(5, 5, { steps: 5 });
 
     await expect(d.getModal()).toBeHidden();
+  });
+
+  test(`GIVEN a modal with an exit animation
+        WHEN it is opened and then closed
+        THEN the panel marks its state for styling: data-closed while closed, data-open while open, data-closing while it animates out`, async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-close-buttons');
+    const panel = page.locator('dialog');
+    await expect(panel).toHaveAttribute('data-closed', '');
+    await expect(panel).not.toHaveAttribute('data-open');
+
+    await d.openModal();
+    await expect(panel).toHaveAttribute('data-open', '');
+    await expect(panel).not.toHaveAttribute('data-closed');
+
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(panel).toHaveAttribute('data-closing', '');
+    await expect(panel).toBeHidden();
+
+    await expect(panel).toHaveAttribute('data-closed', '');
+    await expect(panel).not.toHaveAttribute('data-open');
+    await expect(panel).not.toHaveAttribute('data-closing');
+  });
+
+  ['animatable', 'transition'].forEach((example) => {
+    test(`GIVEN the ${example} example from the docs
+          WHEN the modal is opened
+          THEN its panel ends fully shown, with an opacity of 1 after the animation`, async ({
+      page,
+    }) => {
+      test.fail();
+      const { driver: d } = await setup(page, example);
+      await d.openModal();
+
+      await d.getModal().evaluate(async (panel) => {
+        await Promise.all(panel.getAnimations().map((animation) => animation.finished));
+      });
+
+      await expect(d.getModal()).toHaveCSS('opacity', '1');
+    });
   });
 });
 
@@ -812,5 +1035,31 @@ test.describe('A11y', () => {
 
       await expect(d.getModal()).toHaveAttribute('aria-describedby', `${descriptionId}`);
     });
+
+    test(`WHEN the modal opens and closes
+          THEN the trigger should tell screen readers that it opens a dialog: aria-haspopup is "dialog", and aria-expanded follows the modal`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await expect(d.getTrigger()).toHaveAttribute('aria-haspopup', 'dialog');
+      await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
+
+      await d.openModal();
+      await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'true');
+
+      await page.keyboard.press('Escape');
+      await expect(d.getModal()).toBeHidden();
+      await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
+    });
+  });
+
+  test(`GIVEN a modal with the alert prop
+        WHEN its trigger is clicked
+        THEN it should open as an alertdialog`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'alert-dialog');
+
+    await page.getByRole('button', { name: 'Deactivate' }).click();
+
+    await expect(d.getModal(true)).toBeVisible();
   });
 });

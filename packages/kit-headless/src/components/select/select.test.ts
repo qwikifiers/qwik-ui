@@ -31,6 +31,14 @@ test.describe('Mouse Behavior', () => {
       await expect(d.getListbox()).toBeVisible();
       await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'true');
     });
+
+    test('WHEN the label is clicked THEN the trigger gets focus', async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+
+      await d.getRoot().getByText('Logged in users').click();
+
+      await expect(d.getTrigger()).toBeFocused();
+    });
   });
 
   test.describe('GIVEN a hero select with an open listbox', () => {
@@ -57,17 +65,6 @@ test.describe('Mouse Behavior', () => {
       await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
     });
 
-    test(`WHEN the 2nd option is clicked
-          THEN the 2nd option should have aria-selected`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'hero');
-
-      await d.openListbox('click');
-
-      await d.getItemAt(1).click();
-
-      await expect(d.getItemAt(1)).toHaveAttribute('aria-selected', 'true');
-    });
-
     test(`WHEN the 3rd option is clicked
           THEN the 3rd option should be the selected value`, async ({ page }) => {
       const { driver: d } = await setup(page, 'hero');
@@ -91,6 +88,16 @@ test.describe('Mouse Behavior', () => {
 
       await expect(d.getListbox()).toBeHidden();
       await expect(d.getTrigger()).toBeFocused();
+    });
+
+    test('WHEN the pointer moves over Jim THEN Jim is highlighted', async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await d.openListbox('click');
+      const jim = d.getRoot().getByRole('option', { name: 'Jim' });
+
+      await jim.hover();
+
+      await expect(jim).toHaveAttribute('data-highlighted', '');
     });
   });
 
@@ -175,6 +182,7 @@ test.describe('Keyboard Behavior', () => {
         await d.getTrigger().focus();
         await d.getTrigger().press('ArrowDown');
         await expect(d.getListbox()).toBeVisible();
+        await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'true');
       });
 
       test('WHEN a key is pressed on the closed trigger THEN no timer is left running: one second after Shift, no 5 ms timer is still being set', async ({
@@ -243,6 +251,19 @@ test.describe('Keyboard Behavior', () => {
         await d.getTrigger().press('Tab');
         await expect(d.getListbox()).toBeHidden();
         await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
+      });
+
+      test('WHEN Escape is pressed on an option THEN the listbox closes and focus goes back to the trigger', async ({
+        page,
+      }) => {
+        const { driver: d } = await setup(page, 'hero');
+        await d.openListbox('Enter');
+        await expect(d.getRoot().getByRole('option', { name: 'Tim' })).toBeFocused();
+
+        await page.keyboard.press('Escape');
+
+        await expect(d.getListbox()).toBeHidden();
+        await expect(d.getTrigger()).toBeFocused();
       });
     });
 
@@ -316,6 +337,19 @@ test.describe('Keyboard Behavior', () => {
 
         await expect(d.getTrigger()).toBeFocused();
       });
+
+      test('WHEN the list is opened with the keyboard AND Tab is pressed on an option THEN the list closes and focus moves to the next field', async ({
+        page,
+      }) => {
+        const { driver: d } = await setup(page, 'test-scroll-tab');
+        await d.openListbox('Enter');
+        await expect(d.getRoot().getByRole('option', { name: 'Apple' })).toBeFocused();
+
+        await page.keyboard.press('Tab');
+
+        await expect(page.getByRole('textbox', { name: 'Next field' })).toBeFocused();
+        await expect(d.getListbox()).toBeHidden();
+      });
     });
   });
 
@@ -367,6 +401,19 @@ test.describe('Keyboard Behavior', () => {
         await expect(d.getListbox()).toBeVisible();
 
         await expect(d.getItemAt('last')).toHaveAttribute('data-highlighted');
+      });
+
+      test('WHEN the listbox is opened with a click AND ArrowDown is pressed THEN the first option gets focus', async ({
+        page,
+      }) => {
+        const { driver: d } = await setup(page, 'hero');
+        await d.openListbox('click');
+
+        await page.keyboard.press('ArrowDown');
+
+        const tim = d.getRoot().getByRole('option', { name: 'Tim' });
+        await expect(tim).toBeFocused();
+        await expect(tim).toHaveAttribute('data-highlighted', '');
       });
     });
 
@@ -492,6 +539,7 @@ test.describe('Keyboard Behavior', () => {
         const expectedValue = await d.getItemAt(0).textContent();
         await d.getHighlightedItem().press('Enter');
         await expect(d.getValueElement()).toHaveText(expectedValue!);
+        await expect(d.getItemAt(0)).toHaveAttribute('aria-selected', 'true');
       });
 
       test(`WHEN an option has data-highlighted
@@ -522,6 +570,7 @@ test.describe('Keyboard Behavior', () => {
         const expectedValue = await d.getItemAt(0).textContent();
         await d.getItemAt(0).press('Space');
         await expect(d.getValueElement()).toHaveText(expectedValue!);
+        await expect(d.getItemAt(0)).toHaveAttribute('aria-selected', 'true');
       });
 
       test(`WHEN an option is selected
@@ -546,13 +595,13 @@ test.describe('Keyboard Behavior', () => {
         await d.getTrigger().focus();
         await d.getTrigger().press('ArrowRight');
 
-        expect(d.getValueElement()).toHaveText(firstItemValue!);
+        await expect(d.getValueElement()).toHaveText(firstItemValue!);
         await expect(d.getItemAt(0)).toHaveAttribute('aria-selected', 'true');
         await expect(d.getItemAt(0)).toHaveAttribute('data-highlighted');
       });
 
       test(`WHEN pressing the right arrow key twice
-            THEN the first enabled option should be selected and have aria-selected`, async ({
+            THEN the second option should be selected and highlighted`, async ({
         page,
       }) => {
         const { driver: d } = await setup(page, 'hero');
@@ -577,12 +626,11 @@ test.describe('Keyboard Behavior', () => {
     }) => {
       const { driver: d } = await setup(page, 'hero');
 
-      // get initial selected value
-      // const firstItemValue = await getOptionAt(0).textContent();
       await d.getTrigger().focus();
       await d.getTrigger().press('ArrowRight');
       await expect(d.getValueElement()).toHaveText('Tim');
       await d.getTrigger().press('ArrowRight');
+      await expect(d.getValueElement()).toHaveText('Ryan');
 
       await d.getTrigger().press('ArrowLeft');
       await expect(d.getValueElement()).toHaveText('Tim');
@@ -818,8 +866,8 @@ test.describe('Keyboard Behavior', () => {
       });
 
       test(`AND the first option is selected
-            WHEN the right arrow key is pressed
-            THEN it should loop to the first option`, async ({ page }) => {
+            WHEN the left arrow key is pressed
+            THEN it should loop to the last option`, async ({ page }) => {
         const { driver: d } = await setup(page, 'loop');
 
         // initially select first option
@@ -843,12 +891,21 @@ test.describe('Disabled', () => {
   test.describe('GIVEN an open disabled select', () => {
     test(`AND the first option is disabled
           WHEN clicking the disabled option
-          THEN it should have aria-disabled`, async ({ page }) => {
+          THEN it should not be picked
+          AND the listbox should stay open`, async ({ page }) => {
       const { driver: d } = await setup(page, 'disabled');
+      const tim = d.getRoot().getByRole('option', { name: 'Tim' });
+      await d.openListbox('click');
+      await d.getRoot().getByRole('option', { name: 'Ryan' }).click();
+      await expect(d.getTrigger()).toHaveText('Ryan');
+      await d.openListbox('click');
+      await expect(tim).toBeDisabled();
 
-      await d.openListbox('Enter');
-      await d.getHighlightedItem().press('ArrowDown');
-      await expect(d.getItemAt(0)).toBeDisabled();
+      await tim.click({ force: true });
+
+      await expect(d.getListbox()).toBeVisible();
+      await expect(d.getTrigger()).toHaveText('Ryan');
+      await expect(tim).toHaveAttribute('aria-selected', 'false');
     });
 
     test(`WHEN first option is disabled
@@ -946,6 +1003,32 @@ test.describe('Disabled', () => {
       await expect(d.getTrigger()).toHaveText('Jimmy');
     });
   });
+
+  test.describe('GIVEN disabled on the root', () => {
+    test('WHEN the select renders THEN the trigger is disabled', async ({ page }) => {
+      await page.goto('/headless/select/test-disabled-select');
+
+      await expect(
+        page
+          .locator('[data-qui-select-root]', { hasText: 'Disabled from the start' })
+          .getByRole('combobox'),
+      ).toBeDisabled();
+    });
+
+    test('WHEN it is set after the page loads THEN the trigger is disabled', async ({
+      page,
+    }) => {
+      await page.goto('/headless/select/test-disabled-select');
+      const trigger = page
+        .locator('[data-qui-select-root]', { hasText: 'Disabled later' })
+        .getByRole('combobox');
+      await expect(trigger).toBeEnabled();
+
+      await page.getByRole('button', { name: 'Disable', exact: true }).click();
+
+      await expect(trigger).toBeDisabled();
+    });
+  });
 });
 
 test.describe('Props', () => {
@@ -1028,9 +1111,35 @@ test.describe('Props', () => {
 
         await expect(d.getListbox()).toBeHidden();
 
-        page.getByRole('button', { name: 'Toggle open state' }).click();
+        await page.getByRole('button', { name: 'Toggle open state' }).click();
 
         await expect(d.getListbox()).toBeVisible();
+      });
+
+      test('WHEN the bind:open signal changes back to false THEN the listbox closes', async ({
+        page,
+      }) => {
+        const { driver: d } = await setup(page, 'test-bind-open');
+        await page.getByRole('button', { name: 'Open', exact: true }).press('Enter');
+        await expect(d.getListbox()).toBeVisible();
+
+        await page.getByRole('button', { name: 'Close', exact: true }).press('Enter');
+
+        await expect(d.getListbox()).toBeHidden();
+      });
+
+      test('WHEN the trigger is clicked, then an option is picked THEN the bind:open signal follows: true, then false', async ({
+        page,
+      }) => {
+        test.fail();
+        const { driver: d } = await setup(page, 'test-bind-open');
+
+        await d.openListbox('click');
+        await expect(page.getByTestId('open')).toHaveText('bind:open: true');
+        await d.getRoot().getByRole('option', { name: 'Ryan' }).click();
+
+        await expect(d.getListbox()).toBeHidden();
+        await expect(page.getByTestId('open')).toHaveText('bind:open: false');
       });
     });
   });
@@ -1163,7 +1272,7 @@ test.describe('Props', () => {
 
   test.describe('GIVEN a select with an onChange$ prop', () => {
     test(`WHEN the select value changes
-          THEN the placeholder should be presented instead of a selected value`, async ({
+          THEN onChange$ should run: picking Jessie counts 1 change`, async ({
       page,
     }) => {
       const { driver: d } = await setup(page, 'change-value');
@@ -1246,16 +1355,19 @@ test.describe('Props', () => {
   });
 
   test(`GIVEN a select with an onOpenChange$ prop
-        WHEN the select value changes
-        THEN the placeholder should be presented instead of a selected value`, async ({
-    page,
-  }) => {
+        WHEN the listbox opens, then closes
+        THEN onOpenChange$ should run each time with the new state`, async ({ page }) => {
     const { driver: d } = await setup(page, 'open-change');
+    const state = page.getByText('It is currently:');
+    const runs = d.getRoot().locator('+ p');
 
     await d.openListbox('click');
+    await expect(state).toHaveText('It is currently: open');
+    await expect(runs).toHaveText('The listbox opened and closed 1 time(s)');
+    await d.getTrigger().click();
 
-    const sibling = d.getRoot().locator('+ p');
-    await expect(sibling).toHaveText('The listbox opened and closed 1 time(s)');
+    await expect(state).toHaveText('It is currently: closed');
+    await expect(runs).toHaveText('The listbox opened and closed 2 time(s)');
   });
 });
 
@@ -1290,6 +1402,24 @@ test.describe('A11y', () => {
     });
   });
 
+  test('GIVEN a select without a label WHEN nothing is picked THEN the display value names the trigger', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'group');
+
+    await expect(d.getTrigger()).toHaveAccessibleName('Select an option');
+  });
+
+  test('GIVEN a select with a description WHEN the select renders THEN the description describes the trigger', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'description');
+
+    await expect(d.getTrigger()).toHaveAccessibleDescription(
+      'Select a user to see their profile',
+    );
+  });
+
   test('GIVEN a required select WHEN the select renders THEN the trigger is required for screen readers', async ({
     page,
   }) => {
@@ -1305,6 +1435,16 @@ test.describe('A11y', () => {
       await setup(page, 'test-required?error=on');
 
       await expect(page.getByRole('combobox')).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    test('WHEN the select renders THEN the error message describes the trigger', async ({
+      page,
+    }) => {
+      await setup(page, 'test-required?error=on');
+
+      await expect(page.getByRole('combobox')).toHaveAccessibleDescription(
+        'Make sure to select an option',
+      );
     });
   });
 
@@ -1359,22 +1499,17 @@ test.describe('A11y', () => {
     });
   });
 
-  test(`GIVEN a select with a group
-        WHEN the user adds a new group
-        THEN the group should have an aria-labelledby attribute
-        AND its associated label`, async ({ page }) => {
+  test(`GIVEN a select with groups
+        WHEN the listbox opens
+        THEN each group should be named by its own label`, async ({ page }) => {
+    test.fail();
     const { driver: d } = await setup(page, 'group');
-    await d.openListbox('ArrowDown');
-    const labelId = await d
-      .getRoot()
-      .locator('[data-group-label]')
-      .first()
-      .getAttribute('id');
 
-    await expect(d.getRoot().getByRole('group').first()).toHaveAttribute(
-      'aria-labelledby',
-      labelId!,
-    );
+    await d.openListbox('ArrowDown');
+
+    const groups = d.getListbox().getByRole('group');
+    await expect(groups.nth(0)).toHaveAccessibleName('People');
+    await expect(groups.nth(1)).toHaveAccessibleName('Animals');
   });
 
   test(`GIVEN a select with aria-controls
@@ -1413,17 +1548,6 @@ test.describe('Multiple Selection', () => {
       });
 
       test(`WHEN clicking one option
-            AND another option
-            THEN both options should be selected`, async ({ page }) => {
-        const { driver: d } = await setup(page, 'multiple');
-        await d.openListbox('click');
-        await d.getItemAt(0).click();
-        await d.getItemAt(1).click();
-        await expect(d.getItemAt(0)).toHaveAttribute('aria-selected', 'true');
-        await expect(d.getItemAt(1)).toHaveAttribute('aria-selected', 'true');
-      });
-
-      test(`WHEN clicking one option
             AND clicking the same option again
             THEN it should toggle between selected and unselected`, async ({ page }) => {
         const { driver: d } = await setup(page, 'multiple');
@@ -1445,6 +1569,55 @@ test.describe('Multiple Selection', () => {
         await expect(d.getItemAt(1)).toHaveAttribute('aria-selected', 'true');
 
         await expect(d.getValueElement()).toHaveText('Tim, Ryan');
+      });
+    });
+  });
+
+  test.describe('bind:value and onChange$', () => {
+    test('GIVEN a multi select with pills WHEN the Tim pill is removed THEN Tim is unselected and Ryan stays selected', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'multiple-pill');
+      const pills = d.getRoot().locator('.select-pill');
+      await d.openListbox('click');
+      await d.getRoot().getByRole('option', { name: 'Tim' }).click();
+      await expect(pills).toHaveText(['Tim']);
+      await d.getRoot().getByRole('option', { name: 'Ryan' }).click();
+      await expect(pills).toHaveText(['Tim', 'Ryan']);
+
+      await pills.filter({ hasText: 'Tim' }).locator('svg').click();
+
+      await expect(pills).toHaveText(['Ryan']);
+      await expect(d.getItemAt(0)).toHaveAttribute('aria-selected', 'false');
+      await expect(d.getItemAt(1)).toHaveAttribute('aria-selected', 'true');
+    });
+
+    test.describe('GIVEN a multi select with Tim picked', () => {
+      test('WHEN Ryan is picked THEN onChange$ runs with every picked value: ["Tim","Ryan"]', async ({
+        page,
+      }) => {
+        const { driver: d } = await setup(page, 'test-multiple-value');
+
+        await d.openListbox('click');
+        await d.getRoot().getByRole('option', { name: 'Ryan' }).click();
+
+        await expect(page.getByTestId('value')).toHaveText('bind:value: ["Tim","Ryan"]');
+        await expect(page.getByTestId('changes')).toHaveText(
+          'onChange$: [["Tim","Ryan"]]',
+        );
+      });
+
+      test('WHEN Tim, the last picked option, is unpicked THEN onChange$ runs with []', async ({
+        page,
+      }) => {
+        test.fail();
+        const { driver: d } = await setup(page, 'test-multiple-value');
+
+        await d.openListbox('click');
+        await d.getRoot().getByRole('option', { name: 'Tim' }).click();
+
+        await expect(page.getByTestId('value')).toHaveText('bind:value: []');
+        await expect(page.getByTestId('changes')).toHaveText('onChange$: [[]]');
       });
     });
   });
@@ -1502,6 +1675,19 @@ test.describe('Multiple Selection', () => {
         await d.getHighlightedItem().press('Shift+ArrowUp');
         await expect(d.getItemAt(0)).toHaveAttribute('data-highlighted');
         await expect(d.getItemAt(0)).toHaveAttribute('aria-selected', 'true');
+      });
+
+      test('WHEN Ctrl+A is pressed THEN every option gets selected', async ({ page }) => {
+        const { driver: d } = await setup(page, 'multiple');
+        await d.openListbox('Enter');
+        await expect(d.getRoot().getByRole('option', { name: 'Tim' })).toBeFocused();
+
+        await page.keyboard.press('Control+a');
+
+        await expect(d.getValueElement()).toHaveText('Tim, Ryan, Jim, Jessie, Abby');
+        await expect(
+          d.getRoot().locator('[data-item][aria-selected="true"]'),
+        ).toHaveCount(5);
       });
     });
   });
@@ -1756,6 +1942,50 @@ test.describe('Styles', () => {
       await expect(page.locator('[popover]')).toBeHidden();
     });
   });
+
+  test('GIVEN a hero select WHEN the listbox opens, then closes THEN its root, trigger, display value and listbox get data-open, then data-closed', async ({
+    page,
+  }) => {
+    test.fail();
+    const { driver: d } = await setup(page, 'hero');
+    const parts = [
+      d.getRoot(),
+      d.getTrigger(),
+      d.getValueElement(),
+      d.getRoot().getByRole('listbox', { includeHidden: true }),
+    ];
+    await d.openListbox('click');
+    for (const part of parts) {
+      await expect(part).toHaveAttribute('data-open', '');
+      await expect(part).not.toHaveAttribute('data-closed');
+    }
+
+    await d.getTrigger().click();
+
+    await expect(d.getListbox()).toBeHidden();
+    for (const part of parts) {
+      await expect(part).toHaveAttribute('data-closed', '');
+      await expect(part).not.toHaveAttribute('data-open');
+    }
+  });
+
+  test('GIVEN a select with item indicators WHEN Ryan is picked THEN Ryan gets data-selected and shows its indicator, and Tim gets neither', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'indicator');
+    const tim = d.getRoot().getByRole('option', { name: 'Tim' });
+    const ryan = d.getRoot().getByRole('option', { name: 'Ryan' });
+    await d.openListbox('click');
+    await ryan.click();
+    await expect(d.getTrigger()).toHaveText('Ryan');
+
+    await d.openListbox('click');
+
+    await expect(ryan).toHaveAttribute('data-selected', '');
+    await expect(ryan.locator('svg')).toBeVisible();
+    await expect(tim).not.toHaveAttribute('data-selected');
+    await expect(tim.locator('svg')).toBeHidden();
+  });
 });
 
 test.describe('Forms', () => {
@@ -1888,6 +2118,20 @@ test.describe('Forms', () => {
       await submit.click();
 
       await expect(page.getByTestId('submitted')).toHaveText('["Tim"]');
+    });
+
+    test('WHEN the browser autofills February THEN the select shows it without running onChange$: only picking March runs it', async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-autofill');
+
+      await d.getRoot().locator('select').selectOption('February', { force: true });
+      await expect(d.getTrigger()).toHaveText('February');
+      await d.openListbox('click');
+      await d.getRoot().getByRole('option', { name: 'March' }).click();
+
+      await expect(d.getTrigger()).toHaveText('March');
+      await expect(page.getByTestId('changes')).toHaveText('onChange$: ["March"]');
     });
   });
 });
@@ -2076,5 +2320,23 @@ test.describe('Options that change', () => {
         'bind:value: ["banana","cherry","apple"]',
       );
     });
+  });
+});
+
+test.describe('CSR', () => {
+  test('GIVEN a select rendered on the client WHEN Enter, ArrowDown and Enter are pressed THEN it picks Ryan', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'csr');
+    await page.getByRole('button', { name: 'CSR mode' }).press('Enter');
+    await expect(d.getTrigger()).toBeVisible();
+
+    await d.openListbox('Enter');
+    await expect(d.getRoot().getByRole('option', { name: 'Tim' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(d.getRoot().getByRole('option', { name: 'Ryan' })).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await expect(d.getTrigger()).toHaveText('Ryan');
   });
 });

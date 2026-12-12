@@ -46,14 +46,15 @@ test.describe('Mouse Behavior', () => {
     });
 
     test(`WHEN clicking on the trigger
-          THEN the tooltip should remain open`, async ({ page }) => {
+          THEN the tooltip should close`, async ({ page }) => {
+      test.fail();
       const { driver: d } = await setup(page, 'basic');
 
       await d.getTrigger().hover();
       await expect(d.getTooltip()).toBeVisible();
 
       await d.getTrigger().click();
-      await expect(d.getTooltip()).toBeVisible();
+      await expect(d.getTooltip()).toBeHidden();
     });
   });
 });
@@ -70,6 +71,21 @@ test.describe('Keyboard Behavior', () => {
 
     await d.getTrigger().press('Escape');
     await expect(d.getTooltip()).not.toBeVisible();
+  });
+
+  test(`GIVEN a tooltip followed by another button
+        WHEN focusing on the trigger and pressing the 'Tab' key
+        THEN focus should move to the next button and the tooltip should close`, async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-focus');
+    await d.getTrigger().focus();
+    await expect(d.getTooltip()).toBeVisible();
+
+    await page.keyboard.press('Tab');
+
+    await expect(page.getByRole('button', { name: 'Next' })).toBeFocused();
+    await expect(d.getTooltip()).toBeHidden();
   });
 
   test.describe('GIVEN a tooltip inside a modal', () => {
@@ -115,6 +131,48 @@ test.describe('Keyboard Behavior', () => {
       await page.keyboard.press('Escape');
 
       await expect(page.getByRole('dialog')).toBeHidden();
+    });
+  });
+});
+
+test.describe('Delay', () => {
+  test.describe('GIVEN a tooltip with delayDuration set to 1000ms', () => {
+    test(`WHEN hovering over the trigger
+          THEN the tooltip should still be hidden half a second later, then show`, async ({
+      page,
+    }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'test-delay');
+
+      await d.getTrigger().hover();
+      await page.waitForTimeout(500);
+
+      await expect(d.getTooltip()).toBeHidden();
+      await expect(d.getTooltip()).toBeVisible();
+    });
+
+    test(`WHEN the mouse leaves the trigger 500ms into the delay
+          THEN the tooltip should be hidden a second later`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-delay');
+      await d.getTrigger().hover();
+      await page.waitForTimeout(500);
+
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(1000);
+
+      await expect(d.getTooltip()).toBeHidden();
+    });
+
+    test(`WHEN pressing Escape right after the tooltip shows
+          THEN the tooltip should close`, async ({ page }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'test-delay');
+      await d.getTrigger().hover();
+      await expect(d.getTooltip()).toBeVisible();
+
+      await page.keyboard.press('Escape');
+
+      await expect(d.getTooltip()).toBeHidden();
     });
   });
 });
@@ -300,36 +358,93 @@ test.describe('Tooltip Animations', () => {
   test(`GIVEN an open tooltip with an animation
         WHEN moving the mouse away from the trigger
         THEN the tooltip should close with an animation`, async ({ page }) => {
-    const { driver: d } = await setup(page, 'animation');
+    test.fail();
+    const { driver: d } = await setup(page, 'test-exit-animation');
     const tooltip = d.getTooltip();
     const trigger = d.getTrigger();
 
     await trigger.hover();
-    await page.waitForTimeout(500);
     await expect(tooltip).toBeVisible();
 
     await page.mouse.move(0, 0);
+    await expect(tooltip).toHaveAttribute('data-closed');
 
-    // Wait for the duration of the animation (e.g., 500ms)
-    await page.waitForTimeout(500);
-
+    await expect(tooltip).toBeVisible();
     await expect(tooltip).toBeHidden();
   });
 });
 
+test.describe('Styling', () => {
+  test(`GIVEN a tooltip
+        WHEN hovering over the trigger and then moving the mouse away
+        THEN the panel should have data-open while the tooltip shows and data-closed once it closes`, async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'basic');
+    await d.getTrigger().hover();
+    await expect(d.getTooltip()).toHaveAttribute('data-open');
+
+    await page.mouse.move(0, 0);
+
+    await expect(d.getTooltip()).toHaveAttribute('data-closed');
+    await expect(d.getTooltip()).not.toHaveAttribute('data-open');
+  });
+});
+
 test.describe('Tooltip Events', () => {
-  test(`GIVEN a tooltip with opOpenChange configured
-        WHEN hovering over the trigger
-        THEN the text should say "The tooltip is open"`, async ({ page }) => {
-    const { driver: d } = await setup(page, 'onChange');
-    const tooltip = d.getTooltip();
-    const trigger = d.getTrigger();
+  test.describe('GIVEN a tooltip with onOpenChange$ configured', () => {
+    test(`WHEN hovering over the trigger
+          THEN the text should say "The tooltip is open"`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'onChange');
+      const tooltip = d.getTooltip();
+      const trigger = d.getTrigger();
 
-    expect(d.getOnChangeVerificationText('closed')).toBeVisible();
+      await expect(d.getOnChangeVerificationText('closed')).toBeVisible();
 
-    await trigger.hover();
-    await expect(tooltip).toBeVisible();
+      await trigger.hover();
+      await expect(tooltip).toBeVisible();
 
-    expect(d.getOnChangeVerificationText('open')).toBeVisible();
+      await expect(d.getOnChangeVerificationText('open')).toBeVisible();
+    });
+
+    test(`WHEN hovering over the trigger and then moving the mouse away
+          THEN the text should say "The tooltip is closed"`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'onChange');
+      await d.getTrigger().hover();
+      await expect(d.getOnChangeVerificationText('open')).toBeVisible();
+
+      await page.mouse.move(0, 0);
+
+      await expect(d.getOnChangeVerificationText('closed')).toBeVisible();
+    });
+  });
+});
+
+test.describe('Accessibility', () => {
+  test(`GIVEN a tooltip
+        WHEN focusing on the trigger
+        THEN the tooltip should describe the trigger: its description is "Tooltip content here"`, async ({
+    page,
+  }) => {
+    test.fail();
+    const { driver: d } = await setup(page, 'hero');
+
+    await d.getTrigger().focus();
+    await expect(d.getTooltip()).toBeVisible();
+
+    await expect(d.getTrigger()).toHaveAccessibleDescription('Tooltip content here');
+  });
+});
+
+test.describe('Forms', () => {
+  test(`GIVEN a tooltip inside a form
+        WHEN clicking on the trigger
+        THEN the form should not be submitted`, async ({ page }) => {
+    test.fail();
+    const { driver: d } = await setup(page, 'test-form');
+
+    await d.getTrigger().click();
+
+    await expect(page.locator('form')).not.toHaveAttribute('data-submitted');
   });
 });

@@ -20,6 +20,18 @@ test.describe('Critical functionality', () => {
       await expect(d.getProgressIndicator()).toBeVisible();
     });
 
+    test(`WHEN the value is 30
+          THEN the indicator should slide to translateX(-70%) to fill 30% of the bar`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'hero');
+
+      await expect(d.getProgressIndicator()).toHaveAttribute(
+        'style',
+        /translateX\(-70%\)/,
+      );
+    });
+
     test(`WHEN progress is not completed
           THEN it should have progress state loading`, async ({ page }) => {
       const { driver: d } = await setup(page, 'hero');
@@ -75,17 +87,88 @@ test.describe('State', () => {
     await expect(d.getRoot()).toHaveAttribute('aria-valuetext', '38%');
   });
 
-  test(`GIVEN a progress with the value of 30
-        WHEN the value is reactively changed to 70
-        THEN it should be 70% complete`, async ({ page }) => {
-    const { driver: d } = await setup(page, 'reactive');
+  test.describe('GIVEN a progress with the value of 30', () => {
+    test(`WHEN the value is reactively changed to 70
+          THEN it should be 70% complete`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'reactive');
 
-    await expect(d.getRoot()).toHaveAttribute('aria-valuetext', '30%');
+      await expect(d.getRoot()).toHaveAttribute('aria-valuetext', '30%');
 
-    await page.locator('button').click();
+      await page.locator('button').click();
 
-    await expect(d.getRoot()).toBeVisible();
-    await expect(d.getRoot()).toHaveAttribute('aria-valuetext', '70%');
+      await expect(d.getRoot()).toBeVisible();
+      await expect(d.getRoot()).toHaveAttribute('aria-valuetext', '70%');
+    });
+
+    test(`WHEN the bind:value signal is set to 70
+          THEN the indicator should slide to translateX(-30%)`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'reactive');
+
+      await page.getByRole('button', { name: 'Change progress' }).click();
+
+      await expect(d.getProgressIndicator()).toHaveAttribute(
+        'style',
+        /translateX\(-30%\)/,
+      );
+    });
+
+    test(`WHEN the bind:value signal reaches the max of 100
+          THEN the root and the indicator should have progress state complete`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'test-bind-value');
+
+      await page.getByRole('button', { name: 'Set to 100' }).click();
+
+      await expect(d.getRoot()).toHaveAttribute('data-progress', 'complete');
+      await expect(d.getProgressIndicator()).toHaveAttribute('data-progress', 'complete');
+    });
+
+    test(`WHEN the bind:value signal is set to null
+          THEN the root and the indicator should have progress state indeterminate
+          AND aria-valuenow should go away`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-bind-value');
+      await expect(d.getRoot()).toHaveAttribute('aria-valuenow', '30');
+
+      await page.getByRole('button', { name: 'Set to null' }).click();
+
+      await expect(d.getRoot()).toHaveAttribute('data-progress', 'indeterminate');
+      await expect(d.getProgressIndicator()).toHaveAttribute(
+        'data-progress',
+        'indeterminate',
+      );
+      await expect(d.getRoot()).not.toHaveAttribute('aria-valuenow');
+    });
+
+    test(`WHEN the value prop changes to 70
+          THEN it should be 70% complete
+          AND the indicator should slide to translateX(-30%)`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-changing-props');
+
+      await page.getByRole('button', { name: 'Set the value to 70' }).click();
+
+      await expect(d.getRoot()).toHaveAttribute('aria-valuetext', '70%');
+      await expect(d.getProgressIndicator()).toHaveAttribute(
+        'style',
+        /translateX\(-30%\)/,
+      );
+    });
+
+    test(`WHEN the max prop changes from 100 to 120
+          THEN aria-valuemax should be 120
+          AND it should be 25% complete
+          AND the indicator should slide to translateX(-75%)`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-changing-props');
+
+      await page.getByRole('button', { name: 'Set the max to 120' }).click();
+
+      await expect(d.getRoot()).toHaveAttribute('aria-valuemax', '120');
+      await expect(d.getRoot()).toHaveAttribute('aria-valuetext', '25%');
+      await expect(d.getProgressIndicator()).toHaveAttribute(
+        'style',
+        /translateX\(-75%\)/,
+      );
+    });
   });
 });
 
@@ -108,12 +191,48 @@ test.describe('A11y', () => {
       const { driver: d } = await setup(page, 'hero');
       await expect(d.getRoot()).toHaveAttribute('aria-valuenow', '30');
     });
+  });
+
+  test.describe('GIVEN an indeterminate progress', () => {
+    test(`WHEN the progress is rendered
+          THEN it should have no aria-valuenow attribute`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'indeterminate');
+
+      await expect(d.getRoot()).not.toHaveAttribute('aria-valuenow');
+    });
 
     test(`WHEN the progress is rendered
-          THEN it should have aria-valuetext attribute`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'hero');
-      await expect(d.getRoot()).toHaveAttribute('aria-valuetext', '30%');
+          THEN it should have no aria-valuetext attribute`, async ({ page }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'indeterminate');
+
+      await expect(d.getRoot()).not.toHaveAttribute('aria-valuetext');
     });
+  });
+
+  test(`GIVEN a progress with a getValueLabel prop
+        WHEN the value is 3 and the max is 10
+        THEN aria-valuetext should be "3 of 10 files" instead of 30%`, async ({
+    page,
+  }) => {
+    test.fail();
+    const { driver: d } = await setup(page, 'test-value-label');
+
+    await expect(d.getRoot()).toHaveAttribute('aria-valuetext', '3 of 10 files');
+  });
+});
+
+test.describe('CSR', () => {
+  test(`GIVEN a progress with the value of 30
+        WHEN the progress is rendered on the client
+        THEN it should be 30% complete
+        AND the indicator should slide to translateX(-70%)`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'csr');
+
+    await page.getByRole('button', { name: 'Render the progress bar' }).click();
+
+    await expect(d.getRoot()).toHaveAttribute('aria-valuetext', '30%');
+    await expect(d.getProgressIndicator()).toHaveAttribute('style', /translateX\(-70%\)/);
   });
 });
 

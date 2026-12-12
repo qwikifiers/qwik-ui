@@ -1,6 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PopoverOpenKeys, createTestDriver } from './popover.driver';
-import { centerOf, recordPressEvents } from '../../utils/test-utils';
+import {
+  assertBoundingBoxExists,
+  centerOf,
+  recordPressEvents,
+} from '../../utils/test-utils';
 
 const getTopPopoverText = (page: Page) =>
   page.evaluate(() => {
@@ -85,6 +89,30 @@ test.describe('Mouse Behavior', () => {
 
       await expect(popover).toBeHidden();
     });
+
+    test('WHEN clicking the trigger THEN the popover closes', async ({ page }) => {
+      const { driver: d } = await setup(page, 'basic');
+      await d.getTrigger().click();
+      await expect(d.getPopover()).toBeVisible();
+
+      await d.getTrigger().click();
+
+      await expect(d.getPopover()).toBeHidden();
+    });
+  });
+
+  test('GIVEN a panel with onToggle$ WHEN the popover opens and closes THEN onToggle$ runs each time', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'toggle-event');
+
+    await d.getTrigger().click();
+    await expect(d.getPopover()).toBeVisible();
+    await expect(page.getByText('Panel is open!')).toBeVisible();
+
+    await page.mouse.click(0, 0);
+    await expect(d.getPopover()).toBeHidden();
+    await expect(page.getByText('Panel is closed!')).toBeVisible();
   });
 
   test(`GIVEN a pair of popovers in auto mode
@@ -210,7 +238,7 @@ test.describe('Mouse Behavior', () => {
       await expect(d.getPopover()).toBeVisible();
     });
 
-    test(`WHEN focusing on the button and pressing the 'o' key
+    test(`WHEN clicking the button
           THEN the popover should be programmatically opened`, async ({ page }) => {
       const { driver: d } = await setup(page, 'programmatic');
 
@@ -274,10 +302,27 @@ test.describe('Keyboard Behavior', () => {
       await d.openPopover('Enter');
 
       // Close the popover
-      page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
 
       await expect(d.getPopover()).toBeHidden();
       await expect(d.getTrigger()).toBeFocused();
+    });
+
+    test('WHEN pressing Escape inside the panel THEN focus goes back to the trigger', async ({
+      page,
+    }) => {
+      await setup(page, 'test-close');
+      const trigger = page.getByRole('button', { name: 'Open popover' });
+      const close = page.getByRole('button', { name: 'Close' });
+      await trigger.press('Enter');
+      await expect(close).toBeVisible();
+      await page.keyboard.press('Tab');
+      await expect(close).toBeFocused();
+
+      await page.keyboard.press('Escape');
+
+      await expect(close).toBeHidden();
+      await expect(trigger).toBeFocused();
     });
   });
 
@@ -316,6 +361,18 @@ test.describe('Keyboard Behavior', () => {
     // Assert
     await firstTrigger.press('Enter');
     await expect(firstPopover).toBeHidden();
+  });
+
+  test('GIVEN an open manual popover WHEN pressing Escape THEN it stays open', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'manual');
+    const { popover } = await d.openPopover('click', 0);
+
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+
+    await expect(popover).toBeVisible();
   });
 
   test.describe('GIVEN a popover inside a modal', () => {
@@ -561,24 +618,6 @@ test.describe('Keyboard Behavior', () => {
       await expect(d.getPopover()).toBeVisible();
     });
 
-    test(`WHEN focusing on the button and pressing the 'o' key
-          THEN the popover should be programmatically opened`, async ({ page }) => {
-      const { driver: d } = await setup(page, 'programmatic');
-
-      await expect(d.getPopover()).toBeHidden();
-
-      const programmaticTrigger = page.getByRole('button', {
-        name: "Focus me and press the 'o'",
-      });
-
-      // Using `page` here because driver is scoped to the popover
-      await expect(programmaticTrigger).toBeVisible();
-      await programmaticTrigger.focus();
-      await programmaticTrigger.press('o');
-
-      await expect(d.getPopover()).toBeVisible();
-    });
-
     test(`WHEN programmatically toggling the popover
           THEN the popover should open`, async ({ page }) => {
       const { driver: d } = await setup(page, 'programmatic');
@@ -627,8 +666,38 @@ test.describe('Keyboard Behavior', () => {
 });
 
 test.describe('Floating Behavior', () => {
+  test('GIVEN a popover with the default placement and a gutter of 4 WHEN opening it THEN the panel opens 4px below the trigger, centered on it', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'floating');
+
+    await d.getTrigger().click();
+
+    await expect(d.getPopover()).toBeVisible();
+    const trigger = await d.getTrigger().boundingBox();
+    const panel = await d.getPopover().boundingBox();
+    assertBoundingBoxExists(trigger);
+    assertBoundingBoxExists(panel);
+    expect(panel.y - (trigger.y + trigger.height)).toBeCloseTo(4, 0);
+    expect(panel.x + panel.width / 2).toBeCloseTo(trigger.x + trigger.width / 2, 0);
+  });
+
+  test('GIVEN a popover on a right-to-left page WHEN opening it THEN the panel opens centered under the trigger', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'floating');
+    await page.evaluate(() => document.documentElement.setAttribute('dir', 'rtl'));
+
+    await d.getTrigger().click();
+
+    await expect(d.getPopover()).toBeVisible();
+    const trigger = await centerOf(d.getTrigger());
+    const panel = await centerOf(d.getPopover());
+    expect(panel.x).toBeCloseTo(trigger.x, 0);
+  });
+
   test(`GIVEN a popover with placement set to right
-        WHEN clicking the popover
+        WHEN clicking the trigger
         THEN the popover should appear to the right of the trigger`, async ({ page }) => {
     const { driver: d } = await setup(page, 'placement');
 
@@ -649,33 +718,25 @@ test.describe('Floating Behavior', () => {
     expect(popoverBoundingBox?.x).toBeGreaterThan(triggerRightEdge);
   });
 
-  test(`GIVEN a popover with placement set to top
-        WHEN opening the popover using the keyboard
-        THEN the popover should appear to the right of the trigger`, async ({ page }) => {
-    const { driver: d } = await setup(page, 'placement');
+  test('GIVEN a popover with placement set to top-end WHEN opening it THEN the panel opens above the trigger, right edges aligned', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'corners');
 
-    const popover = d.getPopover();
-    const trigger = d.getTrigger();
+    await d.getTrigger().click();
 
-    await trigger.focus();
-    await expect(trigger).toBeFocused();
-
-    await trigger.press('Enter');
-
-    await expect(popover).toBeVisible();
-
-    const triggerBoundingBox = await trigger.boundingBox();
-    const popoverBoundingBox = await popover.boundingBox();
-
-    expect(popoverBoundingBox?.x).toBeGreaterThan(
-      (triggerBoundingBox?.x ?? Number.MAX_VALUE) +
-        (triggerBoundingBox?.width ?? Number.MAX_VALUE),
-    );
+    await expect(d.getPopover()).toBeVisible();
+    const trigger = await d.getTrigger().boundingBox();
+    const panel = await d.getPopover().boundingBox();
+    assertBoundingBoxExists(trigger);
+    assertBoundingBoxExists(panel);
+    expect(trigger.y - (panel.y + panel.height)).toBeCloseTo(4, 0);
+    expect(panel.x + panel.width).toBeCloseTo(trigger.x + trigger.width, 0);
   });
 
   test(`GIVEN a popover with a gutter configured
         WHEN opening the popover
-        THEN the popover should be spaced 40px from the popover`, async ({ page }) => {
+        THEN the popover should be spaced 40px from the trigger`, async ({ page }) => {
     const { driver: d } = await setup(page, 'gutter');
 
     const popover = d.getPopover();
@@ -694,7 +755,7 @@ test.describe('Floating Behavior', () => {
     expect(gutterSpace).toBe(40);
   });
 
-  test(`GIVEN a combobox with a flip configured
+  test(`GIVEN a popover with a flip configured
         WHEN scrolling the page
         THEN the popover flip to the opposite end once space runs out`, async ({
     page,
@@ -769,6 +830,31 @@ test.describe('Floating Behavior', () => {
         })
         .toBeLessThanOrEqual(0);
     });
+  });
+
+  test('GIVEN a popover with bind:anchor WHEN opening it THEN the panel opens centered under the anchor, not the trigger', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-bind-anchor');
+
+    await d.getTrigger().click();
+
+    await expect(d.getPopover()).toBeVisible();
+    const anchor = await centerOf(page.getByText('Anchor', { exact: true }));
+    const panel = await centerOf(d.getPopover());
+    expect(panel.x).toBeCloseTo(anchor.x, 0);
+  });
+
+  test('GIVEN a popover with floating={false} WHEN opening it THEN the panel stays where its own CSS puts it', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-floating-off');
+
+    await d.getTrigger().click();
+
+    await expect(d.getPopover()).toBeVisible();
+    await expect(d.getPopover()).toHaveCSS('position', 'fixed');
+    expect(await d.getPopover().boundingBox()).toMatchObject({ x: 0, y: 0 });
   });
 });
 
@@ -910,6 +996,20 @@ test.describe('Modal', () => {
       await expect(page.getByRole('button', { name: /panel clicks/ })).toBeFocused();
 
       await page.keyboard.press('Escape');
+
+      await expect(page.locator('[popover]')).toBeHidden();
+      await expect(page.getByRole('button', { name: 'Open popover' })).toBeFocused();
+    });
+
+    test('WHEN a press outside closes the popover THEN it gives focus back to the trigger', async ({
+      page,
+    }) => {
+      await setup(page, 'test-modal');
+      await openPopover(page);
+      await expect(page.getByRole('button', { name: /panel clicks/ })).toBeFocused();
+      const { x, y } = await centerOf(page.getByTestId('outside'));
+
+      await page.mouse.click(x, y);
 
       await expect(page.locator('[popover]')).toBeHidden();
       await expect(page.getByRole('button', { name: 'Open popover' })).toBeFocused();
@@ -1159,6 +1259,71 @@ test.describe('Styles', () => {
       await expect(d.getPopover()).toBeHidden();
     });
   });
+
+  test('GIVEN an open panel WHEN pressing Escape THEN it swaps data-open for data-closed', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'basic');
+    await d.getTrigger().click();
+    await expect(d.getPopover()).toHaveAttribute('data-open');
+    await expect(d.getPopover()).not.toHaveAttribute('data-closed');
+
+    await page.keyboard.press('Escape');
+
+    await expect(d.getPopover()).toHaveAttribute('data-closed');
+    await expect(d.getPopover()).not.toHaveAttribute('data-open');
+  });
+
+  test('GIVEN a panel whose exit animation runs on data-closed WHEN the page loads THEN it stays hidden, with no animation running', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-closed-animation');
+
+    expect(await d.getPopover().isVisible()).toBe(false);
+    expect(await d.getPopover().evaluate((panel) => panel.getAnimations().length)).toBe(
+      0,
+    );
+  });
+
+  test('GIVEN a panel that has never opened WHEN the page loads THEN it has data-closed', async ({
+    page,
+  }) => {
+    test.fail();
+    const { driver: d } = await setup(page, 'basic');
+
+    await expect(d.getPopover()).toHaveAttribute('data-closed');
+  });
+
+  test('GIVEN a panel with an exit animation WHEN pressing Escape THEN it stays on screen until the animation ends', async ({
+    page,
+  }) => {
+    test.fail();
+    await setup(page, 'test-exit-animation');
+    await page.getByRole('button', { name: 'Open animated popover' }).click();
+    const panel = page.locator('[popover]', { hasText: 'Animated popover' });
+    await expect(panel).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveAttribute('data-closed');
+
+    await expect(panel).toBeVisible();
+    await expect(panel).toBeHidden();
+  });
+
+  test('GIVEN a panel with an exit transition WHEN pressing Escape THEN it stays on screen until the transition ends', async ({
+    page,
+  }) => {
+    await setup(page, 'test-exit-animation');
+    await page.getByRole('button', { name: 'Open transitioned popover' }).click();
+    const panel = page.locator('[popover]', { hasText: 'Transitioned popover' });
+    await expect(panel).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveAttribute('data-closed');
+
+    await expect(panel).toBeVisible();
+    await expect(panel).toBeHidden();
+  });
 });
 
 test.describe('Close', () => {
@@ -1263,5 +1428,18 @@ test.describe('Close', () => {
       await expect(page.getByRole('dialog')).toBeHidden();
       await expect(trigger).toBeFocused();
     });
+  });
+
+  test('GIVEN a Popover.Close inside a form WHEN clicking it THEN the popover closes without submitting the form', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-close-in-form');
+    await page.getByRole('button', { name: 'Open popover' }).click();
+    await expect(d.getPopover()).toBeVisible();
+
+    await page.getByRole('button', { name: 'Cancel' }).click();
+
+    await expect(d.getPopover()).toBeHidden();
+    await expect(page.getByTestId('submits')).toHaveText('form submits: 0');
   });
 });

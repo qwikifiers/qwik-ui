@@ -28,6 +28,10 @@ export function createTestDriver<T extends DriverLocator>(rootLocator: T) {
     return getItems().nth(index);
   };
 
+  const getItem = (text: string) => {
+    return getItems().filter({ hasText: text });
+  };
+
   const getValueElement = () => {
     return getTrigger().locator('[data-value]');
   };
@@ -58,6 +62,7 @@ export function createTestDriver<T extends DriverLocator>(rootLocator: T) {
     getItems,
     getItemsLength,
     getItemAt,
+    getItem,
     getValueElement,
     openDropdown,
     getHighlightedItem,

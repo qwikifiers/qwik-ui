@@ -34,6 +34,25 @@ test.describe('Mouse Behavior', () => {
       await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'true');
     });
 
+    test(`WHEN clicking on the trigger
+          THEN the input should be focused`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+
+      await d.getTrigger().click();
+
+      await expect(d.getListbox()).toBeVisible();
+      await expect(d.getInput()).toBeFocused();
+    });
+
+    test(`WHEN clicking on the label
+          THEN the input should be focused`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+
+      await d.getRoot().getByText('Personal Trainers').click();
+
+      await expect(d.getInput()).toBeFocused();
+    });
+
     test(`WHEN adding new users and selecting a new user
           THEN the new user should be the selected value`, async ({ page }) => {
       const { driver: d } = await setup(page, 'add-items');
@@ -75,15 +94,15 @@ test.describe('Mouse Behavior', () => {
       await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
     });
 
-    test(`WHEN the 2nd option is clicked
-          THEN the 2nd option should have aria-selected`, async ({ page }) => {
+    test(`WHEN an option is clicked
+          THEN the input should keep focus`, async ({ page }) => {
       const { driver: d } = await setup(page, 'hero');
-
       await d.openListbox('click');
 
-      await d.getItemAt(1).click();
+      await d.getRoot().getByRole('option', { name: 'Apricot' }).click();
 
-      await expect(d.getItemAt(1)).toHaveAttribute('aria-selected', 'true');
+      await expect(d.getInput()).toHaveValue('Apricot');
+      await expect(d.getInput()).toBeFocused();
     });
 
     test(`WHEN the 3rd option is clicked
@@ -110,6 +129,19 @@ test.describe('Mouse Behavior', () => {
       await expect(label).toBeVisible();
       await label.click();
       await expect(d.getListbox()).toBeVisible();
+    });
+
+    test(`WHEN the mouse moves from the input onto an option
+          THEN that option should be highlighted`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await d.openListbox('click');
+      const bilberry = d.getRoot().getByRole('option', { name: 'Bilberry' });
+
+      await expect(async () => {
+        await d.getInput().hover();
+        await bilberry.hover();
+        await expect(bilberry).toHaveAttribute('data-highlighted', '', { timeout: 1000 });
+      }).toPass();
     });
   });
 
@@ -178,6 +210,18 @@ test.describe('Keyboard Behavior', () => {
         await d.getInput().press('Escape');
         await expect(d.getListbox()).toBeHidden();
         await expect(d.getTrigger()).toHaveAttribute('aria-expanded', 'false');
+      });
+
+      test(`WHEN pressing the escape key
+            THEN the listbox should close
+            AND focus should stay in the input`, async ({ page }) => {
+        const { driver: d } = await setup(page, 'hero');
+        await d.openListbox('ArrowDown');
+
+        await d.getInput().press('Escape');
+
+        await expect(d.getListbox()).toBeHidden();
+        await expect(d.getInput()).toBeFocused();
       });
 
       test(`WHEN focusing something outside of the combobox's input
@@ -356,10 +400,9 @@ test.describe('Keyboard Behavior', () => {
       },
     );
 
-    test(`GIVEN an open combobox with multiple groups and a scrollable listbox
-          AND the last option is not visible
-          WHEN highlighting an option not visible in the viewport
-          THEN it should be scrolled into view`, async ({ page }) => {
+    test(`GIVEN a combobox with 100 options
+          WHEN the up arrow key highlights an option out of view
+          THEN the last option should come into view`, async ({ page }) => {
       const { driver: d } = await setup(page, 'scrollable');
 
       await d.openListbox('ArrowUp');
@@ -368,6 +411,29 @@ test.describe('Keyboard Behavior', () => {
       await d.getInput().press('ArrowUp');
 
       await expect(d.getItemAt('last')).toBeInViewport();
+    });
+
+    test(`GIVEN a combobox with some filtered options
+          WHEN pressing the down arrow key twice
+          THEN data-highlighted should move through the matching options only`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await d.getInput().fill('bl');
+      await expect(d.getListbox().getByRole('option')).toHaveText([
+        'Blackberry',
+        'Blackcurrant',
+      ]);
+      await d.getInput().press('ArrowDown');
+      await expect(
+        d.getRoot().getByRole('option', { name: 'Blackberry' }),
+      ).toHaveAttribute('data-highlighted', '');
+
+      await d.getInput().press('ArrowDown');
+
+      await expect(
+        d.getRoot().getByRole('option', { name: 'Blackcurrant' }),
+      ).toHaveAttribute('data-highlighted', '');
     });
   });
 
@@ -398,6 +464,7 @@ test.describe('Keyboard Behavior', () => {
         const expectedValue = await d.getItemAt(0).textContent();
         await d.getInput().press('Enter');
         await expect(d.getInput()).toHaveValue(expectedValue!);
+        await expect(d.getItemAt(0)).toHaveAttribute('aria-selected', 'true');
       });
     });
 
@@ -514,12 +581,31 @@ test.describe('Keyboard Behavior', () => {
 
 test.describe('Disabled', () => {
   test.describe('GIVEN an open disabled combobox', () => {
-    test(`WHEN clicking the disabled first option
+    test(`WHEN the first option is disabled
           THEN it should have aria-disabled`, async ({ page }) => {
       const { driver: d } = await setup(page, 'disabled');
 
       await d.openListbox('ArrowDown');
       await expect(d.getItemAt(0)).toBeDisabled();
+    });
+
+    test(`WHEN the disabled first option is clicked
+          THEN it should not be picked
+          AND the listbox should stay open`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'disabled');
+      await d.openListbox('ArrowDown');
+      await expect(d.getRoot().getByRole('option', { name: 'Apricot' })).toHaveAttribute(
+        'data-highlighted',
+        '',
+      );
+
+      await d.getRoot().getByRole('option', { name: 'Apple' }).click({ force: true });
+      await d.getInput().press('ArrowDown');
+
+      await expect(
+        d.getRoot().getByRole('option', { name: 'Blackberry' }),
+      ).toHaveAttribute('data-highlighted', '');
+      await expect(d.getInput()).toHaveValue('');
     });
 
     test(`WHEN first option is disabled
@@ -567,6 +653,16 @@ test.describe('Disabled', () => {
       await d.getInput().press('ArrowUp');
       await expect(secondOption).toHaveAttribute('data-highlighted');
     });
+  });
+
+  test(`GIVEN a combobox with the disabled prop on the root
+        WHEN rendered
+        THEN its input and trigger should be disabled`, async ({ page }) => {
+    test.fail();
+    const { driver: d } = await setup(page, 'test-disabled-root');
+
+    await expect(d.getInput()).toBeDisabled();
+    await expect(d.getTrigger()).toBeDisabled();
   });
 });
 
@@ -625,16 +721,28 @@ test.describe('Props', () => {
   });
 
   test.describe('GIVEN a combobox with an onOpenChange$ prop', () => {
-    test(`WHEN the combobox value changes
-          THEN the placeholder should be presented instead of a selected value`, async ({
-      page,
-    }) => {
+    test(`WHEN the trigger opens the listbox
+          THEN the handler should run once`, async ({ page }) => {
       const { driver: d } = await setup(page, 'open-change');
 
       await d.openListbox('click');
 
       const sibling = d.getRoot().locator('+ p');
       await expect(sibling).toHaveText('The listbox opened and closed 1 time(s)');
+    });
+
+    test(`WHEN the trigger opens the listbox, then closes it
+          THEN the handler should get true, then false`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-open-state');
+      await d.openListbox('click');
+      await expect(page.getByTestId('open-changes')).toHaveText('onOpenChange$: [true]');
+
+      await d.getTrigger().click();
+
+      await expect(d.getListbox()).toBeHidden();
+      await expect(page.getByTestId('open-changes')).toHaveText(
+        'onOpenChange$: [true,false]',
+      );
     });
 
     test(`WHEN onOpenChange$ never ends
@@ -657,6 +765,15 @@ test.describe('Props', () => {
       await expect(sibling).toHaveText('onInput$ was called 0 time(s)');
       await d.getInput().press('z');
       await expect(sibling).toHaveText('onInput$ was called 1 time(s)');
+    });
+
+    test(`WHEN typing "ch"
+          THEN the handler should get "ch"`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'input');
+
+      await d.getInput().pressSequentially('ch');
+
+      await expect(page.getByText('onInput$ value: ch', { exact: true })).toBeVisible();
     });
 
     test(`WHEN onInput$ never ends
@@ -734,6 +851,17 @@ test.describe('Props', () => {
     });
   });
 
+  test(`GIVEN a combobox with a bind:value prop on the input
+        WHEN "Ch" is filled in
+        THEN the signal should hold "Ch"`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'reactive-input');
+    await expect(d.getInput()).toHaveValue('aba');
+
+    await d.getInput().fill('Ch');
+
+    await expect(page.getByText('Typed input string: Ch')).toBeVisible();
+  });
+
   test.describe('GIVEN a reactive combobox with a bind:open prop on the root', () => {
     test(`WHEN the bind:open signal changes to true
           THEN the listbox should open to reflect the new signal value`, async ({
@@ -743,9 +871,21 @@ test.describe('Props', () => {
 
       await expect(d.getListbox()).toBeHidden();
 
-      page.getByRole('button', { name: 'Toggle open state' }).click();
+      await page.getByRole('button', { name: 'Toggle open state' }).click();
 
       await expect(d.getListbox()).toBeVisible();
+    });
+
+    test(`WHEN the listbox opens with the down arrow key, then closes with Escape
+          THEN the signal should be true, then false`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-open-state');
+      await d.openListbox('ArrowDown');
+      await expect(page.getByTestId('open')).toHaveText('bind:open: true');
+
+      await d.getInput().press('Escape');
+
+      await expect(d.getListbox()).toBeHidden();
+      await expect(page.getByTestId('open')).toHaveText('bind:open: false');
     });
   });
 
@@ -807,6 +947,25 @@ test.describe('Props', () => {
     await expect(input).toBeVisible();
   });
 
+  test(`GIVEN a combobox with item indicators
+        WHEN "Apricot" is picked
+        THEN only its indicator should show`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'indicator');
+    await d.openListbox('click');
+    await d.getRoot().getByRole('option', { name: 'Apricot' }).click();
+    await expect(d.getListbox()).toBeHidden();
+
+    await d.openListbox('click');
+
+    await expect(d.getRoot().locator('[data-item-indicator]:visible')).toHaveCount(1);
+    await expect(
+      d
+        .getRoot()
+        .getByRole('option', { name: 'Apricot' })
+        .locator('[data-item-indicator]'),
+    ).toBeVisible();
+  });
+
   test(`GIVEN a listbox with shift
         WHEN it opens
         THEN it should stay inside the viewport`, async ({ page }) => {
@@ -846,8 +1005,29 @@ test.describe('A11y', () => {
       expect(afterClickResults.violations).toEqual([]);
     });
 
-    test(`WHEN the combobox renders
-          THEN the input's aria-controls should be equal to the ID of the listbox`, async ({
+    test(`WHEN rendered
+          THEN the input should be named by the label`, async ({ page }) => {
+      await setup(page, 'hero');
+
+      await expect(
+        page.getByRole('combobox', { name: 'Personal Trainers' }),
+      ).toBeVisible();
+    });
+
+    test(`WHEN the listbox opens
+          THEN aria-expanded on the input should go from "false" to "true"`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await expect(d.getInput()).toHaveAttribute('aria-expanded', 'false');
+
+      await d.openListbox('ArrowDown');
+
+      await expect(d.getInput()).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    test(`WHEN the listbox opens
+          THEN the input's aria-controls should be the id of the listbox`, async ({
       page,
     }) => {
       const { driver: d } = await setup(page, 'hero');
@@ -882,22 +1062,45 @@ test.describe('A11y', () => {
 
       await expect(d.getInput()).toHaveAttribute('aria-activedescendant', '');
     });
+
+    test(`WHEN the listbox opens, then closes
+          THEN the root, trigger and listbox should have data-open, then data-closed`, async ({
+      page,
+    }) => {
+      test.fail();
+      const { driver: d } = await setup(page, 'hero');
+      const parts = [
+        d.getRoot(),
+        d.getTrigger(),
+        d.getRoot().getByRole('listbox', { includeHidden: true }),
+      ];
+      await d.openListbox('click');
+      for (const part of parts) {
+        await expect(part).toHaveAttribute('data-open', '');
+        await expect(part).not.toHaveAttribute('data-closed');
+      }
+
+      await d.getTrigger().click();
+
+      await expect(d.getListbox()).toBeHidden();
+      for (const part of parts) {
+        await expect(part).toHaveAttribute('data-closed', '');
+        await expect(part).not.toHaveAttribute('data-open');
+      }
+    });
   });
 
-  test(`GIVEN a combobox with a group
-        WHEN the user adds a new group
-        THEN the group should have an aria-labelledby attribute
-        AND its associated label`, async ({ page }) => {
+  test(`GIVEN a combobox with groups
+        WHEN the listbox opens
+        THEN each group should be named by its own label`, async ({ page }) => {
+    test.fail();
     const { driver: d } = await setup(page, 'group');
+
     await d.openListbox('ArrowDown');
-    const label = page.locator('[data-group-label]').first();
 
-    const labelId = await label.getAttribute('id');
-
-    await expect(d.getRoot().getByRole('group').first()).toHaveAttribute(
-      'aria-labelledby',
-      labelId!,
-    );
+    const groups = d.getListbox().getByRole('group');
+    await expect(groups.nth(0)).toHaveAccessibleName('Active');
+    await expect(groups.nth(1)).toHaveAccessibleName('Offline');
   });
 
   test.describe('GIVEN a combobox with invalid on the root', () => {
@@ -917,6 +1120,17 @@ test.describe('A11y', () => {
       );
       await expect(root.getByRole('combobox')).toHaveAttribute('data-invalid', '');
     });
+
+    test(`WHEN rendered
+          THEN the input should have aria-invalid="true"`, async ({ page }) => {
+      test.fail();
+      await page.goto('/headless/combobox/test-invalid');
+      const input = page
+        .locator('[data-combobox-root]', { hasText: 'Invalid from the start' })
+        .getByRole('combobox');
+
+      await expect(input).toHaveAttribute('aria-invalid', 'true');
+    });
   });
 
   test(`GIVEN a valid combobox
@@ -931,6 +1145,55 @@ test.describe('A11y', () => {
     await page.getByRole('button', { name: 'Mark invalid' }).click();
 
     await expect(input).toHaveAttribute('data-invalid', '');
+  });
+
+  test(`GIVEN a combobox with an error message
+        WHEN the form is submitted without a pick
+        THEN the input should get data-invalid
+        AND the message should describe the input`, async ({ page }) => {
+    test.fail();
+    const { driver: d } = await setup(page, 'validation');
+    const errorMessage = page.getByRole('alert');
+
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Submit my form!' }).click();
+      await expect(errorMessage).toBeVisible({ timeout: 1000 });
+    }).toPass();
+
+    await expect(errorMessage).toHaveText('Make sure to select an option');
+    await expect(d.getInput()).toHaveAttribute('data-invalid', '');
+    await expect(d.getInput()).toHaveAccessibleDescription(
+      'Make sure to select an option',
+    );
+  });
+
+  test(`GIVEN a combobox with Combobox.Description
+        WHEN rendered
+        THEN the input should be described by it`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-description');
+
+    await expect(d.getInput()).toHaveAccessibleDescription(
+      'Pick the fruit you like best',
+    );
+  });
+
+  test(`GIVEN a required combobox
+        WHEN rendered
+        THEN the input should have aria-required="true"`, async ({ page }) => {
+    test.fail();
+    const { driver: d } = await setup(page, 'test-required');
+
+    await expect(d.getInput()).toHaveAttribute('aria-required', 'true');
+  });
+
+  test(`GIVEN a multi combobox
+        WHEN the listbox opens
+        THEN it should have aria-multiselectable="true"`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'multiple');
+
+    await d.openListbox('ArrowDown');
+
+    await expect(d.getListbox()).toHaveAttribute('aria-multiselectable', 'true');
   });
 });
 
@@ -992,6 +1255,24 @@ test.describe('Multiple selection', () => {
       await d.getInput().press('Escape');
       await expect(d.getListbox()).toBeHidden();
     });
+
+    test(`WHEN two options are picked
+          AND Backspace is pressed in the empty input
+          THEN the last pick should be removed`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'multiple');
+      const apple = d.getRoot().getByRole('option', { name: 'Apple' });
+      const apricot = d.getRoot().getByRole('option', { name: 'Apricot' });
+      await d.openListbox('ArrowDown');
+      await apple.click();
+      await expect(apple).toHaveAttribute('aria-selected', 'true');
+      await apricot.click();
+      await expect(apricot).toHaveAttribute('aria-selected', 'true');
+
+      await d.getInput().press('Backspace');
+
+      await expect(apricot).toHaveAttribute('aria-selected', 'false');
+      await expect(apple).toHaveAttribute('aria-selected', 'true');
+    });
   });
 
   test.describe('GIVEN an open multi combobox', () => {
@@ -1007,6 +1288,25 @@ test.describe('Multiple selection', () => {
       await d.getInput().press('Enter');
       await expect(d.getItemAt(0)).toHaveAttribute('aria-selected', 'false');
     });
+
+    test(`WHEN an option is picked with the Enter key
+          THEN the listbox should stay open
+          AND the down arrow key should move on to the next option`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'multiple');
+      const apple = d.getRoot().getByRole('option', { name: 'Apple' });
+      await d.openListbox('ArrowDown');
+      await expect(apple).toHaveAttribute('data-highlighted', '');
+
+      await d.getInput().press('Enter');
+      await expect(apple).toHaveAttribute('aria-selected', 'true');
+      await d.getInput().press('ArrowDown');
+
+      await expect(d.getRoot().getByRole('option', { name: 'Apricot' })).toHaveAttribute(
+        'data-highlighted',
+        '',
+      );
+      await expect(d.getListbox()).toBeVisible();
+    });
   });
 });
 
@@ -1020,6 +1320,17 @@ test.describe('Filtering options', () => {
       await d.getInput().press('a');
       await expect(d.getInput()).toHaveValue('a');
       await expect.poll(() => d.getVisibleItemsLength()).not.toBe(8);
+    });
+
+    test(`WHEN typing "CO"
+          THEN the options that contain it, in any case, should remain`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'hero');
+
+      await d.getInput().fill('CO');
+
+      await expect(d.getListbox().getByRole('option')).toHaveText(['Apricot', 'Coconut']);
     });
 
     test(`WHEN typing a string that doesn't match an option
@@ -1068,6 +1379,18 @@ test.describe('Filtering options', () => {
     await expect(d.getInput()).toHaveValue('');
     await expect.poll(() => d.getVisibleItemsLength()).toBe(8);
   });
+
+  test(`GIVEN a combobox with Combobox.Empty
+        WHEN typing a string that doesn't match an option
+        THEN the listbox should stay open
+        AND show "No items found"`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'empty');
+
+    await d.getInput().fill('xyz');
+
+    await expect(d.getListbox().getByText('No items found')).toBeVisible();
+    await expect(d.getListbox().getByRole('option')).toHaveCount(0);
+  });
 });
 
 test.describe('Inline mode', () => {
@@ -1101,6 +1424,16 @@ test.describe('Inline mode', () => {
 
       await d.getInput().press('Enter');
       await expect(d.getInput()).toHaveValue('');
+    });
+
+    test(`WHEN hitting enter
+          THEN the highlighted option should be selected`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'inline');
+      await expect(d.getItemAt(0)).toHaveAttribute('data-highlighted', '');
+
+      await d.getInput().press('Enter');
+
+      await expect(d.getItemAt(0)).toHaveAttribute('aria-selected', 'true');
     });
 
     test(`WHEN selecting an item
@@ -1375,6 +1708,20 @@ test.describe('Forms', () => {
 
       await expect(page.getByTestId('submitted')).toHaveText('["Jim"]');
     });
+
+    test(`WHEN "Apple" is picked and the form is submitted
+          THEN the form should get "Apple" under the name of the root`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'form');
+      await d.openListbox('click');
+      await d.getRoot().getByRole('option', { name: 'Apple' }).click();
+      await expect(d.getInput()).toHaveValue('Apple');
+
+      await page.getByRole('button', { name: 'Submit my form!' }).click();
+
+      await expect(page.locator('code')).toHaveText('"Apple"');
+    });
   });
 
   test.describe('GIVEN a multiple combobox in a form', () => {
@@ -1412,6 +1759,38 @@ test.describe('Forms', () => {
         .poll(seenEvents)
         .toEqual(['input: Tim, Jim, Abby', 'change: Tim, Jim, Abby']);
     });
+  });
+
+  test(`GIVEN a required combobox in a form
+        WHEN Submit is clicked with no pick, then after picking "Apple"
+        THEN the form should send nothing, then "Apple"`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-required');
+    const submit = page.getByRole('button', { name: 'Submit' });
+
+    await submit.click();
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId('submitted')).toHaveText('');
+
+    await d.openListbox('click');
+    await d.getRoot().getByRole('option', { name: 'Apple' }).click();
+    await expect(d.getInput()).toHaveValue('Apple');
+    await submit.click();
+
+    await expect(page.getByTestId('submitted')).toHaveText('["Apple"]');
+  });
+});
+
+test.describe('CSR', () => {
+  test(`GIVEN a combobox rendered on the client
+        WHEN "Apple" is picked
+        THEN the input should show "Apple"`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'csr');
+    await page.getByRole('button', { name: 'CSR mode' }).click();
+
+    await d.openListbox('click');
+    await d.getRoot().getByRole('option', { name: 'Apple' }).click();
+
+    await expect(d.getInput()).toHaveValue('Apple');
   });
 });
 
