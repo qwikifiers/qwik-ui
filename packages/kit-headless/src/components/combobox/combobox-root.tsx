@@ -12,7 +12,7 @@ import {
   useTask$,
 } from '@builder.io/qwik';
 import { ComboboxContext, comboboxContextId } from './combobox-context';
-import { InternalComboboxProps } from './combobox-inline-comp';
+import { InternalComboboxProps, TItemsMap } from './combobox-inline-comp';
 import { useCombinedRef } from '../../hooks/combined-refs';
 import { useBoundSignal } from '../../utils/bound-signal';
 import { outsidePressHandlers } from '../popover/modal-outside-press';
@@ -169,8 +169,12 @@ export const HComboboxRootImpl = component$<
     multiple ? (initialValue ? [initialValue] : []) : initialValue || '',
   );
 
-  const itemsMapSig = useComputed$(() => {
-    return props._itemsMap ?? new Map();
+  // Workaround: Qwik v1 drops other components' useComputed$ subscriptions on resume.
+  const itemsMapSig = useSignal<TItemsMap>(props._itemsMap ?? new Map());
+  useTask$(function followOptions({ track }) {
+    const items = track(() => props._itemsMap) ?? new Map();
+    if (JSON.stringify([...items]) === JSON.stringify([...itemsMapSig.value])) return;
+    itemsMapSig.value = items;
   });
   const rootRef = useCombinedRef(props.ref);
   const triggerRef = useSignal<HTMLButtonElement>();
