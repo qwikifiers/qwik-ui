@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.11.3
+
+### Patch Changes
+
+- 🐞🩹 a Combobox calls `onChange$` when its value is cleared: with `""` when the text is deleted, or `[]` when the last option is unpicked. (by [@maiieul](https://github.com/maiieul) in [#1310](https://github.com/qwikifiers/qwik-ui/pull/1310))
+
+- 🐞🩹 a Combobox's hidden select follows its options when they change, so a form sends an option that arrives after the page loads. (by [@maiieul](https://github.com/maiieul) in [#1311](https://github.com/qwikifiers/qwik-ui/pull/1311))
+
+- 🐞🩹 while a Combobox's `onOpenChange$`, `onInput$` or `onChange$` runs, the list still opens and the page keeps updating. (by [@maiieul](https://github.com/maiieul) in [#1306](https://github.com/qwikifiers/qwik-ui/pull/1306))
+
+- 🐞🩹 a Dropdown menu that scrolls no longer takes focus from Tab or Shift+Tab. (by [@maiieul](https://github.com/maiieul) in [#1304](https://github.com/qwikifiers/qwik-ui/pull/1304))
+
+- 🐞🩹 while a Modal's `onShow$` runs, the page keeps updating and Close still works. (by [@maiieul](https://github.com/maiieul) in [#1302](https://github.com/qwikifiers/qwik-ui/pull/1302))
+
+- 🐞🩹 a Popover with `modal` no longer swallows the click that comes right after the one that closed it. (by [@maiieul](https://github.com/maiieul) in [#1301](https://github.com/qwikifiers/qwik-ui/pull/1301))
+
+- 🐞🩹 when `Popover.Close` opens a Modal from its `onClick$`, closing the Modal gives focus back to the popover's trigger, even if `onClick$` is still running. (by [@maiieul](https://github.com/maiieul) in [#1305](https://github.com/qwikifiers/qwik-ui/pull/1305))
+
+- 🐞🩹 `Popover.Close` no longer reads the global `document`, so a click on it also works in Qwik's test DOM. (by [@maiieul](https://github.com/maiieul) in [#1303](https://github.com/qwikifiers/qwik-ui/pull/1303))
+
+- 🐞🩹 Tabs call `onSelectedIndexChange$` and `onSelectedTabIdChange$` once per change, and no longer on page load. (by [@maiieul](https://github.com/maiieul) in [#1309](https://github.com/qwikifiers/qwik-ui/pull/1309))
+
+- 🐞🩹 a Toggle flips as soon as it's clicked, even while its `onClick$` still runs. (by [@maiieul](https://github.com/maiieul) in [#1307](https://github.com/qwikifiers/qwik-ui/pull/1307))
+
 ## 0.11.2
 
 ### Patch Changes
