@@ -15,6 +15,12 @@ Please, read and follow our [Code of Conduct](CODE_OF_CONDUCT.md) to help us kee
 
 If you're interested in helping out with triaging issues, please follow the [Triaging Guide](./contributing/TRIAGE.md).
 
+## AI Assistants
+
+The repo-wide agent guidance lives in [AGENTS.md](./AGENTS.md); `CLAUDE.md` only imports it. Task skills live in [.agents/skills/](./.agents/skills/), where Codex reads them, and `.claude/skills` is a symlink to that folder for Claude Code. Edit these files by hand; nothing is generated.
+
+On Windows, turn on Developer Mode and run `git config --global core.symlinks true` before you clone, so the `.claude/skills` symlink works.
+
 ## Ready to contribute a Pull Request (PR)?
 
 ### 1. Make sure you aren't duplicating someone else's efforts.
@@ -147,7 +153,7 @@ Keep in mind that currently all tests use Playwright and use the following namin
 component.test.ts
 ```
 
-Group and name the tests as [AGENTS.md](./AGENTS.md#headless-component-tests) explains: `describe` blocks by area, a `describe('GIVEN …')` block for tests that share a setup, and test names in GIVEN → WHEN → THEN.
+Group and name the tests as the [component testing skill](./.agents/skills/qwik-ui-component-testing/SKILL.md#grouping-and-naming) explains: `describe` blocks by area, a `describe('GIVEN …')` block for tests that share a setup, and test names in GIVEN → WHEN → THEN.
 
 ### 6. Added a "changeset"
 
