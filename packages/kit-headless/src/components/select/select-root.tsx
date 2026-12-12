@@ -313,7 +313,7 @@ export const HSelectImpl = component$<SelectProps<boolean> & InternalSelectProps
           : context.currDisplayValueSig.value[0];
       }
 
-      if (isPick && onChange$ && values.length > 0) {
+      if (isPick && onChange$) {
         (onChange$ as QRL<(value: string | string[]) => void>)(
           context.multiple ? values : values[0],
         );
