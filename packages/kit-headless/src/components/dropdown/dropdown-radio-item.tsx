@@ -52,7 +52,7 @@ export const HDropdownRadioItem = component$((props: DropdownRadioItemProps) => 
   const {
     handleClick$,
     handleKeyDown$,
-    handlePointerOver$,
+    handlePointerMove$,
     itemId,
     itemRef,
     isHighlightedSig,
@@ -69,7 +69,8 @@ export const HDropdownRadioItem = component$((props: DropdownRadioItemProps) => 
       tabIndex={-1}
       id={itemId}
       onKeyDown$={[handleKeyDownSync$, handleKeyDown$, props.onKeyDown$]}
-      onPointerOver$={[handlePointerOver$, props.onPointerOver$]}
+      onPointerMove$={[handlePointerMove$, props.onPointerMove$]}
+      onPointerOver$={props.onPointerOver$}
       ref={itemRef}
       role="menuitemradio"
       aria-checked={checkedSig.value ? 'true' : 'false'}
