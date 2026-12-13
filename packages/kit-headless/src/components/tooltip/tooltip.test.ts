@@ -47,7 +47,6 @@ test.describe('Mouse Behavior', () => {
 
     test(`WHEN clicking on the trigger
           THEN the tooltip should close`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'basic');
 
       await d.getTrigger().hover();
