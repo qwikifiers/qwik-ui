@@ -1,47 +1,59 @@
 import {
   component$,
   useContext,
+  useContextProvider,
   $,
+  sync$,
   type PropsOf,
   Slot,
   useSignal,
   useTask$,
 } from '@builder.io/qwik';
 import { ChecklistContext } from './checklist-context';
-import { CheckboxRoot } from '../checkbox/checkbox-root';
+import { CheckboxContext } from '../checkbox/checkbox-context';
 
-export const ChecklistSelectAll = component$((props: PropsOf<'div'>) => {
+export const ChecklistSelectAll = component$((props: PropsOf<'li'>) => {
   const context = useContext(ChecklistContext);
-  const isInitiallySelected = context.initialStates.every(Boolean);
-  const allSelected = useSignal(isInitiallySelected);
-  const items = useSignal(context.items.value);
-  const toggleAll = $(() => {
-    const newState = !allSelected.value;
-    allSelected.value = newState;
-    items.value = items.value.map(() => newState);
-    context.toggleAllSelected();
+  const isAllCheckedSig = useSignal(false);
+  const isMixedSig = useSignal(false);
+
+  useTask$(function followItems({ track }) {
+    const items = track(() => context.items.value);
+    isAllCheckedSig.value = items.length > 0 && items.every(Boolean);
+    isMixedSig.value = !isAllCheckedSig.value && items.some(Boolean);
   });
 
-  useTask$(({ track }) => {
-    track(() => context.items.value);
+  useContextProvider(CheckboxContext, isAllCheckedSig);
+
+  const toggleAll$ = $(() => {
+    const isChecked = !isAllCheckedSig.value;
+    context.items.value = context.items.value.map(() => isChecked);
   });
 
-  /**
-   *  When in mixed state, it should show the mixed state indicator
-   *
-   *  When in all selected state, it should show the checked indicator
-   */
+  const handleKeyDownSync$ = sync$((e: KeyboardEvent) => {
+    if (e.key === ' ') {
+      e.preventDefault();
+    }
+  });
+
+  const handleKeyDown$ = $((e: KeyboardEvent) => {
+    if (e.key === ' ') {
+      toggleAll$();
+    }
+  });
+
   return (
-    <CheckboxRoot
-      as="li"
-      bind:checked={allSelected}
-      // @ts-expect-error annoying type issue
-      onClick$={toggleAll}
+    <li
+      tabIndex={0}
+      role="checkbox"
+      aria-checked={isMixedSig.value ? 'mixed' : isAllCheckedSig.value ? 'true' : 'false'}
       id="selectAll"
       data-qds-selectall
       {...props}
+      onClick$={[toggleAll$, props.onClick$]}
+      onKeyDown$={[handleKeyDownSync$, handleKeyDown$, props.onKeyDown$]}
     >
       <Slot />
-    </CheckboxRoot>
+    </li>
   );
 });

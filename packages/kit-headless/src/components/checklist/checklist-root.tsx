@@ -6,7 +6,6 @@ import {
   useSignal,
   Slot,
   useContextProvider,
-  $,
 } from '@builder.io/qwik';
 import { findComponent, processChildren } from '../../utils/inline-component';
 import { ChecklistContext, type ChecklistState } from './checklist-context';
@@ -29,31 +28,25 @@ export const ChecklistRoot =
 
     return (
       <ul>
-        <ChecklistBase initialStates={props.initialStates}>{children}</ChecklistBase>
+        <ChecklistBase initialStates={props.initialStates} itemCount={currItemIndex}>
+          {children}
+        </ChecklistBase>
       </ul>
     );
   };
 
 type ChecklistRootProps = PropsOf<'div'> & {
   initialStates: boolean[];
+  itemCount: number;
 };
 
 export const ChecklistBase = component$(
-  ({ initialStates, ...props }: ChecklistRootProps) => {
-    const items = useSignal<boolean[]>(initialStates ?? []);
-    const allSelected = useSignal<boolean>(false);
-    const toggleAllSelected = $(() => {
-      allSelected.value = !allSelected.value;
-    });
-    const indeterminate = useSignal(false);
+  ({ initialStates, itemCount, ...props }: ChecklistRootProps) => {
+    const items = useSignal<boolean[]>(
+      Array.from({ length: itemCount }, (_, index) => initialStates?.[index] ?? false),
+    );
 
-    const context: ChecklistState = {
-      items,
-      allSelected,
-      toggleAllSelected,
-      indeterminate,
-      initialStates,
-    };
+    const context: ChecklistState = { items };
 
     useContextProvider(ChecklistContext, context);
     return (
