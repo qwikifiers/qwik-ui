@@ -65,7 +65,6 @@ test.describe('Mouse Behavior', () => {
           THEN the menu should close and focus should go back to the trigger`, async ({
       page,
     }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'hero');
       await d.openDropdown('click');
 
@@ -504,7 +503,6 @@ test.describe('Keyboard Behavior', () => {
     test(`GIVEN a hero dropdown with a chosen option
           WHEN the menu reopens with the down arrow key
           THEN the first item should be highlighted`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'hero');
 
       await d.openDropdown('Enter');
@@ -643,7 +641,6 @@ test.describe('Keyboard Behavior', () => {
     test.describe('GIVEN an open dropdown with an onClick$ on its items', () => {
       test(`WHEN the Enter key is pressed on an item
             THEN its onClick$ should run once`, async ({ page }) => {
-        test.fail();
         const { driver: d } = await setup(page, 'test-item-actions');
         await d.openDropdown('Enter');
         await expect(d.getItem('Edit')).toBeFocused();
@@ -656,7 +653,6 @@ test.describe('Keyboard Behavior', () => {
 
       test(`WHEN the Space key is pressed on an item
             THEN its onClick$ should run once`, async ({ page }) => {
-        test.fail();
         const { driver: d } = await setup(page, 'test-item-actions');
         await d.openDropdown('Enter');
         await expect(d.getItem('Edit')).toBeFocused();
@@ -807,7 +803,6 @@ test.describe('Disabled', () => {
   test(`GIVEN an open dropdown with a disabled item
         WHEN the disabled item is clicked
         THEN nothing should happen`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-item-actions');
     await d.openDropdown('click');
 
@@ -822,7 +817,6 @@ test.describe('Disabled', () => {
   test(`GIVEN an open dropdown with a disabled radio group
         WHEN one of its items is clicked
         THEN its checked item should not change`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-radio-group');
     await d.openDropdown('click');
 
