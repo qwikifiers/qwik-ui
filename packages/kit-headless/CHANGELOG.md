@@ -1,5 +1,65 @@
 # Changelog
 
+## 0.12.0
+
+### Minor Changes
+
+- fix!: Progress takes `getValueLabel$`, a QRL, in place of `getValueLabel`, which never reached the component. (by [@maiieul](https://github.com/maiieul) in [#1338](https://github.com/qwikifiers/qwik-ui/pull/1338))
+
+### Patch Changes
+
+- 🐞🩹 in an Accordion that can't collapse, the open item's trigger gets `aria-disabled="true"`. (by [@maiieul](https://github.com/maiieul) in [#1332](https://github.com/qwikifiers/qwik-ui/pull/1332))
+
+- 🐞🩹 an `onKeyDown$`, `onClick$` or `onFocus$` passed to `Accordion.Trigger`, an `onClick$` passed to `Carousel.Step`, and an `onClick$` passed to `Checkbox.Root` now run alongside the component's own handlers instead of replacing them. (by [@maiieul](https://github.com/maiieul) in [#1315](https://github.com/qwikifiers/qwik-ui/pull/1315))
+
+- 🐞🩹 a Checkbox starts with `aria-checked="false"`, vertical Tabs set `aria-orientation="vertical"`, a Tooltip describes its trigger with its own text, an indeterminate Progress announces no percentage, and a required Combobox marks its input `aria-required`. (by [@maiieul](https://github.com/maiieul) in [#1318](https://github.com/qwikifiers/qwik-ui/pull/1318))
+
+- 🐞🩹 Carousel autoplay no longer runs when the user prefers reduced motion and autoplay starts after the page loads. (by [@maiieul](https://github.com/maiieul) in [#1334](https://github.com/qwikifiers/qwik-ui/pull/1334))
+
+- 🐞🩹 dragging a vertical Carousel with the mouse follows the pointer instead of jumping several slides. (by [@maiieul](https://github.com/maiieul) in [#1320](https://github.com/qwikifiers/qwik-ui/pull/1320))
+
+- 🐞🩹 the Collapsible, Toggle, and Dropdown checkbox items and radio groups call their change callbacks once per change, and not on page load. A Toggle also calls `onPressedChange$` when its parent changes it. (by [@maiieul](https://github.com/maiieul) in [#1325](https://github.com/qwikifiers/qwik-ui/pull/1325))
+
+- 🐞🩹 a Checkbox toggles on Space only, as a native checkbox does. Enter and letter keys no longer toggle it. (by [@maiieul](https://github.com/maiieul) in [#1328](https://github.com/qwikifiers/qwik-ui/pull/1328))
+
+- 🐞🩹 a Checklist's Select All checks or unchecks every item, follows the items, and shows `mixed` when only some are checked. (by [@maiieul](https://github.com/maiieul) in [#1340](https://github.com/qwikifiers/qwik-ui/pull/1340))
+
+- 🐞🩹 a Collapsible's `--qwikui-collapsible-content-height` now follows its content's height when the window resizes. (by [@maiieul](https://github.com/maiieul) in [#1335](https://github.com/qwikifiers/qwik-ui/pull/1335))
+
+- 🐞🩹 a Combobox's input gets `aria-invalid`, and `data-invalid` once an error message shows. The root's `disabled` now disables the input and trigger. (by [@maiieul](https://github.com/maiieul) in [#1327](https://github.com/qwikifiers/qwik-ui/pull/1327))
+
+- 🐞🩹 a reopened Combobox keeps its highlight on the picked option instead of jumping to the option under a resting mouse pointer. (by [@maiieul](https://github.com/maiieul) in [#1341](https://github.com/qwikifiers/qwik-ui/pull/1341))
+
+- 🐞🩹 Dropdown checkbox items get the `menuitemcheckbox` role, and Tab no longer moves focus into checkbox or radio items. (by [@maiieul](https://github.com/maiieul) in [#1330](https://github.com/qwikifiers/qwik-ui/pull/1330))
+
+- 🐞🩹 Enter and Space on a Dropdown item run its `onClick$`, disabled items and disabled radio groups ignore clicks, and a reopened menu starts on its first item. (by [@maiieul](https://github.com/maiieul) in [#1329](https://github.com/qwikifiers/qwik-ui/pull/1329))
+
+- 🐞🩹 each Select and Combobox group is named by its own label, instead of every group sharing the first group's label. (by [@maiieul](https://github.com/maiieul) in [#1316](https://github.com/qwikifiers/qwik-ui/pull/1316))
+
+- 🐞🩹 double-clicking a word in a field that a Label wraps selects the word again. (by [@maiieul](https://github.com/maiieul) in [#1321](https://github.com/qwikifiers/qwik-ui/pull/1321))
+
+- 🐞🩹 Pagination hides its arrows with `hidePrevButton` and `hideNextButton`, puts `prevButtonClass` and `nextButtonClass` on the right buttons, applies `gap`, and names its arrows by their text instead of "prevAriaLabel" and "nextAriaLabel". (by [@maiieul](https://github.com/maiieul) in [#1317](https://github.com/qwikifiers/qwik-ui/pull/1317))
+
+- 🐞🩹 a Popover panel has `data-closed` before it first opens. (by [@maiieul](https://github.com/maiieul) in [#1337](https://github.com/qwikifiers/qwik-ui/pull/1337))
+
+- 🐞🩹 a Collapsible's `disabled` and a Modal's `closeOnBackdropClick` now take effect when they change after the page loads. (by [@maiieul](https://github.com/maiieul) in [#1331](https://github.com/qwikifiers/qwik-ui/pull/1331))
+
+- 🐞🩹 a multiple Select calls `onChange$` with `[]` when the last picked option is unpicked. (by [@maiieul](https://github.com/maiieul) in [#1322](https://github.com/qwikifiers/qwik-ui/pull/1322))
+
+- 🐞🩹 a reopened Select or Dropdown keeps its highlight instead of jumping to the item under a resting mouse pointer. (by [@maiieul](https://github.com/maiieul) in [#1342](https://github.com/qwikifiers/qwik-ui/pull/1342))
+
+- 🐞🩹 the Select, Combobox and Collapsible roots lose their `data-closed` when they first open, and a Separator drops `aria-orientation` when it turns horizontal or decorative. (by [@maiieul](https://github.com/maiieul) in [#1324](https://github.com/qwikifiers/qwik-ui/pull/1324))
+
+- 🐞🩹 in a multiple Toggle Group, an item with `pressed` joins the group's value, so pressing another item keeps it pressed. (by [@maiieul](https://github.com/maiieul) in [#1333](https://github.com/qwikifiers/qwik-ui/pull/1333))
+
+- 🐞🩹 a click on a Tooltip's trigger closes the tooltip. (by [@maiieul](https://github.com/maiieul) in [#1336](https://github.com/qwikifiers/qwik-ui/pull/1336))
+
+- 🐞🩹 a Tooltip with `delayDuration` waits out the delay before it shows, and Escape closes it as soon as it shows. (by [@maiieul](https://github.com/maiieul) in [#1339](https://github.com/qwikifiers/qwik-ui/pull/1339))
+
+- 🐞🩹 the Collapsible, Modal and Tooltip triggers no longer submit the form they sit in. (by [@maiieul](https://github.com/maiieul) in [#1314](https://github.com/qwikifiers/qwik-ui/pull/1314))
+
+- 🐞🩹 `bind:open` on Select and Dropdown, and `bind:checked` and `bind:value` on Dropdown items, now follow what the user does. An Accordion's `bind:value` turns `null` when its open item closes. (by [@maiieul](https://github.com/maiieul) in [#1326](https://github.com/qwikifiers/qwik-ui/pull/1326))
+
 ## 0.11.3
 
 ### Patch Changes
