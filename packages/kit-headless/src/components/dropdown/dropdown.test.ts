@@ -890,7 +890,6 @@ test.describe('Props', () => {
 
     test(`WHEN the menu is opened and closed with the trigger
           THEN bind:open should be true, then false`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-open-change');
 
       await d.getTrigger().click();
@@ -916,7 +915,6 @@ test.describe('Props', () => {
 
     test(`WHEN the item with bind:checked is clicked
           THEN bind:checked should be true`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-checkbox-item');
       await d.openDropdown('click');
 
@@ -954,7 +952,6 @@ test.describe('Props', () => {
 
     test(`WHEN the "develop" item is clicked
           THEN bind:value should be "develop"`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-radio-group');
       await d.openDropdown('click');
 

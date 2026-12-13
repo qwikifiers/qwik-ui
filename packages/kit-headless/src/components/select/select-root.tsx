@@ -14,6 +14,7 @@ import { useCombinedRef } from '../../hooks/combined-refs';
 import { outsidePressHandlers } from '../popover/modal-outside-press';
 import { useModalPageScrollLock } from '../../utils/page-scroll';
 import { useModalAriaHideOutside } from '../../utils/aria-hide-outside';
+import { useBoundSignal } from '../../utils/bound-signal';
 
 export type TItemsMap = Map<
   number,
@@ -179,7 +180,7 @@ export const HSelectImpl = component$<SelectProps<boolean> & InternalSelectProps
         [...items].find(([, item]) => item.value === highlightedValue)?.[0] ?? null;
     });
 
-    const isListboxOpenSig = useSignal<boolean>(false);
+    const isListboxOpenSig = useBoundSignal(props['bind:open'], false);
     const scrollOptions = givenScrollOptions ?? {
       behavior: 'smooth',
       block: 'center',
@@ -253,14 +254,6 @@ export const HSelectImpl = component$<SelectProps<boolean> & InternalSelectProps
           context.highlightedIndexSig.value = index;
         }
       }
-    });
-
-    useTask$(function reactiveUserOpen({ track }) {
-      const bindOpenSig = props['bind:open'];
-      if (!bindOpenSig) return;
-      track(() => bindOpenSig.value);
-
-      isListboxOpenSig.value = bindOpenSig.value ?? isListboxOpenSig.value;
     });
 
     useTask$(function onOpenChangeTask({ track }) {

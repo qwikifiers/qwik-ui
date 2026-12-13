@@ -12,6 +12,7 @@ import {
 import { CheckboxRoot } from '../checkbox/checkbox-root';
 import { DropdownItemProps } from './dropdown-item';
 import { useDropdownItem } from './use-dropdown-item';
+import { useBoundSignal } from '../../utils/bound-signal';
 
 export type DropdownCheckboxItemProps = {
   /**
@@ -28,16 +29,8 @@ export type DropdownCheckboxItemProps = {
 export const HDropdownCheckboxItem = component$((props: DropdownCheckboxItemProps) => {
   const { disabled, onChange$, closeOnSelect = false, ...rest } = props;
 
-  const checkedSig = useSignal<boolean>(false);
+  const checkedSig = useBoundSignal(props['bind:checked'], false);
   const checkboxRef = useSignal<HTMLDivElement>();
-
-  useTask$(function reactiveUserChecked({ track }) {
-    const bindCheckedSig = props['bind:checked'];
-    if (!bindCheckedSig) return;
-    track(() => bindCheckedSig.value);
-
-    checkedSig.value = bindCheckedSig.value ?? checkedSig.value;
-  });
 
   const notifiedCheckedSig = useSignal<boolean>();
 
