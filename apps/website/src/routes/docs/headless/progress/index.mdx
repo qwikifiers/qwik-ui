@@ -4,8 +4,20 @@ title: Qwik UI | Progress
 
 import { statusByComponent } from '~/_state/component-statuses';
 
-import { ShowcaseHero, ShowcaseMin, ShowcaseMax, ShowcaseComplete, ShowcaseIndeterminate, ShowcaseReactive, ShowcaseCsr } from './showcase-components';
-import { CodeSnippetBuildingBlocks, CodeSnippetIndeterminateCss, CodeSnippetProgressCss } from './code-snippets';
+import {
+  ShowcaseHero,
+  ShowcaseMin,
+  ShowcaseMax,
+  ShowcaseComplete,
+  ShowcaseIndeterminate,
+  ShowcaseReactive,
+  ShowcaseCsr,
+} from './showcase-components';
+import {
+  CodeSnippetBuildingBlocks,
+  CodeSnippetIndeterminateCss,
+  CodeSnippetProgressCss,
+} from './code-snippets';
 
 <StatusBanner status={statusByComponent.headless.Progress} />
 
@@ -157,10 +169,11 @@ Give each progress bar a name that says what is progressing: an `aria-label`, or
       description: 'Maximum value of the progress bar.',
     },
     {
-      name: 'getValueLabel',
-      type: 'function',
+      name: 'getValueLabel$',
+      type: 'QRL',
       description:
         'A function to get the accessible label for the current value. If not provided, the label will be shown as a percentage of the range.',
+      info: 'QRL<(value: number, max: number) => string>',
     },
     {
       name: 'bind:value',

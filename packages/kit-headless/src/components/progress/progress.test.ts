@@ -209,12 +209,11 @@ test.describe('A11y', () => {
     });
   });
 
-  test(`GIVEN a progress with a getValueLabel prop
+  test(`GIVEN a progress with a getValueLabel$ prop
         WHEN the value is 3 and the max is 10
         THEN aria-valuetext should be "3 of 10 files" instead of 30%`, async ({
     page,
   }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-value-label');
 
     await expect(d.getRoot()).toHaveAttribute('aria-valuetext', '3 of 10 files');

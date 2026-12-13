@@ -1,10 +1,12 @@
 import {
   PropsOf,
+  QRL,
   Signal,
   Slot,
   component$,
   useComputed$,
   useContextProvider,
+  useSignal,
   useTask$,
 } from '@builder.io/qwik';
 import { ProgressContext } from './progress-context';
@@ -22,7 +24,7 @@ type ProgressProps = {
   ['bind:value']?: Signal<number | null>;
 
   /** Callback to get the label for the current value. **/
-  getValueLabel?(value: number, max: number): string;
+  getValueLabel$?: QRL<(value: number, max: number) => string>;
 };
 
 export type ProgressState = 'indeterminate' | 'complete' | 'loading';
@@ -32,7 +34,7 @@ export const ProgressRoot = component$<ProgressProps & PropsOf<'div'>>((props) =
     value: _value,
     min: _min,
     max: _max,
-    getValueLabel: _getValueLabel,
+    getValueLabel$: _getValueLabel$,
     ...rest
   } = props;
 
@@ -58,13 +60,16 @@ export const ProgressRoot = component$<ProgressProps & PropsOf<'div'>>((props) =
     return isMaxFinite && isMaxGreaterThanMin && isValueValid;
   });
 
-  const valueLabelSig = useComputed$(() => {
-    const value = valueSig.value ?? minSig.value;
-    const range = maxSig.value - minSig.value;
-    if (props.getValueLabel) {
-      return props.getValueLabel(value, maxSig.value);
+  const valueLabelSig = useSignal('');
+  useTask$(async function computeValueLabel({ track }) {
+    const value = track(() => valueSig.value ?? minSig.value);
+    const min = track(() => minSig.value);
+    const max = track(() => maxSig.value);
+    if (props.getValueLabel$) {
+      valueLabelSig.value = await props.getValueLabel$(value, max);
+      return;
     }
-    return `${Math.round(((value - minSig.value) / range) * 100)}%`;
+    valueLabelSig.value = `${Math.round(((value - min) / (max - min)) * 100)}%`;
   });
 
   useTask$(function checkValidProgress({ track }) {
