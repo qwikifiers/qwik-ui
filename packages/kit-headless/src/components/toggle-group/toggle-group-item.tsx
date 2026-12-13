@@ -85,6 +85,13 @@ export const HToggleGroupItem = component$<ToggleGroupItemProps>((props) => {
     tabIndex: itemTabIndex,
   }));
 
+  useTask$(function joinGroupValueWhenPressed() {
+    if (!props.pressed || !rootApiContext.rootMultiple) return;
+    const pressedValues = rootApiContext.pressedValuesSig.value as string[];
+    if (pressedValues.includes(value)) return;
+    rootApiContext.pressedValuesSig.value = [...pressedValues, value];
+  });
+
   useTask$(async ({ track }) => {
     const pressedValue = track(() => rootApiContext.pressedValuesSig.value);
 
