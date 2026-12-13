@@ -22,7 +22,12 @@ export const HCollapsibleTrigger = component$<PropsOf<'button'>>(
         ref={context.triggerRef}
         disabled={context.isDisabledSig.value}
         data-disabled={context.isDisabledSig.value ? '' : undefined}
-        aria-disabled={context.isDisabledSig.value ? 'true' : 'false'}
+        aria-disabled={
+          context.isDisabledSig.value ||
+          (context.isOpenSig.value && context.collapsible === false)
+            ? 'true'
+            : 'false'
+        }
         data-open={context.isOpenSig.value ? '' : undefined}
         data-closed={!context.isOpenSig.value ? '' : undefined}
         aria-expanded={context.isOpenSig.value}

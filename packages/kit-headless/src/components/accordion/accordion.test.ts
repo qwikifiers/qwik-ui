@@ -342,7 +342,7 @@ test.describe('Non-collapsible', () => {
       const { driver: d } = await setup(page, 'test-non-collapsible');
       await d.openCollapsible('click', 0);
 
-      await d.getTriggerAt(0).click();
+      await d.getTriggerAt(0).click({ force: true });
       await expect(page.getByTestId('clicks')).toHaveText('Clicks: 2');
 
       await expect(d.getContentAt(0)).toBeVisible();
@@ -364,7 +364,6 @@ test.describe('Non-collapsible', () => {
 
     test(`WHEN the first item is opened
           THEN its trigger should have aria-disabled="true"`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'collapsible');
       await d.openCollapsible('click', 0);
 
