@@ -140,7 +140,6 @@ test.describe('Delay', () => {
           THEN the tooltip should still be hidden half a second later, then show`, async ({
       page,
     }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-delay');
 
       await d.getTrigger().hover();
@@ -164,7 +163,6 @@ test.describe('Delay', () => {
 
     test(`WHEN pressing Escape right after the tooltip shows
           THEN the tooltip should close`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-delay');
       await d.getTrigger().hover();
       await expect(d.getTooltip()).toBeVisible();
