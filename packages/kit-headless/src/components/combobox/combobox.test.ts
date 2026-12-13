@@ -658,7 +658,6 @@ test.describe('Disabled', () => {
   test(`GIVEN a combobox with the disabled prop on the root
         WHEN rendered
         THEN its input and trigger should be disabled`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-disabled-root');
 
     await expect(d.getInput()).toBeDisabled();
@@ -1121,7 +1120,6 @@ test.describe('A11y', () => {
 
     test(`WHEN rendered
           THEN the input should have aria-invalid="true"`, async ({ page }) => {
-      test.fail();
       await page.goto('/headless/combobox/test-invalid');
       const input = page
         .locator('[data-combobox-root]', { hasText: 'Invalid from the start' })
@@ -1149,7 +1147,6 @@ test.describe('A11y', () => {
         WHEN the form is submitted without a pick
         THEN the input should get data-invalid
         AND the message should describe the input`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'validation');
     const errorMessage = page.getByRole('alert');
 

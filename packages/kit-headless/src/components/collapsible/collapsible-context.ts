@@ -11,6 +11,6 @@ export interface CollapsibleContext {
   contentRef: Signal<HTMLElement | undefined>;
   contentHeightSig: Signal<number | null>;
   getContentDimensions$: QRL<() => void>;
-  disabled: boolean | undefined;
+  isDisabledSig: Signal<boolean>;
   collapsible?: boolean;
 }

@@ -449,7 +449,6 @@ test.describe('Reactive values', () => {
     test(`WHEN clicking the trigger of the open item
           THEN the item should close
           AND the bind:value signal should be null`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'reactive');
       await d.openCollapsible('click', 2);
       await expect(page.getByRole('paragraph')).toHaveText('Current open item: item-3');

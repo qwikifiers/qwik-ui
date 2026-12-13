@@ -282,7 +282,6 @@ test.describe('Disabled', () => {
   test(`GIVEN a collapsible
         WHEN its disabled prop changes to true after the page loads
         THEN the trigger should be disabled`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-disable');
 
     await page.getByRole('button', { name: 'Disable' }).click();
@@ -345,7 +344,6 @@ test.describe('Animations', () => {
         THEN --qwikui-collapsible-content-height should hold the new content height`, async ({
     page,
   }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-resize');
     await d.getTrigger().click();
     await expect(d.getContent()).toBeVisible();

@@ -1064,7 +1064,6 @@ test.describe('Autoplay', () => {
 
     test(`WHEN the component is visible and the user prefers reduced motion
           THEN it should stay on the first slide`, async ({ page }) => {
-      test.fail();
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const { driver: d } = await setup(page, 'test-player-visible');
 

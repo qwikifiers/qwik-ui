@@ -65,7 +65,6 @@ test.describe('Mouse Behavior', () => {
           THEN the menu should close and focus should go back to the trigger`, async ({
       page,
     }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'hero');
       await d.openDropdown('click');
 
@@ -352,7 +351,6 @@ test.describe('Keyboard Behavior', () => {
       test('WHEN it is opened with a click and Tab is pressed on the trigger THEN focus moves to the next field, not into the menu', async ({
         page,
       }) => {
-        test.fail();
         const { driver: d } = await setup(page, 'test-checkbox-tab');
         await d.openDropdown('click');
         await d.getTrigger().focus();
@@ -365,7 +363,6 @@ test.describe('Keyboard Behavior', () => {
       test('WHEN it is opened with the keyboard and Tab is pressed on an item THEN the menu closes and focus moves to the next field', async ({
         page,
       }) => {
-        test.fail();
         const { driver: d } = await setup(page, 'test-checkbox-tab');
         await d.openDropdown('Enter');
         await expect(d.getItem('Refresh')).toBeFocused();
@@ -504,7 +501,6 @@ test.describe('Keyboard Behavior', () => {
     test(`GIVEN a hero dropdown with a chosen option
           WHEN the menu reopens with the down arrow key
           THEN the first item should be highlighted`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'hero');
 
       await d.openDropdown('Enter');
@@ -643,7 +639,6 @@ test.describe('Keyboard Behavior', () => {
     test.describe('GIVEN an open dropdown with an onClick$ on its items', () => {
       test(`WHEN the Enter key is pressed on an item
             THEN its onClick$ should run once`, async ({ page }) => {
-        test.fail();
         const { driver: d } = await setup(page, 'test-item-actions');
         await d.openDropdown('Enter');
         await expect(d.getItem('Edit')).toBeFocused();
@@ -656,7 +651,6 @@ test.describe('Keyboard Behavior', () => {
 
       test(`WHEN the Space key is pressed on an item
             THEN its onClick$ should run once`, async ({ page }) => {
-        test.fail();
         const { driver: d } = await setup(page, 'test-item-actions');
         await d.openDropdown('Enter');
         await expect(d.getItem('Edit')).toBeFocused();
@@ -807,7 +801,6 @@ test.describe('Disabled', () => {
   test(`GIVEN an open dropdown with a disabled item
         WHEN the disabled item is clicked
         THEN nothing should happen`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-item-actions');
     await d.openDropdown('click');
 
@@ -822,7 +815,6 @@ test.describe('Disabled', () => {
   test(`GIVEN an open dropdown with a disabled radio group
         WHEN one of its items is clicked
         THEN its checked item should not change`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-radio-group');
     await d.openDropdown('click');
 
@@ -890,7 +882,6 @@ test.describe('Props', () => {
 
     test(`WHEN the menu is opened and closed with the trigger
           THEN bind:open should be true, then false`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-open-change');
 
       await d.getTrigger().click();
@@ -916,7 +907,6 @@ test.describe('Props', () => {
 
     test(`WHEN the item with bind:checked is clicked
           THEN bind:checked should be true`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-checkbox-item');
       await d.openDropdown('click');
 
@@ -954,7 +944,6 @@ test.describe('Props', () => {
 
     test(`WHEN the "develop" item is clicked
           THEN bind:value should be "develop"`, async ({ page }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'test-radio-group');
       await d.openDropdown('click');
 
@@ -1001,7 +990,6 @@ test.describe('A11y', () => {
     test(`THEN a checkbox item should have the menuitemcheckbox role with aria-checked`, async ({
       page,
     }) => {
-      test.fail();
       const { driver: d } = await setup(page, 'hero');
 
       await d.openDropdown('click');

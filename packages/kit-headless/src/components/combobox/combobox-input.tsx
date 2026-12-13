@@ -233,6 +233,8 @@ export const HComboboxInput = component$(
         aria-activedescendant={activeDescendantSig.value}
         aria-expanded={context.isExpandedSig.value}
         aria-required={context.required ? 'true' : undefined}
+        aria-invalid={context.isInvalidSig.value ? 'true' : undefined}
+        disabled={context.isDisabledSig.value}
         aria-controls={context.mode === 'inline' ? inlineId : panelId}
         aria-labelledby={labelId}
         aria-describedby={`${descriptionId} 

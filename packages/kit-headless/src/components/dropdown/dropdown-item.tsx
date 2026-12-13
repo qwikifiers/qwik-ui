@@ -49,7 +49,7 @@ export const HDropdownItem = component$((props: DropdownItemProps) => {
     <div
       {...rest}
       role="menuitem"
-      onClick$={[handleClick$, props.onClick$]}
+      onClick$={[handleClick$, disabled ? undefined : props.onClick$]}
       onKeyDown$={[handleKeyDownSync$, handleKeyDown$, props.onKeyDown$]}
       onPointerOver$={[handlePointerOver$, props.onPointerOver$]}
       tabIndex={-1}

@@ -54,6 +54,11 @@ export function useAutoplay(context: CarouselContext) {
   useTask$(function handleAutoplayProgress({ track }) {
     track(() => context.isAutoplaySig.value);
 
+    if (!isServer) {
+      isReducedMotionSig.value = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches;
+    }
     if (isReducedMotionSig.value) return;
 
     if (!context.isAutoplaySig.value) {
