@@ -3,13 +3,6 @@ import { expect, test, type Page } from '@playwright/test';
 import { createTestDriver } from './combobox.driver';
 import { centerOf, recordFormEvents, recordPressEvents } from '../../utils/test-utils';
 
-const reopenHighlightIssue = {
-  annotation: {
-    type: 'issue',
-    description: 'https://github.com/qwikifiers/qwik-ui/issues/1214',
-  },
-};
-
 async function setup(page: Page, exampleName: string) {
   await page.goto(`/headless/combobox/${exampleName}`);
 
@@ -367,38 +360,36 @@ test.describe('Keyboard Behavior', () => {
       });
     });
 
-    test.fixme(
-      `GIVEN a combobox with a selected value via mouse
+    test(`GIVEN a combobox with a selected value via mouse
           WHEN using the arrow keys to select another option
-          THEN the latest selected option should be highlighted when the menu is opened again`,
-      reopenHighlightIssue,
-      async ({ page }) => {
-        const { driver: d } = await setup(page, 'hero');
+          THEN the latest selected option should be highlighted when the menu is opened again`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'hero');
 
-        // initial mouse selection
-        await d.openListbox('click');
-        await d.getItemAt(2).click();
+      // initial mouse selection
+      await d.openListbox('click');
+      await d.getItemAt(2).click();
 
-        await d.openListbox('ArrowDown');
-        await expect(d.getItemAt(2)).toHaveAttribute('data-highlighted');
+      await d.openListbox('ArrowDown');
+      await expect(d.getItemAt(2)).toHaveAttribute('data-highlighted');
 
-        // selection via arrow keys
-        await expect(async () => {
-          await d.getInput().press('ArrowDown');
-          await expect(d.getItemAt(3)).toHaveAttribute('data-highlighted', {
-            timeout: 1000,
-          });
-        }).toPass();
+      // selection via arrow keys
+      await expect(async () => {
+        await d.getInput().press('ArrowDown');
+        await expect(d.getItemAt(3)).toHaveAttribute('data-highlighted', {
+          timeout: 1000,
+        });
+      }).toPass();
 
-        await d.getInput().press('Enter');
-        await expect(d.getItemAt(3)).toHaveAttribute('data-selected');
-        await expect(d.getListbox()).toBeHidden();
+      await d.getInput().press('Enter');
+      await expect(d.getItemAt(3)).toHaveAttribute('data-selected');
+      await expect(d.getListbox()).toBeHidden();
 
-        // latest selected option should be highlighted when the menu is opened again
-        await d.openListbox('ArrowDown');
-        await expect(d.getItemAt(3)).toHaveAttribute('data-highlighted');
-      },
-    );
+      // latest selected option should be highlighted when the menu is opened again
+      await d.openListbox('ArrowDown');
+      await expect(d.getItemAt(3)).toHaveAttribute('data-highlighted');
+    });
 
     test(`GIVEN a combobox with 100 options
           WHEN the up arrow key highlights an option out of view

@@ -99,7 +99,7 @@ export const HComboboxItem = component$((props: HComboboxItemProps) => {
     }
   });
 
-  const handlePointerOver$ = $(() => {
+  const handlePointerMove$ = $(() => {
     if (isDisabledSig.value) return;
 
     if (
@@ -194,7 +194,7 @@ export const HComboboxItem = component$((props: HComboboxItemProps) => {
       data-disabled={isDisabledSig.value ? '' : undefined}
       data-selected={isSelectedSig.value ? '' : undefined}
       data-highlighted={isHighlightedSig.value ? '' : undefined}
-      onPointerOver$={[handlePointerOver$, props.onPointerOver$]}
+      onPointerMove$={[handlePointerMove$, props.onPointerMove$]}
       onFocus$={[handleFocus$, props.onFocus$]}
       aria-labelledby={itemLabelId}
       data-item
