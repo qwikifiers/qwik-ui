@@ -45,8 +45,20 @@ export const HTooltipTrigger = component$((props: PropsOf<'button'>) => {
 
   const setTooltipOpen$ = $(() => {
     clearTimeoutIfExists(closeTimeout);
-    showPopover();
-    setTooltipState(true, 'opening', openTimeout);
+    if (openTimeout.value || context.state.value === 'open') return;
+
+    const open = () => {
+      openTimeout.value = undefined;
+      context.state.value = 'open';
+      showPopover();
+    };
+
+    if (context.delayDuration > 0) {
+      context.state.value = 'opening';
+      openTimeout.value = window.setTimeout(open, context.delayDuration);
+    } else {
+      open();
+    }
   });
 
   const setTooltipClosed$ = $(() => {
