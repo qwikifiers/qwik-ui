@@ -3,12 +3,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createTestDriver } from './checkbox.driver';
 
-const checklistIssue = {
-  annotation: {
-    type: 'issue',
-    description: 'https://github.com/qwikifiers/qwik-ui/issues/1213',
-  },
-};
 async function setup(page: Page, exampleName: string) {
   await page.goto(`/headless/checkbox/${exampleName}`);
 
@@ -286,63 +280,55 @@ test.describe('Checklist', () => {
       await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'false');
     });
 
-    test.fixme(
-      `WHEN both items are clicked
+    test(`WHEN both items are clicked
           THEN the Select All checkbox should be checked
-          and show its indicator`,
-      checklistIssue,
-      async ({ page }) => {
-        const exampleName = 'test-list';
-        const { driver: d } = await setup(page, exampleName);
-        await expect(d.getSelectAllIndicator()).toBeHidden();
-        await d.getCheckbox().nth(1).click();
-        await expect(d.getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'true');
-        await d.getCheckbox().nth(2).click();
-        await expect(d.getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'true');
-        await expect(d.getTriCheckbox()).toHaveAttribute('aria-checked', 'true');
-        await expect(d.getSelectAllIndicator()).toBeVisible();
-      },
-    );
+          and show its indicator`, async ({ page }) => {
+      const exampleName = 'test-list';
+      const { driver: d } = await setup(page, exampleName);
+      await expect(d.getSelectAllIndicator()).toBeHidden();
+      await d.getCheckbox().nth(1).click();
+      await expect(d.getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'true');
+      await d.getCheckbox().nth(2).click();
+      await expect(d.getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'true');
+      await expect(d.getTriCheckbox()).toHaveAttribute('aria-checked', 'true');
+      await expect(d.getSelectAllIndicator()).toBeVisible();
+    });
 
     // TODO: reme two part of test by adding new test file
-    test.fixme(
-      `WHEN the checklist's checkbox is checked twice using space
-          THEN all checkboxes should go from aria-checked true to aria-checked false`,
-      checklistIssue,
-      async ({ page }) => {
-        const exampleName = 'test-list';
-        const { getTriCheckbox, getCheckbox } = await setup(page, exampleName);
-        await expect(getTriCheckbox()).toBeVisible();
-        await getTriCheckbox().press(' ');
-        await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'true');
-        await expect(getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'true');
-        await expect(getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'true');
-        await getTriCheckbox().press(' ');
-        await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'false');
-        await expect(getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'false');
-        await expect(getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'false');
-      },
-    );
+    test(`WHEN the checklist's checkbox is checked twice using space
+          THEN all checkboxes should go from aria-checked true to aria-checked false`, async ({
+      page,
+    }) => {
+      const exampleName = 'test-list';
+      const { getTriCheckbox, getCheckbox } = await setup(page, exampleName);
+      await expect(getTriCheckbox()).toBeVisible();
+      await getTriCheckbox().press(' ');
+      await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'true');
+      await expect(getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'true');
+      await expect(getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'true');
+      await getTriCheckbox().press(' ');
+      await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'false');
+      await expect(getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'false');
+      await expect(getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'false');
+    });
 
     // TODO: reme two part of test by adding new test file
-    test.fixme(
-      `WHEN the checklist's checkbox is checked twice using click
-          THEN all checkboxes should go from aria-checked true to aria-checked false`,
-      checklistIssue,
-      async ({ page }) => {
-        const exampleName = 'test-list';
-        const { getTriCheckbox, getCheckbox } = await setup(page, exampleName);
-        await expect(getTriCheckbox()).toBeVisible();
-        await getTriCheckbox().click();
-        await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'true');
-        await expect(getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'true');
-        await expect(getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'true');
-        await getTriCheckbox().click();
-        await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'false');
-        await expect(getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'false');
-        await expect(getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'false');
-      },
-    );
+    test(`WHEN the checklist's checkbox is checked twice using click
+          THEN all checkboxes should go from aria-checked true to aria-checked false`, async ({
+      page,
+    }) => {
+      const exampleName = 'test-list';
+      const { getTriCheckbox, getCheckbox } = await setup(page, exampleName);
+      await expect(getTriCheckbox()).toBeVisible();
+      await getTriCheckbox().click();
+      await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'true');
+      await expect(getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'true');
+      await expect(getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'true');
+      await getTriCheckbox().click();
+      await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'false');
+      await expect(getCheckbox().nth(1)).toHaveAttribute('aria-checked', 'false');
+      await expect(getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'false');
+    });
   });
 
   test.describe('GIVEN a checklist with the first of two items checked', () => {
@@ -355,16 +341,14 @@ test.describe('Checklist', () => {
       await expect(d.getCheckbox().nth(2)).toHaveAttribute('aria-checked', 'false');
     });
 
-    test.fixme(
-      `WHEN the checklist renders
-          THEN the Select All checkbox should have aria-checked mixed`,
-      checklistIssue,
-      async ({ page }) => {
-        const exampleName = 'test-controlled-list-falses';
-        const { getTriCheckbox } = await setup(page, exampleName);
-        await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'mixed');
-      },
-    );
+    test(`WHEN the checklist renders
+          THEN the Select All checkbox should have aria-checked mixed`, async ({
+      page,
+    }) => {
+      const exampleName = 'test-controlled-list-falses';
+      const { getTriCheckbox } = await setup(page, exampleName);
+      await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'mixed');
+    });
   });
 
   test.describe('GIVEN a checklist with all items checked', () => {
@@ -396,21 +380,17 @@ test.describe('Checklist', () => {
       }
     });
 
-    // Not using mixed yet
-    // ONE CHILD UNCHECKED
-    test.fixme(
-      `WHEN the first item is unchecked
-          THEN the Select All checkbox should have aria-checked mixed`,
-      checklistIssue,
-      async ({ page }) => {
-        const exampleName = 'test-controlled-list-true';
-        const { getTriCheckbox, getCheckbox } = await setup(page, exampleName);
-        const firstItem = getCheckbox().nth(1);
-        await firstItem.click();
-        await expect(firstItem).toHaveAttribute('aria-checked', 'false');
-        await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'mixed');
-      },
-    );
+    test(`WHEN the first item is unchecked
+          THEN the Select All checkbox should have aria-checked mixed`, async ({
+      page,
+    }) => {
+      const exampleName = 'test-controlled-list-true';
+      const { getTriCheckbox, getCheckbox } = await setup(page, exampleName);
+      const firstItem = getCheckbox().nth(1);
+      await firstItem.click();
+      await expect(firstItem).toHaveAttribute('aria-checked', 'false');
+      await expect(getTriCheckbox()).toHaveAttribute('aria-checked', 'mixed');
+    });
   });
 
   //   test(`GIVEN a mixed checklist
