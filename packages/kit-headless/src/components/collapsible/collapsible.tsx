@@ -81,9 +81,7 @@ export const HCollapsible = component$((props: CollapsibleProps) => {
       );
     }
 
-    if (contentHeightSig.value === null) {
-      contentHeightSig.value = await getHiddenHeight(contentRef.value);
-    }
+    contentHeightSig.value = await getHiddenHeight(contentRef.value);
 
     if (contentHeightSig.value !== 0) {
       contentRef.value.style.setProperty(

@@ -344,7 +344,6 @@ test.describe('Animations', () => {
         THEN --qwikui-collapsible-content-height should hold the new content height`, async ({
     page,
   }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-resize');
     await d.getTrigger().click();
     await expect(d.getContent()).toBeVisible();
