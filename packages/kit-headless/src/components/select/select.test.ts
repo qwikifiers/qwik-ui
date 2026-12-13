@@ -496,6 +496,26 @@ test.describe('Keyboard Behavior', () => {
       await expect(d.getItemAt(1)).toHaveAttribute('data-highlighted');
     });
 
+    test(`GIVEN a hero select with an option picked with the mouse, then another with the keyboard
+          WHEN the listbox reopens under the resting mouse pointer
+          THEN the option picked last should stay highlighted`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await d.openListbox('click');
+      await d.getItemAt(1).click();
+      await expect(d.getListbox()).toBeHidden();
+      await d.openListbox('Enter');
+      await d.getHighlightedItem().press('ArrowDown');
+      await expect(d.getItemAt(2)).toHaveAttribute('data-highlighted');
+      await d.getHighlightedItem().press('Enter');
+      await expect(d.getListbox()).toBeHidden();
+
+      await d.openListbox('Enter');
+      await page.waitForTimeout(500);
+
+      await expect(d.getItemAt(2)).toHaveAttribute('data-highlighted');
+      await expect(d.getItemAt(1)).not.toHaveAttribute('data-highlighted');
+    });
+
     test(`GIVEN an open select with multiple groups and a scrollable listbox
           AND the last option is not visible
           WHEN the end key is pressed

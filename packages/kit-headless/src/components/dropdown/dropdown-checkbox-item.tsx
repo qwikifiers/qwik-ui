@@ -59,7 +59,7 @@ export const HDropdownCheckboxItem = component$((props: DropdownCheckboxItemProp
   const {
     handleClick$,
     handleKeyDown$,
-    handlePointerOver$,
+    handlePointerMove$,
     itemId,
     itemRef,
     isHighlightedSig,
@@ -79,7 +79,8 @@ export const HDropdownCheckboxItem = component$((props: DropdownCheckboxItemProp
       tabIndex={-1}
       id={itemId}
       onKeyDown$={[handleKeyDownSync$, handleKeyDown$, props.onKeyDown$]}
-      onPointerOver$={[handlePointerOver$, props.onPointerOver$]}
+      onPointerMove$={[handlePointerMove$, props.onPointerMove$]}
+      onPointerOver$={props.onPointerOver$}
       ref={itemRef}
       role="menuitemcheckbox"
       aria-disabled={disabled === true ? 'true' : 'false'}

@@ -100,7 +100,7 @@ export function useDropdownItem(props: useDropdownItemProps) {
     }
   });
 
-  const handlePointerOver$ = $(() => {
+  const handlePointerMove$ = $(() => {
     if (disabled) return;
 
     if (localIndexSig.value !== null) {
@@ -162,7 +162,7 @@ export function useDropdownItem(props: useDropdownItemProps) {
   return {
     handleKeyDown$,
     handleClick$,
-    handlePointerOver$,
+    handlePointerMove$,
     itemId,
     itemRef,
     isHighlightedSig,

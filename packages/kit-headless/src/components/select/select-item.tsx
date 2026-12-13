@@ -152,7 +152,7 @@ export const HSelectItem = component$<SelectItemProps>((props) => {
     }
   });
 
-  const handlePointerOver$ = $(() => {
+  const handlePointerMove$ = $(() => {
     if (disabled) return;
 
     if (_index !== undefined) {
@@ -273,7 +273,7 @@ export const HSelectItem = component$<SelectItemProps>((props) => {
       id={itemId}
       onClick$={[handleClick$, props.onClick$]}
       onKeyDown$={[handleKeyDownSync$, handleKeyDown$, props.onKeyDown$]}
-      onPointerOver$={[handlePointerOver$, props.onPointerOver$]}
+      onPointerMove$={[handlePointerMove$, props.onPointerMove$]}
       ref={itemRef}
       tabIndex={-1}
       aria-selected={isSelectedSig.value}

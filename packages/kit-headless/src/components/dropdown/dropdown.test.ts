@@ -518,6 +518,21 @@ test.describe('Keyboard Behavior', () => {
       await expect(d.getItemAt(0)).toBeFocused();
     });
 
+    test(`GIVEN a hero dropdown whose second item was clicked
+          WHEN the menu reopens with the keyboard under the resting mouse pointer
+          THEN the first item should stay highlighted`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await d.openDropdown('click');
+      await d.getItemAt(1).click();
+      await expect(d.getPopover()).toBeHidden();
+
+      await d.openDropdown('Enter');
+      await page.waitForTimeout(500);
+
+      await expect(d.getItemAt(0)).toHaveAttribute('data-highlighted');
+      await expect(d.getItemAt(1)).not.toHaveAttribute('data-highlighted');
+    });
+
     test(`GIVEN an open scrolling menu
           WHEN pressing the end key
           THEN the last item should be highlighted and scrolled into view`, async ({
