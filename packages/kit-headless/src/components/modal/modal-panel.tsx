@@ -79,7 +79,7 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
   });
 
   const closeOnBackdropClick$ = $(async (e: MouseEvent) => {
-    if (context.alert === true || context.closeOnBackdropClick === false) {
+    if (context.alert === true || context.closeOnBackdropClickSig.value === false) {
       return;
     }
 

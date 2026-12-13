@@ -63,7 +63,7 @@ export const HCollapsibleContent = component$((props: CollapsibleContentProps) =
       ref={context.contentRef}
       id={contentId}
       data-collapsible-content
-      data-disabled={context.disabled ? '' : undefined}
+      data-disabled={context.isDisabledSig.value ? '' : undefined}
       onAnimationEnd$={[hideContent$, props.onAnimationEnd$]}
       onTransitionEnd$={[hideContent$, props.onTransitionEnd$]}
       hidden={isAnimatedSig.value ? isHiddenSig.value : !context.isOpenSig.value}

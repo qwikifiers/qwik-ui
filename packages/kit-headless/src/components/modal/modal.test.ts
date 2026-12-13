@@ -66,7 +66,6 @@ test.describe('Mouse Behavior', () => {
   test(`GIVEN an open modal whose closeOnBackdropClick turned false after the page loaded
         WHEN clicking the backdrop
         THEN leave the modal open`, async ({ page }) => {
-    test.fail();
     const { driver: d } = await setup(page, 'test-backdrop-close-toggle');
     await page.getByRole('button', { name: 'backdrop closes: true' }).click();
     await expect(

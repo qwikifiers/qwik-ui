@@ -45,6 +45,11 @@ export const HCollapsible = component$((props: CollapsibleProps) => {
   const defaultOpenSig = useSignal<boolean>(open ?? false);
   const isOpenSig = givenIsOpenSig ?? defaultOpenSig;
 
+  const isDisabledSig = useSignal<boolean>(!!disabled);
+  useTask$(function followDisabled({ track }) {
+    isDisabledSig.value = !!track(() => props.disabled);
+  });
+
   const defaultTriggerRef = useSignal<HTMLButtonElement>();
   const triggerRef = givenTriggerRef ?? defaultTriggerRef;
   const contentRef = useSignal<HTMLElement>();
@@ -103,7 +108,7 @@ export const HCollapsible = component$((props: CollapsibleProps) => {
     contentRef,
     contentHeightSig,
     getContentDimensions$,
-    disabled,
+    isDisabledSig,
     collapsible,
   };
 
@@ -113,7 +118,7 @@ export const HCollapsible = component$((props: CollapsibleProps) => {
     <div
       id={itemId}
       data-collapsible
-      data-disabled={context.disabled ? '' : undefined}
+      data-disabled={context.isDisabledSig.value ? '' : undefined}
       // Workaround: Qwik v1 only drops this server attribute when null.
       data-open={context.isOpenSig.value ? '' : null}
       data-closed={!context.isOpenSig.value ? '' : null}
