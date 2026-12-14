@@ -288,6 +288,37 @@ test.describe('Keyboard Behavior', () => {
         await expect(page.getByRole('dialog')).toBeVisible();
       });
 
+      test('WHEN Escape is pressed on an item THEN focus goes back to the trigger, inside the modal', async ({
+        page,
+      }) => {
+        await page.goto('/headless/dropdown/test-in-modal');
+        await page.getByRole('button', { name: 'Open modal' }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        const d = createTestDriver(page.getByRole('dialog'));
+        await d.openDropdown('Enter');
+        await expect(d.getHighlightedItem()).toBeFocused();
+
+        await page.keyboard.press('Escape');
+
+        await expect(d.getPopover()).toBeHidden();
+        await expect(d.getTrigger()).toBeFocused();
+      });
+
+      test('WHEN an item is clicked THEN focus goes back to the trigger, inside the modal', async ({
+        page,
+      }) => {
+        await page.goto('/headless/dropdown/test-in-modal');
+        await page.getByRole('button', { name: 'Open modal' }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        const d = createTestDriver(page.getByRole('dialog'));
+        await d.openDropdown('click');
+
+        await page.getByRole('menuitem', { name: 'Edit' }).click();
+
+        await expect(d.getPopover()).toBeHidden();
+        await expect(d.getTrigger()).toBeFocused();
+      });
+
       test('WHEN Escape is pressed on the trigger of an open dropdown THEN it closes only the menu', async ({
         page,
       }) => {

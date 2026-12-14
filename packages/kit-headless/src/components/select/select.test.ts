@@ -298,6 +298,38 @@ test.describe('Keyboard Behavior', () => {
         await expect(page.getByRole('dialog')).toBeVisible();
       });
 
+      test('WHEN Escape is pressed on an option THEN focus goes back to the trigger, inside the modal', async ({
+        page,
+      }) => {
+        await page.goto('/headless/select/test-in-modal');
+        await page.getByRole('button', { name: 'Open modal' }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        const d = createTestDriver(page.getByRole('dialog'));
+        await d.openListbox('click');
+        await page.keyboard.press('ArrowDown');
+        await expect(d.getHighlightedItem()).toBeFocused();
+
+        await page.keyboard.press('Escape');
+
+        await expect(d.getListbox()).toBeHidden();
+        await expect(d.getTrigger()).toBeFocused();
+      });
+
+      test('WHEN an option is picked THEN focus goes back to the trigger, inside the modal', async ({
+        page,
+      }) => {
+        await page.goto('/headless/select/test-in-modal');
+        await page.getByRole('button', { name: 'Open modal' }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        const d = createTestDriver(page.getByRole('dialog'));
+        await d.openListbox('click');
+
+        await page.getByRole('option', { name: 'Ryan' }).click();
+
+        await expect(d.getListbox()).toBeHidden();
+        await expect(d.getTrigger()).toBeFocused();
+      });
+
       test('WHEN a second Escape is pressed THEN the modal closes', async ({ page }) => {
         await page.goto('/headless/select/test-in-modal');
         await page.getByRole('button', { name: 'Open modal' }).click();

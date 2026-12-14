@@ -134,6 +134,36 @@ test.describe('Mouse Behavior', () => {
 
       await expect(d.getModal()).toBeVisible();
     });
+
+    test(`WHEN clicking the backdrop
+          THEN give focus back to the trigger`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'hero');
+      await d.openModal();
+
+      await page.mouse.click(0, 0);
+
+      await expect(d.getModal()).toBeHidden();
+      await expect(d.getTrigger()).toBeFocused();
+    });
+  });
+
+  test.describe('GIVEN a modal stacked on top of another open modal', () => {
+    test(`WHEN clicking its backdrop
+          THEN give focus back to its trigger, in the modal underneath`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'stacked');
+      await d.openModal();
+      const stackedTrigger = d.getModal().getByRole('button', { name: 'Open Modal' });
+      await stackedTrigger.click();
+      const stackedModal = page.getByRole('dialog', { name: 'I am a stacked Modal' });
+      await expect(stackedModal).toBeVisible();
+
+      await page.mouse.click(0, 0);
+
+      await expect(stackedModal).toBeHidden();
+      await expect(stackedTrigger).toBeFocused();
+    });
   });
 });
 

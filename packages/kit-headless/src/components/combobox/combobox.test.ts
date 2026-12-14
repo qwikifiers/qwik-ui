@@ -245,6 +245,20 @@ test.describe('Keyboard Behavior', () => {
         await expect(page.getByRole('dialog')).toBeVisible();
       });
 
+      test(`WHEN pressing Escape
+            THEN focus should stay in the input, inside the modal`, async ({ page }) => {
+        await page.goto('/headless/combobox/test-in-modal');
+        await page.getByRole('button', { name: 'Open modal' }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        const d = createTestDriver(page.getByRole('dialog'));
+        await d.openListbox('ArrowDown');
+
+        await page.keyboard.press('Escape');
+
+        await expect(d.getListbox()).toBeHidden();
+        await expect(d.getInput()).toBeFocused();
+      });
+
       test(`WHEN pressing Escape a second time
             THEN the modal around the combobox should close`, async ({ page }) => {
         await page.goto('/headless/combobox/test-in-modal');

@@ -411,6 +411,24 @@ test.describe('Keyboard Behavior', () => {
       await expect(page.getByRole('dialog')).toBeVisible();
     });
 
+    test('WHEN pressing Escape inside the panel THEN focus goes back to the popover trigger, inside the modal', async ({
+      page,
+    }) => {
+      await page.goto('/headless/popover/test-in-modal');
+      await page.getByRole('button', { name: 'Open modal' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      const trigger = page.getByRole('button', { name: 'Open popover', exact: true });
+      await trigger.click();
+      const panel = page.locator('[popover]', { hasText: 'Inside popover' });
+      await expect(panel).toBeVisible();
+      await page.getByRole('button', { name: 'Inside popover' }).focus();
+
+      await page.keyboard.press('Escape');
+
+      await expect(panel).toBeHidden();
+      await expect(trigger).toBeFocused();
+    });
+
     test('WHEN pressing Escape a second time THEN it closes the modal around the popover', async ({
       page,
     }) => {
@@ -587,6 +605,42 @@ test.describe('Keyboard Behavior', () => {
         page.getByRole('button', { name: 'Open manual popover' }),
       ).toBeVisible();
       await expect(page.getByRole('dialog')).toBeVisible();
+    });
+
+    test('WHEN pressing Escape with a Select list open inside it THEN focus goes back to the Select trigger, inside the popover', async ({
+      page,
+    }) => {
+      await page.goto('/headless/popover/test-nested-in-modal');
+      await page.getByRole('button', { name: 'Open modal' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.getByRole('button', { name: 'Open popover', exact: true }).click();
+      const selectTrigger = page.getByRole('combobox');
+      await selectTrigger.focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('option', { name: 'Apple' })).toBeFocused();
+
+      await page.keyboard.press('Escape');
+
+      await expect(page.getByRole('listbox')).toBeHidden();
+      await expect(selectTrigger).toBeFocused();
+    });
+
+    test('WHEN pressing Escape with a Dropdown menu open inside it THEN focus goes back to the Dropdown trigger, inside the popover', async ({
+      page,
+    }) => {
+      await page.goto('/headless/popover/test-nested-in-modal');
+      await page.getByRole('button', { name: 'Open modal' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.getByRole('button', { name: 'Open popover', exact: true }).click();
+      const dropdownTrigger = page.getByRole('button', { name: 'Actions' });
+      await dropdownTrigger.focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('menuitem', { name: 'Copy' })).toBeFocused();
+
+      await page.keyboard.press('Escape');
+
+      await expect(page.getByRole('menu')).toBeHidden();
+      await expect(dropdownTrigger).toBeFocused();
     });
   });
 
