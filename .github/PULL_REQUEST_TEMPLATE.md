@@ -1,3 +1,10 @@
+# Summary
+
+<!--
+One sentence each: the issue, the fix, and its impact and risks.
+Add a small table or code snippet when it shows the change better: a measured change, or the code users write before and after.
+-->
+
 # What is it?
 
 - [ ] Feature / enhancement
@@ -5,9 +12,12 @@
 - [ ] Docs / tests
 - [ ] Other
 
-# Why is it needed?
+# Description
 
-<!-- Please link to an issue or describe why did you create this PR -->
+<!--
+* A minimal code example of the change, and the tests that cover it
+* Link the issues it fixes with `fixes #1234`
+-->
 
 # Checklist:
 
