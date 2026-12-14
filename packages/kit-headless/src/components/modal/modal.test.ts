@@ -176,6 +176,42 @@ test.describe('Keyboard Behavior', () => {
       await expect(d.getTrigger()).toBeFocused();
     });
   });
+
+  test.describe('GIVEN a modal stacked on top of another open modal', () => {
+    test(`WHEN pressing the escape key
+          THEN give focus back to its trigger, in the modal underneath`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'stacked');
+      await d.openModal();
+      const stackedTrigger = d.getModal().getByRole('button', { name: 'Open Modal' });
+      await stackedTrigger.click();
+      const stackedModal = page.getByRole('dialog', { name: 'I am a stacked Modal' });
+      await expect(stackedModal).toBeVisible();
+
+      await page.keyboard.press('Escape');
+
+      await expect(stackedModal).toBeHidden();
+      await expect(stackedTrigger).toBeFocused();
+    });
+
+    test(`WHEN pressing enter on its Modal.Close button
+          THEN give focus back to its trigger, in the modal underneath`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'stacked');
+      await d.openModal();
+      const stackedTrigger = d.getModal().getByRole('button', { name: 'Open Modal' });
+      await stackedTrigger.click();
+      const stackedModal = page.getByRole('dialog', { name: 'I am a stacked Modal' });
+      await expect(stackedModal).toBeVisible();
+
+      await stackedModal.getByRole('button', { name: 'Close Modal' }).press('Enter');
+
+      await expect(stackedModal).toBeHidden();
+      await expect(stackedTrigger).toBeFocused();
+    });
+  });
 });
 
 test.describe('Scroll locking', () => {
