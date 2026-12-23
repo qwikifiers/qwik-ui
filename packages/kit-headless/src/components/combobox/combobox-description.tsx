@@ -1,7 +1,7 @@
 import { PropsOf, Slot, component$, useContext } from '@builder.io/qwik';
 import { comboboxContextId } from './combobox-context';
 
-type HComboboxDescriptionProps = PropsOf<'div'>;
+type HComboboxDescriptionProps = Omit<PropsOf<'div'>, 'id'>;
 
 export const HComboboxDescription = component$((props: HComboboxDescriptionProps) => {
   const context = useContext(comboboxContextId);
@@ -9,9 +9,9 @@ export const HComboboxDescription = component$((props: HComboboxDescriptionProps
 
   return (
     <div
-      id={descriptionId}
       data-disabled={context.isDisabledSig.value ? '' : undefined}
       {...props}
+      id={descriptionId}
     >
       <Slot />
     </div>

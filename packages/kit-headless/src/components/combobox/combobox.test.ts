@@ -1093,6 +1093,16 @@ test.describe('A11y', () => {
     });
   });
 
+  test(`GIVEN a combobox whose label, description and error message get an id anyway, from untyped code
+        WHEN it renders
+        THEN they should still name and describe the input`, async ({ page }) => {
+    await setup(page, 'test-untyped-ids');
+    const input = page.getByRole('combobox');
+
+    await expect(input).toHaveAccessibleName('Users');
+    await expect(input).toHaveAccessibleDescription('Who gets the mail Pick a user');
+  });
+
   test(`GIVEN a combobox with groups
         WHEN the listbox opens
         THEN each group should be named by its own label`, async ({ page }) => {

@@ -8,7 +8,7 @@ import {
 
 import SelectContextId from './select-context';
 
-type SelectValueProps = PropsOf<'span'> & {
+type SelectValueProps = Omit<PropsOf<'span'>, 'id'> & {
   /**
    * Optional text displayed when no option is selected.
    */
@@ -37,11 +37,11 @@ export const HSelectDisplayValue = component$((props: SelectValueProps) => {
 
   return (
     <span
-      id={valueId}
       data-open={context.isListboxOpenSig.value ? '' : undefined}
       data-closed={!context.isListboxOpenSig.value ? '' : undefined}
       data-value
       {...rest}
+      id={valueId}
     >
       {displayStrSig.value}
     </span>

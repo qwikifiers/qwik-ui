@@ -30,3 +30,28 @@ export const ASelectBindDisplayValueTakesASignalThatStartsWithNoValue = componen
   const displayValue = useSignal<string>();
   return <Select.Root bind:displayValue={displayValue}></Select.Root>;
 });
+
+export const ASelectLabelRejectsAnId = component$(() => (
+  // @ts-expect-error the Select needs its own id on this part
+  <Select.Label id="own" />
+));
+
+export const ASelectDisplayValueRejectsAnId = component$(() => (
+  // @ts-expect-error the Select needs its own id on this part
+  <Select.DisplayValue id="own" />
+));
+
+export const ASelectDescriptionRejectsAnId = component$(() => (
+  // @ts-expect-error the Select needs its own id on this part
+  <Select.Description id="own" />
+));
+
+export const AnSelectErrorMessageRejectsAnId = component$(() => (
+  // @ts-expect-error the Select needs its own id on this part
+  <Select.ErrorMessage id="own" />
+));
+
+export const ASelectGroupLabelRejectsAnId = component$(() => (
+  // @ts-expect-error the Select needs its own id on this part
+  <Select.GroupLabel id="own" />
+));

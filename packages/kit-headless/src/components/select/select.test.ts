@@ -1453,6 +1453,16 @@ test.describe('A11y', () => {
     });
   });
 
+  test('GIVEN a select whose label, value, description and error message get an id anyway, from untyped code WHEN it renders THEN they still name and describe the trigger', async ({
+    page,
+  }) => {
+    await setup(page, 'test-untyped-ids');
+    const trigger = page.getByRole('combobox');
+
+    await expect(trigger).toHaveAccessibleName('Pick one Users');
+    await expect(trigger).toHaveAccessibleDescription('Who gets the mail Pick a user');
+  });
+
   test('GIVEN a select without a label WHEN nothing is picked THEN the display value names the trigger', async ({
     page,
   }) => {

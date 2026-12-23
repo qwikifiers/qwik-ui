@@ -3,7 +3,7 @@ import { comboboxContextId } from './combobox-context';
 import { Label } from '../label';
 import { useCombinedRef } from '../../hooks/combined-refs';
 
-type HComboboxLabelProps = PropsOf<'label'>;
+type HComboboxLabelProps = Omit<PropsOf<'label'>, 'id'>;
 
 export const HComboboxLabel = component$((props: HComboboxLabelProps) => {
   const context = useContext(comboboxContextId);
@@ -16,7 +16,7 @@ export const HComboboxLabel = component$((props: HComboboxLabelProps) => {
   });
 
   return (
-    <Label onClick$={handleClick$} id={labelId} ref={labelRef} {...props}>
+    <Label onClick$={handleClick$} ref={labelRef} {...props} id={labelId}>
       <Slot />
     </Label>
   );
