@@ -58,6 +58,100 @@ test.describe('Mouse Behavior', () => {
   });
 });
 
+test.describe('Touch Behavior', () => {
+  test.use({ hasTouch: true });
+
+  test.describe('GIVEN a closed tooltip', () => {
+    test(`WHEN tapping the trigger
+          THEN the tooltip should open and stay open`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'basic');
+
+      await d.getTrigger().tap();
+
+      await expect(d.getTooltip()).toBeVisible();
+      await page.waitForTimeout(500);
+      await expect(d.getTooltip()).toBeVisible();
+    });
+
+    test(`WHEN tapping the trigger, then elsewhere, then the trigger again
+          THEN the tooltip should open, close, then open and stay open`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'basic');
+      await d.getTrigger().tap();
+      await expect(d.getTooltip()).toBeVisible();
+      await page.touchscreen.tap(300, 600);
+      await expect(d.getTooltip()).toBeHidden();
+
+      await d.getTrigger().tap();
+
+      await expect(d.getTooltip()).toBeVisible();
+      await page.waitForTimeout(500);
+      await expect(d.getTooltip()).toBeVisible();
+    });
+  });
+
+  test(`GIVEN a tooltip opened with a tap
+        WHEN tapping the trigger again
+        THEN the tooltip should close`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'basic');
+    await d.getTrigger().tap();
+    await expect(d.getTooltip()).toBeVisible();
+
+    await d.getTrigger().tap();
+
+    await expect(d.getTooltip()).toBeHidden();
+  });
+
+  test(`GIVEN a tooltip opened with a tap
+        WHEN the browser then says the mouse left, as Chrome does on touch laptops
+        THEN the tooltip should stay open`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'basic');
+    await d.getTrigger().tap();
+    await expect(d.getTooltip()).toBeVisible();
+
+    await d.getTrigger().dispatchEvent('mouseleave');
+    await page.waitForTimeout(500);
+
+    await expect(d.getTooltip()).toBeVisible();
+  });
+
+  test(`GIVEN a tooltip opened with a tap
+        WHEN tapping an empty spot on an iPhone, which sends no mouse or focus event
+        THEN the tooltip should close`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'basic');
+    await d.getTrigger().tap();
+    await expect(d.getTooltip()).toBeVisible();
+
+    await page.locator('body').dispatchEvent('pointerdown', { pointerType: 'touch' });
+
+    await expect(d.getTooltip()).toBeHidden();
+  });
+
+  test(`GIVEN a closed tooltip
+        WHEN tapping the trigger on an iPhone that still counts it as hovered, which sends no mouse or focus event
+        THEN the tooltip should open`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'basic');
+
+    await d.getTrigger().dispatchEvent('pointerdown', { pointerType: 'touch' });
+    await d.getTrigger().dispatchEvent('click');
+
+    await expect(d.getTooltip()).toBeVisible();
+  });
+
+  test(`GIVEN a tooltip with delayDuration set to 1000ms
+        WHEN tapping the trigger
+        THEN the tooltip should show once the delay ends`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-delay');
+
+    await d.getTrigger().tap();
+    await page.waitForTimeout(500);
+    await expect(d.getTooltip()).toBeHidden();
+
+    await expect(d.getTooltip()).toBeVisible();
+  });
+});
+
 test.describe('Keyboard Behavior', () => {
   test(`GIVEN an open tooltip
         WHEN focusing on the trigger and pressing the 'Escape' key

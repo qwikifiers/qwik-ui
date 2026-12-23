@@ -52,9 +52,7 @@ import { Tooltip } from '@qwik-ui/headless';
 export default component$(() => {
   return (
     <Tooltip.Root delayDuration={800} gutter={4} flip placement="top">
-      <Tooltip.Trigger>
-        <button>Hover or Focus me</button>
-      </Tooltip.Trigger>
+      <Tooltip.Trigger>Hover or Focus me</Tooltip.Trigger>
       <Tooltip.Panel aria-label="Tooltip content">Tooltip content here</Tooltip.Panel>
     </Tooltip.Root>
   );
@@ -126,7 +124,7 @@ Use the `data-open` and `data-closed` attributes on the `<Tooltip.Panel>` compon
 
 ## Tooltip Behavior
 
-Tooltips show when hovering over or focusing on the trigger element and dismiss when moving the mouse away or losing focus.
+Tooltips show when hovering over, focusing on or tapping the trigger element, and dismiss when moving the mouse away, losing focus or tapping elsewhere. Clicking the trigger, or tapping it again, also dismisses them.
 
 ## Floating Behavior
 
@@ -251,20 +249,9 @@ To read more about tooltips you can check it out on:
         'The strategy to use when positioning the tooltip. The default value is absolute.',
     },
     {
-      name: 'data-closing',
-      type: 'selector',
-      description: 'Style the element when the tooltip is closing. This occurs when the popover has a delay set.',
-    },
-    {
       name: 'data-closed',
       type: 'selector',
       description: 'Style the element when the tooltip is closed.',
-    },
-
-    {
-      name: 'data-opening',
-      type: 'selector',
-      description: 'Style the element when the tooltip is in the process of opening. This occurs when the popover has a delay set.',
     },
     {
       name: 'data-open',
