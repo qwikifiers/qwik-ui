@@ -1091,6 +1091,26 @@ test.describe('A11y', () => {
         await expect(part).not.toHaveAttribute('data-open');
       }
     });
+
+    test(`WHEN the listbox opens and closes a second time
+          THEN it should have only data-open, then only data-closed`, async ({
+      page,
+    }) => {
+      const { driver: d } = await setup(page, 'hero');
+      const listbox = d.getRoot().getByRole('listbox', { includeHidden: true });
+      await d.openListbox('click');
+      await d.getTrigger().click();
+      await expect(d.getListbox()).toBeHidden();
+
+      await d.openListbox('click');
+      await expect(listbox).toHaveAttribute('data-open', '');
+      await expect(listbox).not.toHaveAttribute('data-closed');
+      await d.getTrigger().click();
+      await expect(d.getListbox()).toBeHidden();
+
+      await expect(listbox).toHaveAttribute('data-closed', '');
+      await expect(listbox).not.toHaveAttribute('data-open');
+    });
   });
 
   test(`GIVEN a combobox with groups
