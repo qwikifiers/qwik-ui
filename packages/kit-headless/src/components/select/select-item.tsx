@@ -188,7 +188,8 @@ export const HSelectItem = component$<SelectItemProps>((props) => {
   });
 
   const handleKeyDown$ = $(async (e: KeyboardEvent) => {
-    typeaheadFnSig.value?.(e.key);
+    const isShortcut = e.ctrlKey || e.metaKey || e.altKey;
+    if (!isShortcut) typeaheadFnSig.value?.(e.key);
     context.isKeyboardFocusSig.value = true;
 
     switch (e.key) {

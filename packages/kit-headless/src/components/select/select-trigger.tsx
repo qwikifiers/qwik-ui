@@ -68,7 +68,8 @@ export const HSelectTrigger = component$<SelectTriggerProps>((props) => {
     if (!context.itemsMapSig.value) return;
     context.isKeyboardFocusSig.value = true;
 
-    if (!context.isListboxOpenSig.value) {
+    const isShortcut = e.ctrlKey || e.metaKey || e.altKey;
+    if (!context.isListboxOpenSig.value && !isShortcut) {
       typeahead$(e.key);
     }
 
