@@ -1,21 +1,15 @@
-import { PropsOf, Slot, component$, useContext, useTask$ } from '@builder.io/qwik';
-import { isServer } from '@builder.io/qwik/build';
+import { PropsOf, Slot, component$, useContext } from '@builder.io/qwik';
 import { modalContextId } from './modal-context';
 
-export type ModalDescriptionProps = PropsOf<'p'>;
+export type ModalDescriptionProps = Omit<PropsOf<'p'>, 'id'>;
 
 export const HModalDescription = component$((props: ModalDescriptionProps) => {
   const context = useContext(modalContextId);
 
-  const descriptionId = props.id ?? `${context.localId}-description`;
-
-  useTask$(function tellPanel() {
-    if (isServer) return;
-    context.descriptionIdSig.value = descriptionId;
-  });
+  const descriptionId = `${context.localId}-description`;
 
   return (
-    <p {...props} id={descriptionId} data-qui-modal-description={context.localId}>
+    <p {...props} id={descriptionId}>
       <Slot />
     </p>
   );

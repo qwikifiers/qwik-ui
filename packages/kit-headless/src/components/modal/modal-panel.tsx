@@ -52,14 +52,6 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
 
     if (!panelRef.value) return;
 
-    if (isOpen) {
-      const findPartId = (part: 'title' | 'description') =>
-        panelRef.value?.querySelector(`[data-qui-modal-${part}="${context.localId}"]`)
-          ?.id;
-      context.titleIdSig.value = findPartId('title');
-      context.descriptionIdSig.value = findPartId('description');
-    }
-
     const focusTrap = await trapFocus(panelRef.value);
 
     if (isOpen) {
@@ -153,8 +145,8 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
       {...props}
       data-qui-modal-panel
       id={`${context.localId}-root`}
-      aria-labelledby={props['aria-labelledby'] ?? context.titleIdSig.value}
-      aria-describedby={props['aria-describedby'] ?? context.descriptionIdSig.value}
+      aria-labelledby={props['aria-labelledby'] ?? `${context.localId}-title`}
+      aria-describedby={props['aria-describedby'] ?? `${context.localId}-description`}
       // TODO: deprecate data-state in favor of data-open, data-closing, and data-closed
       data-state={context.showSig.value ? 'open' : 'closed'}
       data-open={context.showSig.value && ''}
