@@ -749,6 +749,20 @@ test.describe('Keyboard Behavior', () => {
         await expect(d.getHighlightedItem()).toContainText('abby', { ignoreCase: true });
       });
 
+      test(`WHEN a shortcut is pressed whose letter starts an option
+            THEN the data-highlighted option should not change: Ctrl+J leaves it on Tim`, async ({
+        page,
+      }) => {
+        const { driver: d } = await setup(page, 'typeahead');
+        await d.openListbox('ArrowDown');
+        await expect(d.getItemAt(0)).toBeFocused();
+
+        await d.getItemAt(0).press('Control+KeyJ');
+        await page.waitForTimeout(500);
+
+        await expect(d.getHighlightedItem()).toHaveText('Tim');
+      });
+
       test(`WHEN the user types in a letter three times
             THEN the data-highlighted value should cycle through the options`, async ({
         page,
@@ -790,6 +804,20 @@ test.describe('Keyboard Behavior', () => {
         const firstJOption = d.getRoot().locator('[data-item]', { hasText: char }).nth(0);
         await expect(firstJOption).toHaveAttribute('aria-selected', 'true');
         await expect(firstJOption).toHaveAttribute('data-highlighted');
+      });
+
+      (['Control', 'Meta', 'Alt'] as const).forEach((modifier) => {
+        test(`WHEN a shortcut is pressed whose letter starts an option
+              THEN no option should be picked: ${modifier}+J doesn't pick Jim`, async ({
+          page,
+        }) => {
+          const { driver: d } = await setup(page, 'hero');
+
+          await d.getTrigger().press(`${modifier}+KeyJ`);
+          await page.waitForTimeout(500);
+
+          await expect(d.getTrigger()).toHaveText('Select an option');
+        });
       });
     });
   });
