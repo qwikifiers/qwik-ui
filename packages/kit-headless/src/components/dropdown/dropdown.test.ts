@@ -1055,6 +1055,18 @@ test.describe('A11y', () => {
       );
     });
   });
+
+  test(`GIVEN a dropdown with the groups "Edit" and "Share"
+        WHEN the menu opens
+        THEN each group should be named by its own label`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-groups');
+
+    await d.openDropdown('click');
+
+    const menu = d.getPopover();
+    await expect(menu.getByRole('group', { name: 'Edit' })).toContainText('Copy');
+    await expect(menu.getByRole('group', { name: 'Share' })).toContainText('Send a link');
+  });
 });
 
 test.describe('Modal', () => {
