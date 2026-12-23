@@ -145,8 +145,8 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
       {...props}
       data-qui-modal-panel
       id={`${context.localId}-root`}
-      aria-labelledby={`${context.localId}-title`}
-      aria-describedby={`${context.localId}-description`}
+      aria-labelledby={props['aria-labelledby'] ?? `${context.localId}-title`}
+      aria-describedby={props['aria-describedby'] ?? `${context.localId}-description`}
       // TODO: deprecate data-state in favor of data-open, data-closing, and data-closed
       data-state={context.showSig.value ? 'open' : 'closed'}
       data-open={context.showSig.value && ''}

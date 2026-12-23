@@ -1099,6 +1099,28 @@ test.describe('A11y', () => {
       await expect(d.getModal()).toHaveAttribute('aria-describedby', `${descriptionId}`);
     });
 
+    test(`WHEN its title and description get an id anyway, from untyped code
+          THEN they still name and describe it`, async ({ page }) => {
+      await setup(page, 'test-untyped-ids');
+
+      await page.getByRole('button', { name: 'Open invoice' }).click();
+
+      const modal = page.getByRole('dialog', { name: 'Invoice 42' });
+      await expect(modal).toBeVisible();
+      await expect(modal).toHaveAccessibleDescription('Due on Friday');
+    });
+
+    test(`WHEN the panel has its own aria-labelledby and aria-describedby
+          THEN those name and describe it`, async ({ page }) => {
+      await setup(page, 'test-own-label');
+
+      await page.getByRole('button', { name: 'Open invoice' }).click();
+
+      const modal = page.getByRole('dialog', { name: 'Invoice 42' });
+      await expect(modal).toBeVisible();
+      await expect(modal).toHaveAccessibleDescription('Due on Friday');
+    });
+
     test(`WHEN the modal opens and closes
           THEN the trigger should tell screen readers that it opens a dialog: aria-haspopup is "dialog", and aria-expanded follows the modal`, async ({
       page,

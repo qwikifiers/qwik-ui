@@ -1,7 +1,7 @@
 import { PropsOf, Slot, component$, useContext } from '@builder.io/qwik';
 import { modalContextId } from './modal-context';
 
-export type ModalTitleProps = PropsOf<'h2'>;
+export type ModalTitleProps = Omit<PropsOf<'h2'>, 'id'>;
 
 export const HModalTitle = component$((props: ModalTitleProps) => {
   const context = useContext(modalContextId);
@@ -9,7 +9,7 @@ export const HModalTitle = component$((props: ModalTitleProps) => {
   const titleId = `${context.localId}-title`;
 
   return (
-    <h2 id={titleId} {...props}>
+    <h2 {...props} id={titleId}>
       <Slot />
     </h2>
   );
