@@ -79,7 +79,7 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
   });
 
   const closeOnBackdropClick$ = $(async (e: MouseEvent) => {
-    if (context.alert === true || context.closeOnBackdropClickSig.value === false) {
+    if (context.isAlertSig.value || context.closeOnBackdropClickSig.value === false) {
       return;
     }
 
@@ -151,7 +151,7 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
       data-state={context.showSig.value ? 'open' : 'closed'}
       data-open={context.showSig.value && ''}
       data-closed={!context.showSig.value && ''}
-      role={context.alert === true ? 'alertdialog' : 'dialog'}
+      role={context.isAlertSig.value ? 'alertdialog' : 'dialog'}
       ref={panelRef}
       onKeyDown$={[handleKeyDownSync$, handleKeyDown$, props.onKeyDown$]}
       onCancel$={[preventCancelSync$, closeOnCancel$, props.onCancel$]}

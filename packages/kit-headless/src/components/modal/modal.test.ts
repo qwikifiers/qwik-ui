@@ -1125,4 +1125,18 @@ test.describe('A11y', () => {
 
     await expect(d.getModal(true)).toBeVisible();
   });
+
+  test(`GIVEN a modal whose alert prop turned on after the page loaded
+        WHEN it opens and its backdrop is clicked
+        THEN it should be an alertdialog and stay open`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-alert-later');
+    await page.getByRole('button', { name: 'Make it an alert' }).click();
+
+    await page.getByRole('button', { name: 'Open modal' }).click();
+    await expect(d.getModal(true)).toBeVisible();
+    await page.mouse.click(0, 0);
+    await page.waitForTimeout(500);
+
+    await expect(d.getModal(true)).toBeVisible();
+  });
 });

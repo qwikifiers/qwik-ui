@@ -38,13 +38,18 @@ export const HModalRoot = component$((props: ModalRootProps) => {
     closeOnBackdropClickSig.value = track(() => props.closeOnBackdropClick);
   });
 
+  const isAlertSig = useSignal(alert ?? false);
+  useTask$(function followAlert({ track }) {
+    isAlertSig.value = track(() => props.alert) ?? false;
+  });
+
   const context: ModalContext = {
     localId,
     showSig,
     closeOnBackdropClickSig,
     onShow$,
     onClose$,
-    alert,
+    isAlertSig,
   };
 
   useContextProvider(modalContextId, context);

@@ -194,6 +194,8 @@ export const HSelectImpl = component$<SelectProps<boolean> & InternalSelectProps
     const highlightedItemRef = useSignal<HTMLLIElement>();
     const isDisabledSig = useSignal<boolean>(disabled ?? false);
     const isInvalidSig = useSignal<boolean>(props.invalid ?? false);
+    const nameSig = useSignal(name);
+    const isRequiredSig = useSignal(required ?? false);
     const isKeyboardFocusSig = useSignal<boolean>(false);
     const isMouseOverPopupSig = useSignal<boolean>(false);
 
@@ -206,6 +208,11 @@ export const HSelectImpl = component$<SelectProps<boolean> & InternalSelectProps
        * So we update a signal here so that the context can track it.
        */
       isInvalidSig.value = track(() => props.invalid ?? false);
+    });
+
+    useTask$(function followNameAndRequired({ track }) {
+      nameSig.value = track(() => props.name);
+      isRequiredSig.value = track(() => props.required) ?? false;
     });
 
     const context: SelectContext = {
@@ -226,8 +233,8 @@ export const HSelectImpl = component$<SelectProps<boolean> & InternalSelectProps
       scrollOptions,
       loop,
       multiple,
-      name,
-      required,
+      nameSig,
+      isRequiredSig,
       isDisabledSig,
       isInvalidSig,
     };

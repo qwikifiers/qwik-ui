@@ -35,12 +35,12 @@ export type SelectContext = {
   /**
    * The name of the select element, used when submitting an HTML form. See [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/select#name).
    */
-  name?: string;
+  nameSig: Signal<string | undefined>;
 
   /**
    * Specifies that the user must select a value before submitting the form. See [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/select#required).
    */
-  required?: boolean;
+  isRequiredSig: Signal<boolean>;
 
   isInvalidSig?: Signal<boolean>;
 };

@@ -1777,6 +1777,53 @@ test.describe('Forms', () => {
 
     await expect(page.getByTestId('submitted')).toHaveText('["Apple"]');
   });
+
+  test.describe('GIVEN a required combobox named "user" in a form', () => {
+    test(`WHEN required turns off after the page loads
+          THEN the form should submit with no pick
+          AND the combobox should no longer be required for screen readers`, async ({
+      page,
+    }) => {
+      await setup(page, 'test-form-props-later');
+      const field = page.getByRole('combobox');
+      await expect(field).toHaveAttribute('aria-required', 'true');
+
+      await page.getByRole('button', { name: 'Toggle required' }).click();
+      await expect(field).not.toHaveAttribute('aria-required', 'true');
+      await page.getByRole('button', { name: 'Submit' }).click();
+
+      await expect(page.getByTestId('submitted')).toHaveText('submitted: user=');
+    });
+
+    test(`WHEN required turns off, then on again
+          THEN the form should not submit with no pick
+          AND the combobox should be required for screen readers`, async ({ page }) => {
+      await setup(page, 'test-form-props-later');
+      const toggle = page.getByRole('button', { name: 'Toggle required' });
+      const field = page.getByRole('combobox');
+      await toggle.click();
+      await expect(field).not.toHaveAttribute('aria-required', 'true');
+
+      await toggle.click();
+      await expect(field).toHaveAttribute('aria-required', 'true');
+      await page.getByRole('button', { name: 'Submit' }).click();
+      await page.waitForTimeout(500);
+
+      await expect(page.getByTestId('submitted')).toHaveText('submitted: nothing');
+    });
+
+    test(`WHEN its name changes to "owner" after the page loads and Tim is picked
+          THEN the form should send owner=Tim`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-form-props-later');
+      await page.getByRole('button', { name: 'Rename' }).click();
+      await d.openListbox('ArrowDown');
+      await page.getByRole('option', { name: 'Tim' }).click();
+
+      await page.getByRole('button', { name: 'Submit' }).click();
+
+      await expect(page.getByTestId('submitted')).toHaveText('submitted: owner=Tim');
+    });
+  });
 });
 
 test.describe('CSR', () => {
