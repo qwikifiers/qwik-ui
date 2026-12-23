@@ -1188,3 +1188,24 @@ test.describe('Modal', () => {
     });
   });
 });
+
+test.describe('Styles', () => {
+  test(`GIVEN a hero dropdown that opened and closed once
+        WHEN it opens and closes again
+        THEN its menu has only data-open, then only data-closed`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'hero');
+    const menu = d.getRoot().getByRole('menu', { includeHidden: true });
+    await d.openDropdown('click');
+    await d.getTrigger().click();
+    await expect(d.getPopover()).toBeHidden();
+
+    await d.openDropdown('click');
+    await expect(menu).toHaveAttribute('data-open', '');
+    await expect(menu).not.toHaveAttribute('data-closed');
+    await d.getTrigger().click();
+    await expect(d.getPopover()).toBeHidden();
+
+    await expect(menu).toHaveAttribute('data-closed', '');
+    await expect(menu).not.toHaveAttribute('data-open');
+  });
+});

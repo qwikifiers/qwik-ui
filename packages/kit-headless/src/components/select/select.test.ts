@@ -2017,6 +2017,25 @@ test.describe('Styles', () => {
     }
   });
 
+  test('GIVEN a hero select that opened and closed once WHEN it opens and closes again THEN its listbox has only data-open, then only data-closed', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'hero');
+    const listbox = d.getRoot().getByRole('listbox', { includeHidden: true });
+    await d.openListbox('click');
+    await d.getTrigger().click();
+    await expect(d.getListbox()).toBeHidden();
+
+    await d.openListbox('click');
+    await expect(listbox).toHaveAttribute('data-open', '');
+    await expect(listbox).not.toHaveAttribute('data-closed');
+    await d.getTrigger().click();
+    await expect(d.getListbox()).toBeHidden();
+
+    await expect(listbox).toHaveAttribute('data-closed', '');
+    await expect(listbox).not.toHaveAttribute('data-open');
+  });
+
   test('GIVEN a select with item indicators WHEN Ryan is picked THEN Ryan gets data-selected and shows its indicator, and Tim gets neither', async ({
     page,
   }) => {
