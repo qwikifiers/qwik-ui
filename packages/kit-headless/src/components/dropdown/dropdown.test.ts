@@ -1055,6 +1055,18 @@ test.describe('A11y', () => {
       );
     });
   });
+
+  test(`GIVEN a dropdown with the groups "Edit" and "Share"
+        WHEN the menu opens
+        THEN each group should be named by its own label`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'test-groups');
+
+    await d.openDropdown('click');
+
+    const menu = d.getPopover();
+    await expect(menu.getByRole('group', { name: 'Edit' })).toContainText('Copy');
+    await expect(menu.getByRole('group', { name: 'Share' })).toContainText('Send a link');
+  });
 });
 
 test.describe('Modal', () => {
@@ -1186,5 +1198,26 @@ test.describe('Modal', () => {
         await expect(outside).toHaveText('outside clicks: 0');
       });
     });
+  });
+});
+
+test.describe('Styles', () => {
+  test(`GIVEN a hero dropdown that opened and closed once
+        WHEN it opens and closes again
+        THEN its menu has only data-open, then only data-closed`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'hero');
+    const menu = d.getRoot().getByRole('menu', { includeHidden: true });
+    await d.openDropdown('click');
+    await d.getTrigger().click();
+    await expect(d.getPopover()).toBeHidden();
+
+    await d.openDropdown('click');
+    await expect(menu).toHaveAttribute('data-open', '');
+    await expect(menu).not.toHaveAttribute('data-closed');
+    await d.getTrigger().click();
+    await expect(d.getPopover()).toBeHidden();
+
+    await expect(menu).toHaveAttribute('data-closed', '');
+    await expect(menu).not.toHaveAttribute('data-open');
   });
 });

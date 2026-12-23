@@ -9,13 +9,15 @@ import {
   component$,
   useContext,
   useContextProvider,
+  useId,
 } from '@builder.io/qwik';
 
 type DropdownGroupProps = PropsOf<'div'>;
 
 export const HDropdownGroup = component$((props: DropdownGroupProps) => {
   const context = useContext(dropdownContextId);
-  const groupLabelId = `${context.localId}-group-label`;
+  const groupId = useId();
+  const groupLabelId = `${context.localId}-${groupId}-group-label`;
 
   const dropdownGroupContext: DropdownGroupContext = {
     groupLabelId,
