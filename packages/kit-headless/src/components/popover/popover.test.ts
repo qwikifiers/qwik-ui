@@ -192,6 +192,26 @@ test.describe('Mouse Behavior', () => {
     });
   });
 
+  test('GIVEN a panel with its own style on a slow device WHEN it opens for the first time THEN it stays next to its trigger', async ({
+    page,
+  }) => {
+    const { driver: d } = await setup(page, 'test-popover-overlap');
+    const [trigger] = await d.getAllTriggers();
+    const [panel] = await d.getAllPopovers();
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 });
+
+    await trigger.click();
+    await expect(panel).toBeVisible();
+    await page.waitForTimeout(1500);
+
+    const triggerBox = await trigger.boundingBox();
+    const panelBox = await panel.boundingBox();
+    assertBoundingBoxExists(triggerBox);
+    assertBoundingBoxExists(panelBox);
+    expect(panelBox.y).toBeCloseTo(triggerBox.y + triggerBox.height, 0);
+  });
+
   test(`GIVEN a pair of manual opened popovers
         WHEN clicking the first trigger on the page
         AND clicking the second trigger

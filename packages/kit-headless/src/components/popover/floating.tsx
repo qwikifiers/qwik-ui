@@ -39,6 +39,10 @@ export const FloatingPopover = component$((props: PropsOf<'div'>) => {
 
     if (!popover || !anchor) return;
 
+    const getPosition = () =>
+      [popover.style.top, popover.style.left, popover.style.right].join();
+    let lastPosition: string | undefined;
+
     const updatePosition = async () => {
       const middleware = [
         _offset(context.gutter),
@@ -97,6 +101,8 @@ export const FloatingPopover = component$((props: PropsOf<'div'>) => {
           });
         }
 
+        lastPosition = getPosition();
+
         if (resolvedData.middlewareData.arrow && context.arrowRef?.value) {
           const { x, y } = resolvedData.middlewareData.arrow;
 
@@ -115,6 +121,15 @@ export const FloatingPopover = component$((props: PropsOf<'div'>) => {
       animationFrame: context.animationFrame,
     });
     cleanup(cleanupFunc);
+
+    // Workaround: Qwik v1's first client render resets the panel's style.
+    const styleObserver = new MutationObserver(() => {
+      if (lastPosition === undefined || getPosition() === lastPosition) return;
+      lastPosition = undefined;
+      updatePosition();
+    });
+    styleObserver.observe(popover, { attributeFilter: ['style'] });
+    cleanup(() => styleObserver.disconnect());
   });
 
   return (
