@@ -39,8 +39,8 @@ export type ComboboxContext = {
   filter?: boolean;
   onInput$?: QRL<(value: string) => void>;
   placeholder?: string;
-  name?: string;
-  required?: boolean;
+  nameSig: Signal<string | undefined>;
+  isRequiredSig: Signal<boolean>;
   isDisabledSig: Signal<boolean>;
   isInvalidSig: Signal<boolean>;
 };

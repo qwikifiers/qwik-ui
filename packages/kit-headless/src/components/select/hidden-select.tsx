@@ -70,8 +70,8 @@ export const HHiddenNativeSelect = component$(
               tabIndex={-1}
               autocomplete={autoComplete}
               disabled={context.isDisabledSig.value ? true : undefined}
-              required={context.required}
-              name={context.name}
+              required={context.isRequiredSig.value}
+              name={context.nameSig.value}
               // height is determined by its children
               style={{ height: '1px' }}
               {...rest}

@@ -209,6 +209,12 @@ export const HComboboxRootImpl = component$<
     isInvalidSig.value =
       !!track(() => props.invalid) || (track(() => props.hasErrorComp) ?? false);
   });
+  const nameSig = useSignal(name);
+  const isRequiredSig = useSignal(required ?? false);
+  useTask$(function followNameAndRequired({ track }) {
+    nameSig.value = track(() => props.name);
+    isRequiredSig.value = track(() => props.required) ?? false;
+  });
   const isKeyboardFocusSig = useSignal(false);
 
   // check any initial disabled items before the computed read below
@@ -282,8 +288,8 @@ export const HComboboxRootImpl = component$<
     scrollOptions,
     placeholder,
     isNoItemsSig,
-    name,
-    required,
+    nameSig,
+    isRequiredSig,
     isDisabledSig,
     isInvalidSig,
   };
