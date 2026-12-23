@@ -104,6 +104,19 @@ test.describe('Touch Behavior', () => {
   });
 
   test(`GIVEN a tooltip opened with a tap
+        WHEN the browser then says the mouse left, as Chrome does on touch laptops
+        THEN the tooltip should stay open`, async ({ page }) => {
+    const { driver: d } = await setup(page, 'basic');
+    await d.getTrigger().tap();
+    await expect(d.getTooltip()).toBeVisible();
+
+    await d.getTrigger().dispatchEvent('mouseleave');
+    await page.waitForTimeout(500);
+
+    await expect(d.getTooltip()).toBeVisible();
+  });
+
+  test(`GIVEN a tooltip opened with a tap
         WHEN tapping an empty spot on an iPhone, which sends no mouse or focus event
         THEN the tooltip should close`, async ({ page }) => {
     const { driver: d } = await setup(page, 'basic');

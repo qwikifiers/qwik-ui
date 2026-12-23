@@ -83,6 +83,10 @@ export const HTooltipTrigger = component$((props: PropsOf<'button'>) => {
     delete trigger.dataset.openingTap;
   });
 
+  const closeOnPointerLeave$ = $((e: PointerEvent) => {
+    if (e.pointerType !== 'touch') setTooltipClosed$();
+  });
+
   const closeOnTapElsewhere$ = $((e: PointerEvent) => {
     const isOnTrigger = context.triggerRef.value?.contains(e.target as Node);
     if (e.pointerType !== 'touch' || isOnTrigger || context.state.value === 'closed')
@@ -108,7 +112,7 @@ export const HTooltipTrigger = component$((props: PropsOf<'button'>) => {
     <button
       ref={context.triggerRef}
       onMouseOver$={[preventDefaultSync$, setTooltipOpen$]}
-      onMouseLeave$={setTooltipClosed$}
+      onPointerLeave$={closeOnPointerLeave$}
       onFocus$={setTooltipOpen$}
       onBlur$={setTooltipClosed$}
       document:onKeyDown$={[stopEscapeWhileOpen$, handleKeyDown$]}
