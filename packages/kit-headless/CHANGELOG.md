@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.12.1
+
+### Patch Changes
+
+- 🐞🩹 each group of a Dropdown is named by its own label. Screen readers announced every group with the first group's label. (by [@maiieul](https://github.com/maiieul) in [#1361](https://github.com/qwikifiers/qwik-ui/pull/1361))
+
+- 🐞🩹 on a slow device, a Popover, Select, Combobox, Dropdown or Tooltip panel with its own `style` opens next to its trigger the first time too. (by [@maiieul](https://github.com/maiieul) in [#1357](https://github.com/qwikifiers/qwik-ui/pull/1357))
+
+- 🐞🩹 the Select, Combobox and Dropdown lists keep the right `data-open` and `data-closed` each time they open and close, so a closing animation plays every time. (by [@maiieul](https://github.com/maiieul) in [#1345](https://github.com/qwikifiers/qwik-ui/pull/1345))
+
+- 🐞🩹 a keyboard shortcut such as Ctrl+C or Cmd+J no longer picks an option in a Select. (by [@maiieul](https://github.com/maiieul) in [#1349](https://github.com/qwikifiers/qwik-ui/pull/1349))
+
 ## 0.12.0
 
 ### Minor Changes
