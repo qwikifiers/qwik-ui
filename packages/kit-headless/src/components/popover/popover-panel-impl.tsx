@@ -105,9 +105,9 @@ export const HPopoverPanelImpl = component$((props: PropsOf<'div'>) => {
 
   return (
     <div
+      data-closed={untrack(() => context.isOpenSig.value) ? undefined : ''}
       {...props}
       data-qui-popover-panel
-      data-closed={untrack(() => context.isOpenSig.value) ? undefined : ''}
       id={panelId}
       ref={panelRef}
       popover={
