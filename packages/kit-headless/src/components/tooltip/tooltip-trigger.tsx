@@ -71,6 +71,25 @@ export const HTooltipTrigger = component$((props: PropsOf<'button'>) => {
     e.preventDefault();
   });
 
+  const markOpeningTapSync$ = sync$((e: PointerEvent, trigger: HTMLButtonElement) => {
+    const isOpeningTap = e.pointerType === 'touch' && trigger.dataset.state !== 'open';
+    if (isOpeningTap) trigger.dataset.openingTap = '';
+    else delete trigger.dataset.openingTap;
+  });
+
+  const handleClick$ = $((_: MouseEvent, trigger: HTMLButtonElement) => {
+    if (trigger.dataset.openingTap === undefined) setTooltipClosed$();
+    else setTooltipOpen$();
+    delete trigger.dataset.openingTap;
+  });
+
+  const closeOnTapElsewhere$ = $((e: PointerEvent) => {
+    const isOnTrigger = context.triggerRef.value?.contains(e.target as Node);
+    if (e.pointerType !== 'touch' || isOnTrigger || context.state.value === 'closed')
+      return;
+    setTooltipClosed$();
+  });
+
   const handleKeyDown$ = $(async (e: KeyboardEvent) => {
     if (context.state.value === 'open' && e.key === 'Escape') {
       e.preventDefault();
@@ -93,11 +112,13 @@ export const HTooltipTrigger = component$((props: PropsOf<'button'>) => {
       onFocus$={setTooltipOpen$}
       onBlur$={setTooltipClosed$}
       document:onKeyDown$={[stopEscapeWhileOpen$, handleKeyDown$]}
+      document:onPointerDown$={closeOnTapElsewhere$}
       aria-describedby={`${context.localId}-panel`}
       data-state={context.state.value}
       type="button"
       {...props}
-      onClick$={[setTooltipClosed$, props.onClick$]}
+      onPointerDown$={[markOpeningTapSync$, props.onPointerDown$]}
+      onClick$={[handleClick$, props.onClick$]}
     >
       <Slot />
     </button>
