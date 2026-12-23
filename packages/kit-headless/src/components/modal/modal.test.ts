@@ -1099,6 +1099,72 @@ test.describe('A11y', () => {
       await expect(d.getModal()).toHaveAttribute('aria-describedby', `${descriptionId}`);
     });
 
+    test(`WHEN its title and description have their own id
+          THEN they still name and describe it`, async ({ page }) => {
+      await setup(page, 'test-own-ids');
+
+      await page.getByRole('button', { name: 'Open invoice' }).click();
+
+      const modal = page.getByRole('dialog', { name: 'Invoice 42' });
+      await expect(modal).toBeVisible();
+      await expect(modal).toHaveAccessibleDescription('Due on Friday');
+    });
+
+    test(`WHEN it opens on page load and its title has its own id
+          THEN the title still names it`, async ({ page }) => {
+      await setup(page, 'test-own-ids-open-on-load');
+
+      await expect(page.getByRole('dialog', { name: 'Invoice 42' })).toBeVisible();
+    });
+
+    test(`WHEN its content only renders while it is open
+          THEN the title and description still name and describe it`, async ({
+      page,
+    }) => {
+      await setup(page, 'test-content-while-open');
+
+      await page.getByRole('button', { name: 'Open invoice' }).click();
+
+      const modal = page.getByRole('dialog', { name: 'Invoice 42' });
+      await expect(modal).toBeVisible();
+      await expect(modal).toHaveAccessibleDescription('Due on Friday');
+    });
+
+    test(`WHEN a second modal opens inside it, with its own title id
+          THEN each modal keeps the name its own title gives it`, async ({ page }) => {
+      await setup(page, 'test-own-ids');
+      await page.getByRole('button', { name: 'Open invoice' }).click();
+      await page.getByRole('button', { name: 'Show details' }).click();
+
+      await page.getByRole('button', { name: 'Open details' }).click();
+
+      await expect(page.getByRole('dialog', { name: 'Invoice lines' })).toBeVisible();
+      await page.getByRole('button', { name: 'Close details' }).click();
+      await expect(page.getByRole('dialog', { name: 'Invoice 42' })).toBeVisible();
+      await expect(page.getByRole('dialog')).toHaveCount(1);
+    });
+
+    test(`WHEN the panel has its own aria-labelledby and aria-describedby
+          THEN those name and describe it`, async ({ page }) => {
+      await setup(page, 'test-own-label');
+
+      await page.getByRole('button', { name: 'Open invoice' }).click();
+
+      const modal = page.getByRole('dialog', { name: 'Invoice 42' });
+      await expect(modal).toBeVisible();
+      await expect(modal).toHaveAccessibleDescription('Due on Friday');
+    });
+
+    test(`WHEN it has a title and no description
+          THEN it should have no aria-describedby once open`, async ({ page }) => {
+      const { driver: d } = await setup(page, 'test-callbacks');
+
+      await d.openModal();
+
+      await expect(d.getModal()).toHaveAttribute('aria-labelledby');
+      await expect(d.getModal()).not.toHaveAttribute('aria-describedby');
+    });
+
     test(`WHEN the modal opens and closes
           THEN the trigger should tell screen readers that it opens a dialog: aria-haspopup is "dialog", and aria-expanded follows the modal`, async ({
       page,

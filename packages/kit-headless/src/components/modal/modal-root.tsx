@@ -38,8 +38,13 @@ export const HModalRoot = component$((props: ModalRootProps) => {
     closeOnBackdropClickSig.value = track(() => props.closeOnBackdropClick);
   });
 
+  const titleIdSig = useSignal<string | undefined>(`${localId}-title`);
+  const descriptionIdSig = useSignal<string | undefined>(`${localId}-description`);
+
   const context: ModalContext = {
     localId,
+    titleIdSig,
+    descriptionIdSig,
     showSig,
     closeOnBackdropClickSig,
     onShow$,
