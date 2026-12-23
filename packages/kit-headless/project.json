@@ -25,6 +25,12 @@
         "lintFilePatterns": ["packages/kit-headless/**/*.{ts,tsx,js,jsx}"]
       }
     },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config packages/kit-headless/vitest.config.ts"
+      }
+    },
     "type-test": {
       "executor": "nx:run-commands",
       "options": {

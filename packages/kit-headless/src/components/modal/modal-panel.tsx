@@ -52,7 +52,7 @@ export const HModalPanel = component$((props: PropsOf<'dialog'>) => {
 
     if (!panelRef.value) return;
 
-    const focusTrap = await trapFocus(panelRef.value);
+    const focusTrap = isOpen ? await trapFocus(panelRef.value) : null;
 
     if (isOpen) {
       await showModal(panelRef.value);
